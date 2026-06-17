@@ -14,6 +14,7 @@ module com.enrollmentsystem {
     requires jbcrypt;
     requires org.apache.poi.poi;
     requires org.apache.poi.ooxml;
+    requires java.desktop;
 
     opens com.enrollmentsystem to javafx.fxml;
     exports com.enrollmentsystem;

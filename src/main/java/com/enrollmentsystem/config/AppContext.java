@@ -1,13 +1,8 @@
 package com.enrollmentsystem.config;
 
-import com.enrollmentsystem.models.User;
 import com.enrollmentsystem.repositories.*;
 import com.enrollmentsystem.repositories.AuditRepository;
 import com.enrollmentsystem.services.*;
-import com.enrollmentsystem.utils.DatabaseConnection;
-
-import java.sql.Connection;
-import java.sql.SQLException;
 
 public class AppContext {
     private static AcademicRepository academicRepository;

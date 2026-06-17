@@ -3,6 +3,8 @@ package com.enrollmentsystem.utils;
 import com.enrollmentsystem.App;
 import com.enrollmentsystem.controllers.shared.ConfirmationModalController;
 import com.enrollmentsystem.utils.filters.ModalConfig;
+import fr.brouillard.oss.cssfx.CSSFX;
+import javafx.animation.FadeTransition;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Parent;
@@ -14,11 +16,46 @@ import javafx.scene.paint.Color;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
+import javafx.util.Duration;
 
+import java.awt.*;
 import java.io.IOException;
 import java.util.Objects;
 
 public class ViewNavigator {
+    public static void loadLogin(Stage stage) {
+        try {
+            CSSFX.start();
+
+            FXMLLoader fxmlLoader = new FXMLLoader(App.class.getResource("views/login/Login.fxml"));
+            Scene scene = new Scene(fxmlLoader.load());
+
+            scene.getStylesheets().add(
+                    Objects.requireNonNull(App.class.getResource("styles/login/login.css")).toExternalForm()
+            );
+
+            stage.setScene(scene);
+            stage.setMaximized(true);
+            stage.setResizable(false);
+            stage.setOpacity(0);
+            stage.show();
+
+            SplashScreen splash = SplashScreen.getSplashScreen();
+            if (splash != null) {
+                splash.close();
+            }
+
+            FadeTransition fade = new FadeTransition(Duration.millis(600), stage.getScene().getRoot());
+            fade.setFromValue(0);
+            fade.setToValue(1);
+            fade.setOnFinished(e -> stage.setOpacity(1));
+            stage.setOpacity(0);
+            fade.play();
+        } catch (IOException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
     public static void logout(Node root) {
         try {
             FXMLLoader loginLoader = new FXMLLoader(App.class.getResource("/com/enrollmentsystem/views/login/Login.fxml"));
