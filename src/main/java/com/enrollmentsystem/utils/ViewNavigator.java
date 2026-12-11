@@ -6,6 +6,7 @@ import com.enrollmentsystem.utils.filters.ModalConfig;
 import javafx.animation.FadeTransition;
 import javafx.animation.Interpolator;
 import javafx.animation.ParallelTransition;
+import javafx.animation.ScaleTransition;
 import javafx.animation.TranslateTransition;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -130,6 +131,7 @@ public class ViewNavigator {
         );
 
         modal.setScene(modalScene);
+        popIn(modal, overlay, modalLoader);
         modal.showAndWait();
     }
 
@@ -162,10 +164,32 @@ public class ViewNavigator {
             );
 
             modal.setScene(modalContent);
+            popIn(modal, overlay, content);
             modal.showAndWait();
 
         } catch (IOException e) {
             System.out.println("Failed to load delete modal: " + e.getMessage());
         }
+    }
+
+    // Fades the dimmed background and the popup in together, while the popup grows slightly into place
+    private static void popIn(Stage modal, StackPane overlay, Parent popup) {
+        overlay.setOpacity(0);
+
+        FadeTransition fade = new FadeTransition(Duration.millis(200), overlay);
+        fade.setFromValue(0);
+        fade.setToValue(1);
+        fade.setInterpolator(Interpolator.EASE_OUT);
+
+        ScaleTransition grow = new ScaleTransition(Duration.millis(200), popup);
+        grow.setFromX(0.95);
+        grow.setFromY(0.95);
+        grow.setToX(1);
+        grow.setToY(1);
+        grow.setInterpolator(Interpolator.EASE_OUT);
+
+        ParallelTransition fadeAndGrow = new ParallelTransition(fade, grow);
+        // Start once the popup window is on screen, so no part of the animation is missed
+        modal.setOnShown(e -> fadeAndGrow.play());
     }
 }
