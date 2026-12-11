@@ -5,7 +5,6 @@ module com.enrollmentsystem {
     requires org.controlsfx.controls;
     requires com.dlsc.formsfx;
     requires net.synedra.validatorfx;
-    requires fr.brouillard.oss.cssfx;
     requires java.sql;
     requires org.kordamp.ikonli.javafx;
     requires org.kordamp.ikonli.fontawesome5;

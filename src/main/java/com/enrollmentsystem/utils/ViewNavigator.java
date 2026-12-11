@@ -3,7 +3,6 @@ package com.enrollmentsystem.utils;
 import com.enrollmentsystem.App;
 import com.enrollmentsystem.controllers.shared.ConfirmationModalController;
 import com.enrollmentsystem.utils.filters.ModalConfig;
-import fr.brouillard.oss.cssfx.CSSFX;
 import javafx.animation.FadeTransition;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -25,8 +24,6 @@ import java.util.Objects;
 public class ViewNavigator {
     public static void loadLogin(Stage stage) {
         try {
-            CSSFX.start();
-
             FXMLLoader fxmlLoader = new FXMLLoader(App.class.getResource("views/login/Login.fxml"));
             Scene scene = new Scene(fxmlLoader.load());
 
