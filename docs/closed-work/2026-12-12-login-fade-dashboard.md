@@ -23,7 +23,7 @@ Ticket: #6 (part of #2).
 
 ## Manual check (local XAMPP `enrollment_db` only)
 
-1. Start XAMPP MySQL, then run `mvnw.cmd javafx:run` (JDK 25).
+1. Start XAMPP MySQL, then in PowerShell run `$env:JAVA_HOME = "C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"` and `.\mvnw.cmd javafx:run`.
 2. Sign in normally: the dashboard fades in quickly.
 3. Sign out, then sign in with a wrong password: the error message still shows.
 4. Sign in with an account that still has its default password, change it: the dashboard fades in the same way.
