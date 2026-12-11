@@ -4,6 +4,9 @@ import com.enrollmentsystem.App;
 import com.enrollmentsystem.controllers.shared.ConfirmationModalController;
 import com.enrollmentsystem.utils.filters.ModalConfig;
 import javafx.animation.FadeTransition;
+import javafx.animation.Interpolator;
+import javafx.animation.ParallelTransition;
+import javafx.animation.TranslateTransition;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Parent;
@@ -83,7 +86,21 @@ public class ViewNavigator {
                 ).toExternalForm()
             );
 
+            // Place the page first, then animate it, so a fast click simply replaces it with a new page
             root.setCenter(contentRoot);
+
+            FadeTransition fade = new FadeTransition(Duration.millis(200), contentRoot);
+            fade.setFromValue(0);
+            fade.setToValue(1);
+            fade.setInterpolator(Interpolator.EASE_OUT);
+
+            TranslateTransition glide = new TranslateTransition(Duration.millis(200), contentRoot);
+            glide.setFromY(12);
+            glide.setToY(0);
+            glide.setInterpolator(Interpolator.EASE_OUT);
+
+            ParallelTransition fadeAndGlide = new ParallelTransition(fade, glide);
+            fadeAndGlide.play();
         } catch (IOException e) {
             System.out.println("Error: "+ e.getMessage());
         }
