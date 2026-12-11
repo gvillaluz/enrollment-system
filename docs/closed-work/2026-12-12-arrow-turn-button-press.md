@@ -12,13 +12,12 @@ Ticket: #7 (part of #2).
 
 - `mvnw.cmd compile` with JDK 25 passes.
 - A search found no other code or stylesheet that sets a button's size scale or the arrow's angle, so nothing else fights these changes.
-- Manual check in the app: pending, to be done by the user.
+- The user ran the manual check in the app (slow and fast submenu clicks, holding sidebar, page and Grade 11 buttons, a press at a button's edge, hover looks) and reported all good.
 
 ## Limits
 
 - No automated test: the change is a visual animation, and the project cannot yet run JUnit 5 tests.
 - Claude could not watch the animation itself: computer use is not available in the Claude Code CLI on Windows.
-- Not checked: whether pressing on the outermost few pixels of a wide button still counts as a click once the button shrinks away from the pointer. Step 4 of the manual check covers this.
 
 ## Manual check
 
