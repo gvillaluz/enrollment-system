@@ -14,12 +14,13 @@ Ticket: #5 (part of #2).
 - `mvnw.cmd compile` with JDK 25 passes.
 - `git diff` shows `ViewNavigator.java` as the only changed code file, so no popup caller changed.
 - A search found no other code that opens its own popup window or sets the popup's opacity or size.
+- The app started against the local XAMPP `enrollment_db` with no "Database Error".
+- The user ran the manual check in the app (add, edit and delete confirmation popups; save, cancel and close) and reported all good.
 
 ## Limits
 
 - No automated test: the change is a visual animation, and the project cannot yet run JUnit 5 tests.
 - Claude could not watch the animation itself: computer use is not available in the Claude Code CLI on Windows.
-- The manual check below is still to be done by the user.
 
 ## Manual check
 
