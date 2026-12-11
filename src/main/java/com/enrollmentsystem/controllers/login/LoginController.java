@@ -3,6 +3,8 @@ package com.enrollmentsystem.controllers.login;
 import com.enrollmentsystem.App;
 import com.enrollmentsystem.models.UserSession;
 import com.enrollmentsystem.viewmodels.login.LoginViewModel;
+import javafx.animation.FadeTransition;
+import javafx.animation.Interpolator;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.event.Event;
@@ -15,6 +17,7 @@ import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 import org.kordamp.ikonli.javafx.FontIcon;
 
 import java.io.IOException;
@@ -81,6 +84,12 @@ public class LoginController {
             );
 
             currentScene.setRoot(dashboardRoot);
+
+            FadeTransition fade = new FadeTransition(Duration.millis(200), dashboardRoot);
+            fade.setFromValue(0);
+            fade.setToValue(1);
+            fade.setInterpolator(Interpolator.EASE_OUT);
+            fade.play();
         } catch (IOException e) {
             System.out.println(e.getMessage());
         }

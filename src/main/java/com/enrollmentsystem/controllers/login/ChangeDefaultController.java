@@ -2,6 +2,8 @@ package com.enrollmentsystem.controllers.login;
 
 import com.enrollmentsystem.App;
 import com.enrollmentsystem.viewmodels.login.ChangeDefaultViewModel;
+import javafx.animation.FadeTransition;
+import javafx.animation.Interpolator;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -10,6 +12,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 import org.kordamp.ikonli.javafx.FontIcon;
 
 import java.io.IOException;
@@ -50,7 +53,8 @@ public class ChangeDefaultController {
         viewModel.updatePassword()
                 .thenAccept(success -> {
                     if (success) {
-                        goToDashboard();
+                        // The password is saved on a background thread; screen changes must run on the screen thread
+                        Platform.runLater(() -> goToDashboard());
                     }
                 });
     }
@@ -69,6 +73,12 @@ public class ChangeDefaultController {
             );
 
             currentScene.setRoot(dashboardRoot);
+
+            FadeTransition fade = new FadeTransition(Duration.millis(200), dashboardRoot);
+            fade.setFromValue(0);
+            fade.setToValue(1);
+            fade.setInterpolator(Interpolator.EASE_OUT);
+            fade.play();
         } catch (IOException e) {
             e.printStackTrace();
         }
