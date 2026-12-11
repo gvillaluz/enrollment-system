@@ -15,11 +15,13 @@ Styling is unchanged: screens still use the CSS files in `styles/`. CSSFX only r
 
 - Searching `src/` and `pom.xml` for "cssfx" finds nothing.
 - `mvnw.cmd compile` with JDK 25 passes.
+- Live check against the local XAMPP `enrollment_db`: the app started with no "Database Error" and no CSSFX error, and the login window appeared about 5 seconds after the app's program started (Java startup and database check, no fixed pause). A window capture showed the styled login screen.
+- The user signed in and reached the dashboard.
 
 ## Limits
 
 - No automated test: the change removes a pause and an unused tool and adds no logic, and the project cannot yet run JUnit 5 tests.
-- Not checked by the agent: the app opening in the real app against XAMPP `enrollment_db` (manual check below).
+- The login fade-in was not confirmed separately (a still capture cannot show it).
 - The splash picture's close and the login fade-in code were not touched.
 
 ## Manual check
