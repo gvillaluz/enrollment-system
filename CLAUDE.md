@@ -1,0 +1,145 @@
+# EnrollmentSystem: Product Rules
+
+These rules cover the whole system. This is one JavaFX desktop application, so there are no layer-specific `CLAUDE.md` files. If one is added later for a folder, it wins for that folder, but it never expands the user's approved scope. Surface conflicts before dependent work.
+
+## Workspace and Instructions
+
+- Repository: `enrollment-system`; Maven artifact: `EnrollmentSystem`; Java package and module: `com.enrollmentsystem`; entry point: `com.enrollmentsystem.App`.
+- Requires JDK 25 (`pom.xml` compiles with source/target 25). Use the Maven wrapper (`mvnw` / `mvnw.cmd`); a separate Maven install is not needed.
+- UI: JavaFX 21 with FXML views. Database: MySQL through JDBC (`mysql-connector-j`), configured by `database.properties`.
+- Existing layers, from screen to database. Preserve this structure and its conventions:
+  - Views: `src/main/resources/com/enrollmentsystem/views/` (FXML), plus `styles/` and `assets/`
+  - `controllers/`: FXML controllers (`base`, `login`, `dashboard/...`, `shared`)
+  - `viewmodels/`: screen state and logic used by controllers
+  - `services/`: business rules
+  - `repositories/`: SQL and database access
+  - `mappers/` and `dtos/`: conversion between database rows, models and screens
+  - `models/`, `enums/`, `config/`, `utils/`
+- Read this file before working.
+- Before planning or changing anything, read and analyze the existing code the task touches: the screen (FXML), its controller, viewmodel, service, repository, mapper, DTO and model. Follow the patterns already implemented in this project; do not plan from assumptions about how the code "usually" works.
+- Every package used by FXML or reflection must stay listed in `src/main/java/module-info.java` (`opens` / `exports`).
+
+## Scope and Approval
+
+- Build only what I approved for the current task. If a request is outside it, stop and ask.
+- Give a plan and wait for my approval before coding a feature. Skip the plan only for trivial single-file edits.
+- Before asking for approval, explain the acceptance criteria and the tests in plain language, including what each test proves. I approve only when I can explain them myself.
+- Stay inside the files and areas I name. If something outside needs changing, stop and ask.
+- Unrelated bugs: list them at the end; do not fix them.
+- Do not refactor, clean up, or add features beyond the request.
+- Write the simplest code that meets the approved acceptance criteria. Do not add speculative abstractions, configuration, flags, or generalization for unapproved requirements. Follow existing patterns before introducing new ones.
+- Approval applies to the named slice, files/areas, and acceptance criteria. Reopen the gate for material scope changes; do not request approval again for unchanged scope.
+- Preserve all existing uncommitted work. Never overwrite, reset, discard, or clean up someone else's changes.
+
+## Keep Layers in Sync
+
+- A change to a screen or a data field usually reaches several layers: FXML view, controller, viewmodel, service, repository, mapper, DTO and model.
+- Identify every affected layer and screen before the gate. If one is outside the approved scope, stop and ask to expand the scope.
+- Database first when a feature changes stored data: describe the table change, then update the repository, mapper and DTO, then the screens.
+- Shared code (`utils/`, `controllers/base/`, `controllers/shared/`, shared services) is used by many screens. Find every caller before changing it.
+- End every task that changes stored data with the data contract:
+  - Tables and columns
+  - Repository methods (input and output)
+  - Screens affected
+  - Error cases
+- Use the same terms for the same things across code, UI and database (for example, "student", "enrollment", "section", "strand", "track", "school year").
+
+## Data
+
+- Describe schema changes. Never run SQL that changes the schema or touch a real school database.
+- Do not store sensitive data (student records, passwords) in code, logs or test files. Passwords are hashed with the existing `PasswordHasher` (jBCrypt).
+- Local verification uses only the explicitly confirmed local XAMPP MySQL database `enrollment_db`, never a real or shared school database.
+- The user provisions or updates the local database schema separately. Agents must never execute schema changes.
+- Use realistic synthetic fixtures. Never copy real student records into source code, test artifacts, or logs.
+
+## Dependencies and Secrets
+
+- Ask before adding a dependency to `pom.xml`.
+- Never commit secrets, database passwords, or API keys.
+- Follow the existing configuration mechanism (`database.properties` read by `utils/DatabaseConnection`). Do not introduce new packages or patterns without approval.
+
+## Agents and Delegation
+
+- The main agent does all planning, scope approval, building, review, verification, and the final report.
+- Never start a subagent unless I explicitly ask for one. Do not decide to delegate on your own.
+- Each delegation must specify:
+  - Approved objective
+  - Allowed paths
+  - Acceptance criteria
+  - Verification commands
+  - Prohibited actions
+- Parallel work requires independent tasks and separate files.
+- Subagents must not expand scope, spawn further agents, install dependencies, change the database, or commit/push.
+- Subagents report:
+  - Changed files
+  - Checks and results
+  - Blockers
+  - Risks
+- A reviewer reports findings without editing.
+- The main agent verifies the integrated result. Subagent reports alone do not establish completion.
+
+## Done Means Verified
+
+- Do not say a task is done without evidence. Run the build and tests, read the output, and report the results.
+- If something cannot be verified, say so and explain how I can check it.
+- End with a summary of changes per file and the manual steps I should test in the app.
+- Track implementation, automated checks, and in-app manual checks separately.
+- Files and a successful compile do not establish feature completion.
+- Mark a task complete only when its approved acceptance criteria and required verification pass.
+- Otherwise, report it as implemented/unverified or blocked, with the remaining steps.
+- Record pre-existing failures separately from failures introduced by the task.
+- Wait for my approval before starting the next task.
+
+## Tests and Checks
+
+- Build: `./mvnw compile` (Windows: `mvnw.cmd compile`), with `JAVA_HOME` pointing to JDK 25.
+- Run the app: `./mvnw javafx:run`. It needs the local MySQL (XAMPP) running; otherwise it shows "Database Error" and exits.
+- Tests: `./mvnw test`. JUnit 5 is a dependency, but there is no `src/test` folder yet, and the Maven wrapper (3.8.5) uses an old test runner (Surefire 2.12.4) that does not run JUnit 5 tests. Until that is fixed in an approved task, a passing `./mvnw test` does not prove any test ran.
+- A test that has never failed proves nothing. If a test still passes after I break the code on purpose, rewrite or delete it.
+- Mock only at the outer boundary, such as the database connection. Don't mock the code under test.
+- Hand-derive every expected value. Don't copy the output into the expected value.
+- Don't weaken or delete a test just to make it pass.
+- Use existing installed dependencies. If an install or a missing SDK is required, report it and propose a small approved prerequisite task. Do not install packages automatically.
+- Documentation-only changes use file/content checks; building and running the app are not needed when application behavior is unchanged.
+
+## Learned Rules
+
+When I correct you or reject your approach:
+
+1. Fix the issue first.
+2. Check whether an existing rule already covers the correction.
+3. If an existing rule covers it, propose superseding that rule.
+4. Otherwise, propose a new rule using this exact one-line format:
+
+   `N. [CATEGORY] Always/Never X, because Y.`
+
+5. Add the proposed rule below only after I confirm.
+6. Newer rules win conflicts.
+
+<!-- Rules below this line -->
+
+1. [CODE] Always leave application code with no dead options, branches or flags after a change, because the user wants the resulting code simple, not just the edits small. Supersedes the "simplest code" line in Scope and Approval where they differ.
+
+2. [COMMUNICATION] Always explain results, options and decisions in plain, non-technical language (technical detail only when asked or needed for a decision), because the user needs to understand and decide without a technical background.
+
+3. [DOCS] Always put notes, evidence and limits for closed work in `docs/closed-work/` and keep parked or deferred work in `backlog.md`, because this project will be documented as work is completed.
+
+4. [WORKFLOW] Always explain a step in plain language, then propose its plan and wait for my approval before starting it, including steps that only install or run something and change no code, because the user must understand each step before deciding, and "before coding a feature" did not clearly cover those steps.
+
+5. [ACCURACY] Always check the code before describing a risk or giving an example of something going wrong, because an unchecked example can push the user toward a decision built on a problem that does not exist.
+
+6. [CODE] Always write all code (application code, scripts and tests) in the plainest form a beginner can follow, and never write clever or "smart" code such as packed one-liners, tricks or extra layers, because the user strictly values simplicity over complexity.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live as GitHub issues in gvillaluz/enrollment-system (no secrets or personal data in issues). See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default labels: needs-triage, needs-info, ready-for-agent, ready-for-human, wontfix. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root, created only when needed. See `docs/agents/domain.md`.
