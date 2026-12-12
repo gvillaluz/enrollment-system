@@ -118,6 +118,8 @@ When I correct you or reject your approach:
 
 7. [WORKFLOW] Always create a worktree beside the project, set up only the packages that slice needs, and ask before each install or secret copy, because a new worktree has no installed packages or git-ignored files, the main folder must stay clean, and the user approves installs per task. Steps for creating and cleaning up are in `docs/worktrees.md`.
 
+8. [DESIGN] Always use the impeccable skill for any UI design work and its AI-slop check on every screen change, because the user wants one consistent design process that catches generic, AI-looking screens.
+
 ## Agent skills
 
 ### Issue tracker
