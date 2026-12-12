@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<!--
+  PROTOTYPE - throwaway. Not part of the app.
+  Question: what should the new Admin-only area of the Dashboard look like?
+  Three layouts (A, B, C), switch with the bar at the bottom or the left/right arrow keys.
+  The checkbox in the bar shows what the page looks like when there is no previous school year.
+  All numbers are made up.
+  Colors: white sections on a light gray page, the app's orange (#EF7707) for the active school year,
+  gray for the previous school year, red for dropped students,
+  green/red badges for good/bad changes.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PROTOTYPE - Admin dashboard</title>
+<style>
+  :root {
+    --page: #F4F5F7;
+    --card: #FFFFFF;
+    --border: #E4E7EC;
+    --text: #101828;
+    --text-soft: #475467;
+    --brand: #EF7707;
+    --previous-year: #98A2B3;
+    --good: #067647;
+    --good-tint: #ECFDF3;
+    --bad: #D92D20;
+    --bad-text: #B42318;
+    --bad-tint: #FEF3F2;
+    --enrolled: #12B76A;
+    --boys: #2E90FA;
+    --girls: #EE46BC;
+  }
+
+  body {
+    margin: 0;
+    padding: 24px 40px 120px 40px;
+    background: var(--page);
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+  h1 { font-size: 22px; font-weight: 600; margin: 0 0 16px 0; }
+  h2 { font-size: 16px; font-weight: 600; margin: 0 0 4px 0; }
+  h3 { font-size: 13px; font-weight: 600; margin: 0 0 10px 0; color: var(--text-soft); }
+  .subtitle { font-size: 13px; color: var(--text-soft); margin: 0 0 20px 0; }
+
+  /* One white section per topic. Nothing inside it is a card. */
+  .row {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
+    padding: 20px 24px;
+    margin-bottom: 20px;
+  }
+
+  /* Numbers in one strip, split by thin lines */
+  .stats { display: flex; margin-bottom: 24px; }
+  .stats:last-child { margin-bottom: 0; }
+  .stat { flex: 1; padding: 2px 24px; border-left: 1px solid var(--border); }
+  .stat:first-child { padding-left: 0; border-left: none; }
+  .stat .name { font-size: 13px; color: var(--text-soft); }
+  .stat .big { font-size: 28px; font-weight: 600; margin: 4px 0 6px 0; }
+  .stat .small { font-size: 13px; color: var(--text-soft); line-height: 1.8; }
+  .stat .big.brand { color: var(--brand); }
+  .stat.dropped .name, .stat.dropped .big { color: var(--bad-text); }
+
+  /* Overview header: title on the left, active school year on the right */
+  .row-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .row-head h2 { margin: 0; }
+  .year-chip { font-size: 13px; font-weight: 600; color: #B54708; background: #FFF6ED; border-radius: 999px; padding: 4px 12px; }
+  .year-chip i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--brand); margin-right: 8px; vertical-align: middle; }
+
+  /* Demographics: donut made with a CSS gradient */
+  .pie-block { display: flex; align-items: center; gap: 24px; }
+  .pie { width: 120px; height: 120px; border-radius: 50%; flex-shrink: 0; -webkit-mask: radial-gradient(circle, transparent 34px, #000 35px); mask: radial-gradient(circle, transparent 34px, #000 35px); }
+  .pie-legend { font-size: 14px; color: var(--text-soft); margin-bottom: 6px; }
+  .pie-legend strong { color: var(--text); }
+  .pie-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; vertical-align: middle; }
+
+  .change { white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; padding: 1px 8px; border-radius: 999px; }
+  .change.good { color: var(--good); background: var(--good-tint); }
+  .change.bad { color: var(--bad); background: var(--bad-tint); }
+
+  /* Simple bar chart made of divs */
+  .chart { display: flex; align-items: flex-end; gap: 40px; padding: 10px 20px 0 20px; border-bottom: 1px solid var(--border); }
+  .group { display: flex; align-items: flex-end; gap: 6px; height: 100%; }
+  .bar { width: 46px; position: relative; border-radius: 6px 6px 0 0; }
+  .bar span { position: absolute; top: -20px; width: 100%; text-align: center; font-size: 13px; color: var(--text); }
+  .group-labels { display: flex; gap: 40px; padding: 8px 20px 0 20px; }
+  .group-labels div { font-size: 13px; text-align: center; color: var(--text-soft); }
+  .legend { display: flex; gap: 20px; font-size: 13px; margin-top: 14px; color: var(--text-soft); }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
+  .previous-year { background: var(--previous-year); }
+  .active-year { background: var(--brand); }
+  .dropped-color { background: var(--bad); }
+  .enrolled-color { background: var(--enrolled); }
+
+  .two-columns { display: flex; gap: 24px; }
+  .two-columns > div { flex: 1; }
+  .two-columns.divided > div + div { border-left: 1px solid var(--border); padding-left: 24px; }
+  .two-columns p { font-size: 14px; color: var(--text-soft); margin: 14px 0 0 0; }
+  .two-columns p strong { color: var(--text); }
+
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { padding: 12px 8px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; padding-left: 0; }
+  th { font-weight: 600; font-size: 12px; color: var(--text-soft); }
+  th.group-head { text-align: center; border-bottom: none; padding-bottom: 0; }
+  tr.total td { font-weight: 600; border-bottom: none; }
+  td.dropped-number { color: var(--bad-text); }
+
+  .split-bar { display: flex; height: 10px; border-radius: 999px; overflow: hidden; margin: 6px 0 16px 0; background: var(--page); }
+  .split-label { font-size: 13px; color: var(--text-soft); }
+  .split-label strong { color: var(--text); }
+
+  /* Layout D: charts in two columns, split by thin lines */
+  .chart-grid { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--border); }
+  .chart-grid > div { padding: 20px 24px 20px 0; border-bottom: 1px solid var(--border); }
+  .chart-grid > div:nth-child(even) { padding: 20px 0 20px 24px; border-left: 1px solid var(--border); }
+  .chart-grid > div.wide { grid-column: 1 / 3; padding: 20px 0; border-left: none; }
+  .chart-grid > div:last-child { border-bottom: none; }
+  .track-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; padding: 12px 0 4px 0; margin-top: 4px; border-bottom: 1px solid var(--border); }
+  .track-total { font-weight: 400; color: var(--text-soft); }
+  .sideways-line { display: flex; align-items: center; gap: 16px; padding: 8px 0; }
+  .sideways-name { width: 70px; font-size: 13px; color: var(--text-soft); }
+  .sideways-bars { flex: 1; font-size: 12px; line-height: 14px; }
+  .sideways-bar { display: inline-block; height: 10px; border-radius: 0 4px 4px 0; margin-right: 6px; vertical-align: middle; max-width: 88%; }
+  .sideways-change { width: 130px; text-align: right; }
+
+  .note { font-size: 12px; color: var(--text-soft); margin: 20px 0 0 0; padding-top: 12px; border-top: 1px solid var(--border); }
+
+  .empty { padding: 4px 0 24px 0; font-size: 14px; color: var(--text-soft); }
+  .empty strong { display: block; color: var(--text); font-size: 15px; margin-bottom: 4px; }
+
+  /* Prototype switcher: deliberately not dashboard-styled */
+  #switcher {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #111111;
+    color: #FFFFFF;
+    border-radius: 30px;
+    padding: 8px 18px 8px 14px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  #switcher button {
+    background: #333333;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  #switcher button:hover { background: #555555; }
+  #switcher label { font-size: 13px; color: #D0D5DD; cursor: pointer; border-left: 1px solid #444444; padding-left: 14px; }
+  #variant-label { min-width: 170px; text-align: center; }
+  .prototype-note { font-size: 12px; color: var(--text-soft); margin-bottom: 10px; }
+</style>
+</head>
+<body>
+
+<div class="prototype-note">PROTOTYPE - made-up numbers - not the real app</div>
+
+<!-- The current dashboard, shortened, so the new area is seen in context -->
+<h1>Enrollment Overview</h1>
+<div class="row">
+  <div class="row-head">
+    <h2>Overview</h2>
+    <span class="year-chip"><i></i>Active school year: S.Y. 2026-2027</span>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="name">Total enrolled</div><div class="big brand">911</div><div class="small">19 sections</div></div>
+    <div class="stat"><div class="name">Grade 11</div><div class="big">430</div><div class="small">enrolled in 9 sections</div></div>
+    <div class="stat"><div class="name">Grade 12</div><div class="big">481</div><div class="small">enrolled in 10 sections</div></div>
+  </div>
+</div>
+<div class="row">
+  <h2>Demographics</h2>
+  <p class="subtitle">Boys and girls per grade</p>
+  <div class="two-columns divided">
+    <div class="pie-block">
+      <div class="pie" style="background: conic-gradient(var(--boys) 0 47.7%, var(--girls) 47.7% 100%);"></div>
+      <div>
+        <h3>Grade 11 · 430 students</h3>
+        <div class="pie-legend"><i style="background: var(--boys);"></i>Boys <strong>205</strong> (47.7%)</div>
+        <div class="pie-legend"><i style="background: var(--girls);"></i>Girls <strong>225</strong> (52.3%)</div>
+      </div>
+    </div>
+    <div class="pie-block">
+      <div class="pie" style="background: conic-gradient(var(--boys) 0 49.1%, var(--girls) 49.1% 100%);"></div>
+      <div>
+        <h3>Grade 12 · 481 students</h3>
+        <div class="pie-legend"><i style="background: var(--boys);"></i>Boys <strong>236</strong> (49.1%)</div>
+        <div class="pie-legend"><i style="background: var(--girls);"></i>Girls <strong>245</strong> (50.9%)</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- The new Admin-only area. Its content changes with the chosen layout. -->
+<div id="admin-area"></div>
+
+<div id="switcher">
+  <button id="previous-button" title="Previous layout">&#8592;</button>
+  <div id="variant-label"></div>
+  <button id="next-button" title="Next layout">&#8594;</button>
+  <label><input type="checkbox" id="no-previous-year"> No previous school year</label>
+</div>
+
+<script>
+  // Made-up numbers
+  const previousYearName = "S.Y. 2025-2026";
+  const activeYearName = "S.Y. 2026-2027";
+  const grades = [
+    { name: "Grade 11", enrolledPrevious: 410, enrolledActive: 430, droppedPrevious: 15, droppedActive: 12 },
+    { name: "Grade 12", enrolledPrevious: 395, enrolledActive: 481, droppedPrevious: 9, droppedActive: 7 }
+  ];
+
+  const total = { name: "Total", enrolledPrevious: 0, enrolledActive: 0, droppedPrevious: 0, droppedActive: 0 };
+  for (const grade of grades) {
+    total.enrolledPrevious = total.enrolledPrevious + grade.enrolledPrevious;
+    total.enrolledActive = total.enrolledActive + grade.enrolledActive;
+    total.droppedPrevious = total.droppedPrevious + grade.droppedPrevious;
+    total.droppedActive = total.droppedActive + grade.droppedActive;
+  }
+  const allRows = [grades[0], grades[1], total];
+
+  const dropoutRateNote = '<p class="note">Dropout rate: dropped students out of everyone who started that school year (enrolled + dropped). Dropped students are not counted as enrolled.</p>';
+
+  // Small arrow drawn as an image, pointing up or down
+  function arrowIcon(pointsUp) {
+    let shape = "M5 1 L9 8 L1 8 Z";
+    if (!pointsUp) shape = "M5 9 L9 2 L1 2 Z";
+    return '<svg width="10" height="10" viewBox="0 0 10 10"><path d="' + shape + '" fill="currentColor"/></svg>';
+  }
+
+  // A small badge like "+20 (+4.9%)".
+  // Green means good news: more enrolled students is good, more dropped students is bad.
+  function changeText(previous, active, moreIsGood) {
+    const difference = active - previous;
+    const percent = (difference * 100 / previous).toFixed(1);
+
+    let sign = "";
+    if (difference > 0) sign = "+";
+
+    let isGood = difference <= 0;
+    if (moreIsGood) isGood = difference >= 0;
+
+    let colorClass = "bad";
+    if (isGood) colorClass = "good";
+
+    return '<span class="change ' + colorClass + '">' + arrowIcon(difference >= 0) + sign + difference + ' (' + sign + percent + '%)</span>';
+  }
+
+  // Dropped students out of everyone who started the school year.
+  // "enrolled" does not include dropped students, so they are added back.
+  function dropoutRate(dropped, enrolled) {
+    const everyoneWhoStarted = enrolled + dropped;
+    return (dropped * 100 / everyoneWhoStarted).toFixed(1) + "%";
+  }
+
+  // The same dropout rate wording everywhere: "3.7% → 2.8%"
+  function dropoutRateChange(row) {
+    return dropoutRate(row.droppedPrevious, row.enrolledPrevious) + ' &#8594; ' + dropoutRate(row.droppedActive, row.enrolledActive);
+  }
+
+  // A bar chart with a previous-year bar and an active-year bar for each item.
+  // Each item is { name, previous, active }. The tallest bar is tallestBar pixels high.
+  function comparisonChart(items, activeYearColor, tallestBar) {
+    let biggest = 0;
+    for (const item of items) {
+      if (item.previous > biggest) biggest = item.previous;
+      if (item.active > biggest) biggest = item.active;
+    }
+
+    let bars = "";
+    let labels = "";
+    for (const item of items) {
+      const previousHeight = Math.round(item.previous * tallestBar / biggest);
+      const activeHeight = Math.round(item.active * tallestBar / biggest);
+      bars = bars +
+        '<div class="group">' +
+          '<div class="bar previous-year" style="height:' + previousHeight + 'px"><span>' + item.previous + '</span></div>' +
+          '<div class="bar ' + activeYearColor + '" style="height:' + activeHeight + 'px"><span>' + item.active + '</span></div>' +
+        '</div>';
+      labels = labels + '<div style="width:98px">' + item.name + '</div>';
+    }
+
+    return '<div class="chart" style="height:' + (tallestBar + 40) + 'px">' + bars + '</div>' +
+      '<div class="group-labels">' + labels + '</div>' +
+      '<div class="legend">' +
+        '<span><i class="previous-year"></i>' + previousYearName + '</span>' +
+        '<span><i class="' + activeYearColor + '"></i>' + activeYearName + '</span>' +
+      '</div>';
+  }
+
+  function enrolledItems(rows) {
+    const items = [];
+    for (const row of rows) {
+      items.push({ name: row.name, previous: row.enrolledPrevious, active: row.enrolledActive });
+    }
+    return items;
+  }
+
+  function droppedItems(rows) {
+    const items = [];
+    for (const row of rows) {
+      items.push({ name: row.name, previous: row.droppedPrevious, active: row.droppedActive });
+    }
+    return items;
+  }
+
+  function sectionStart(title) {
+    return '<div class="row">' +
+      '<h2>' + title + '</h2>' +
+      '<p class="subtitle">' + activeYearName + ' compared with ' + previousYearName + '</p>';
+  }
+
+  // Layout A: one strip of numbers and one chart
+  function layoutA() {
+    let stats = "";
+    for (const row of allRows) {
+      stats = stats +
+        '<div class="stat">' +
+          '<div class="name">Enrolled, ' + row.name + '</div>' +
+          '<div class="big">' + row.enrolledActive + '</div>' +
+          '<div class="small">' + changeText(row.enrolledPrevious, row.enrolledActive, true) + '<br>from ' + row.enrolledPrevious + '</div>' +
+        '</div>';
+    }
+
+    return sectionStart("Compared with Previous School Year") +
+      '<div class="stats">' + stats +
+        '<div class="stat dropped">' +
+          '<div class="name">Dropped</div>' +
+          '<div class="big">' + total.droppedActive + '</div>' +
+          '<div class="small">' + changeText(total.droppedPrevious, total.droppedActive, false) + '<br>' +
+            'from ' + total.droppedPrevious + ' · dropout rate ' + dropoutRateChange(total) + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<h3>Enrolled students per grade</h3>' +
+      comparisonChart(enrolledItems(grades), "active-year", 200) +
+      dropoutRateNote +
+    '</div>';
+  }
+
+  // Layout B: charts first. Dropped students get a shorter chart because the numbers are much smaller.
+  function layoutB() {
+    let rates = "";
+    for (const grade of grades) {
+      rates = rates + grade.name + ': <strong>' + dropoutRateChange(grade) + '</strong><br>';
+    }
+
+    return sectionStart("Compared with Previous School Year") +
+      '<div class="two-columns divided">' +
+        '<div>' +
+          '<h3>Enrolled students</h3>' +
+          comparisonChart(enrolledItems(grades), "active-year", 200) +
+          '<p>Total: <strong>' + total.enrolledPrevious + ' &#8594; ' + total.enrolledActive + '</strong> ' +
+            changeText(total.enrolledPrevious, total.enrolledActive, true) + '</p>' +
+        '</div>' +
+        '<div>' +
+          '<h3>Dropped students (much smaller numbers, shorter chart)</h3>' +
+          comparisonChart(droppedItems(grades), "dropped-color", 100) +
+          '<p>Total: <strong>' + total.droppedPrevious + ' &#8594; ' + total.droppedActive + '</strong> ' +
+            changeText(total.droppedPrevious, total.droppedActive, false) + '</p>' +
+          '<p>Dropout rate<br>' + rates + 'Total: <strong>' + dropoutRateChange(total) + '</strong></p>' +
+        '</div>' +
+      '</div>' +
+      dropoutRateNote +
+    '</div>';
+  }
+
+  // Layout C: one report table, plus enrolled vs dropped split bars
+  function layoutC() {
+    let tableRows = "";
+    for (const row of allRows) {
+      let rowClass = "";
+      if (row.name === "Total") rowClass = ' class="total"';
+      tableRows = tableRows +
+        '<tr' + rowClass + '>' +
+          '<td>' + row.name + '</td>' +
+          '<td>' + row.enrolledPrevious + '</td>' +
+          '<td>' + row.enrolledActive + '</td>' +
+          '<td>' + changeText(row.enrolledPrevious, row.enrolledActive, true) + '</td>' +
+          '<td class="dropped-number">' + row.droppedPrevious + '</td>' +
+          '<td class="dropped-number">' + row.droppedActive + '</td>' +
+          '<td>' + changeText(row.droppedPrevious, row.droppedActive, false) + '</td>' +
+          '<td>' + dropoutRateChange(row) + '</td>' +
+        '</tr>';
+    }
+
+    let splitBars = "";
+    for (const row of allRows) {
+      const stillEnrolled = row.enrolledActive - row.droppedActive;
+      const droppedPercent = row.droppedActive * 100 / row.enrolledActive;
+      splitBars = splitBars +
+        '<div class="split-label"><strong>' + row.name + '</strong>: ' + stillEnrolled + ' still enrolled, ' + row.droppedActive + ' dropped</div>' +
+        '<div class="split-bar">' +
+          '<div class="enrolled-color" style="width:' + (100 - droppedPercent) + '%"></div>' +
+          '<div class="dropped-color" style="width:' + droppedPercent + '%"></div>' +
+        '</div>';
+    }
+
+    return sectionStart("Compared with Previous School Year") +
+      '<table>' +
+        '<tr><th rowspan="2">Grade</th><th colspan="3" class="group-head">Enrolled students</th><th colspan="3" class="group-head">Dropped students</th><th rowspan="2">Dropout rate</th></tr>' +
+        '<tr><th>' + previousYearName + '</th><th>' + activeYearName + '</th><th>Change</th><th>' + previousYearName + '</th><th>' + activeYearName + '</th><th>Change</th></tr>' +
+        tableRows +
+      '</table>' +
+      '<h3 style="margin-top:28px">' + activeYearName + ': still enrolled vs dropped</h3>' +
+      splitBars +
+      '<div class="legend">' +
+        '<span><i class="enrolled-color"></i>Still enrolled</span>' +
+        '<span><i class="dropped-color"></i>Dropped</span>' +
+      '</div>' +
+      dropoutRateNote +
+    '</div>';
+  }
+
+  // More made-up numbers for layout D
+  const sexItems = [
+    { name: "Boys", previous: 388, active: 441 },
+    { name: "Girls", previous: 417, active: 470 }
+  ];
+  const sectionItems = [
+    { name: "Grade 11", previous: 8, active: 9 },
+    { name: "Grade 12", previous: 9, active: 10 }
+  ];
+  // Strands listed track by track
+  const strandItems = [
+    { track: "Academic", name: "STEM", previous: 260, active: 300 },
+    { track: "Academic", name: "HUMSS", previous: 190, active: 215 },
+    { track: "Academic", name: "ABM", previous: 165, active: 180 },
+    { track: "Academic", name: "GAS", previous: 95, active: 86 },
+    { track: "TVL", name: "ICT", previous: 55, active: 75 },
+    { track: "TVL", name: "HE", previous: 40, active: 55 }
+  ];
+  const droppedStrandItems = [
+    { track: "Academic", name: "STEM", previous: 5, active: 4 },
+    { track: "Academic", name: "HUMSS", previous: 6, active: 5 },
+    { track: "Academic", name: "ABM", previous: 4, active: 3 },
+    { track: "Academic", name: "GAS", previous: 4, active: 5 },
+    { track: "TVL", name: "ICT", previous: 3, active: 1 },
+    { track: "TVL", name: "HE", previous: 2, active: 1 }
+  ];
+
+  // A sideways bar chart: two thin bars per strand (previous year on top), the change on the right.
+  // Strands are grouped under a heading for their track, with the track's total.
+  // moreIsGood works like in changeText: true for enrolled students, false for dropped students.
+  function sidewaysChart(items, activeYearColor, moreIsGood) {
+    let biggest = 0;
+    for (const item of items) {
+      if (item.previous > biggest) biggest = item.previous;
+      if (item.active > biggest) biggest = item.active;
+    }
+
+    let lines = "";
+    let lastTrack = "";
+    for (const item of items) {
+      if (item.track !== lastTrack) {
+        let trackPrevious = 0;
+        let trackActive = 0;
+        for (const other of items) {
+          if (other.track === item.track) {
+            trackPrevious = trackPrevious + other.previous;
+            trackActive = trackActive + other.active;
+          }
+        }
+        lines = lines +
+          '<div class="track-head">' +
+            '<span>' + item.track + ' track</span>' +
+            '<span class="track-total">' + trackPrevious + ' &#8594; ' + trackActive + ' ' + changeText(trackPrevious, trackActive, moreIsGood) + '</span>' +
+          '</div>';
+        lastTrack = item.track;
+      }
+
+      const previousWidth = item.previous * 100 / biggest;
+      const activeWidth = item.active * 100 / biggest;
+      lines = lines +
+        '<div class="sideways-line">' +
+          '<div class="sideways-name">' + item.name + '</div>' +
+          '<div class="sideways-bars">' +
+            '<div class="sideways-bar previous-year" style="width:' + previousWidth + '%"></div><span>' + item.previous + '</span><br>' +
+            '<div class="sideways-bar ' + activeYearColor + '" style="width:' + activeWidth + '%"></div><span>' + item.active + '</span>' +
+          '</div>' +
+          '<div class="sideways-change">' + changeText(item.previous, item.active, moreIsGood) + '</div>' +
+        '</div>';
+    }
+
+    return lines +
+      '<div class="legend">' +
+        '<span><i class="previous-year"></i>' + previousYearName + '</span>' +
+        '<span><i class="' + activeYearColor + '"></i>' + activeYearName + '</span>' +
+      '</div>';
+  }
+
+  // Layout D: a summary strip, then one chart per topic
+  function layoutD() {
+    let sectionsPrevious = 0;
+    let sectionsActive = 0;
+    for (const item of sectionItems) {
+      sectionsPrevious = sectionsPrevious + item.previous;
+      sectionsActive = sectionsActive + item.active;
+    }
+
+    return sectionStart("Compared with Previous School Year") +
+      '<div class="stats">' +
+        '<div class="stat"><div class="name">Enrolled students</div><div class="big">' + total.enrolledActive + '</div>' +
+          '<div class="small">' + changeText(total.enrolledPrevious, total.enrolledActive, true) + '<br>from ' + total.enrolledPrevious + '</div></div>' +
+        '<div class="stat dropped"><div class="name">Dropped students</div><div class="big">' + total.droppedActive + '</div>' +
+          '<div class="small">' + changeText(total.droppedPrevious, total.droppedActive, false) + '<br>from ' + total.droppedPrevious + '</div></div>' +
+        '<div class="stat"><div class="name">Dropout rate</div><div class="big">' + dropoutRate(total.droppedActive, total.enrolledActive) + '</div>' +
+          '<div class="small">from ' + dropoutRate(total.droppedPrevious, total.enrolledPrevious) + '</div></div>' +
+        '<div class="stat"><div class="name">Sections</div><div class="big">' + sectionsActive + '</div>' +
+          '<div class="small">' + changeText(sectionsPrevious, sectionsActive, true) + '<br>from ' + sectionsPrevious + '</div></div>' +
+      '</div>' +
+      '<div class="chart-grid">' +
+        '<div><h3>Enrolled students per grade</h3>' + comparisonChart(enrolledItems(grades), "active-year", 160) + '</div>' +
+        '<div><h3>Dropped students per grade</h3>' + comparisonChart(droppedItems(grades), "dropped-color", 160) + '</div>' +
+        '<div><h3>Boys and girls</h3>' + comparisonChart(sexItems, "active-year", 160) + '</div>' +
+        '<div><h3>Sections per grade</h3>' + comparisonChart(sectionItems, "active-year", 160) + '</div>' +
+        '<div class="wide"><h3>Students per track and strand</h3>' + sidewaysChart(strandItems, "active-year", true) + '</div>' +
+        '<div class="wide"><h3>Dropped students per track and strand</h3>' + sidewaysChart(droppedStrandItems, "dropped-color", false) + '</div>' +
+      '</div>' +
+      dropoutRateNote +
+    '</div>';
+  }
+
+  // What every layout shows when there is no previous school year to compare with
+  function noPreviousYear() {
+    return '<div class="row">' +
+      '<h2>Compared with Previous School Year</h2>' +
+      '<p class="subtitle">' + activeYearName + '</p>' +
+      '<div class="empty">' +
+        '<strong>No previous school year</strong>' +
+        'There is no school year before ' + activeYearName + ' in the system, so there is nothing to compare yet. ' +
+        'The comparison appears once the next school year starts.' +
+      '</div>' +
+      '<div class="stats">' +
+        '<div class="stat"><div class="name">Enrolled, Total</div><div class="big">' + total.enrolledActive + '</div></div>' +
+        '<div class="stat dropped"><div class="name">Dropped</div><div class="big">' + total.droppedActive + '</div></div>' +
+        '<div class="stat"><div class="name">Dropout rate</div><div class="big">' + dropoutRate(total.droppedActive, total.enrolledActive) + '</div></div>' +
+      '</div>' +
+      dropoutRateNote +
+    '</div>';
+  }
+
+  // Switching between layouts
+  const layouts = [
+    { key: "A", name: "Number strip", draw: layoutA },
+    { key: "B", name: "Chart first", draw: layoutB },
+    { key: "C", name: "Report table", draw: layoutC },
+    { key: "D", name: "Chart summary", draw: layoutD }
+  ];
+
+  let currentIndex = 0;
+  const noPreviousYearBox = document.getElementById("no-previous-year");
+
+  function show(index) {
+    currentIndex = index;
+    const layout = layouts[currentIndex];
+    if (noPreviousYearBox.checked) {
+      document.getElementById("admin-area").innerHTML = noPreviousYear();
+    } else {
+      document.getElementById("admin-area").innerHTML = layout.draw();
+    }
+    document.getElementById("variant-label").textContent = layout.key + " (" + layout.name + ")";
+  }
+
+  function showPrevious() {
+    show((currentIndex - 1 + layouts.length) % layouts.length);
+  }
+
+  function showNext() {
+    show((currentIndex + 1) % layouts.length);
+  }
+
+  document.getElementById("previous-button").addEventListener("click", showPrevious);
+  document.getElementById("next-button").addEventListener("click", showNext);
+  noPreviousYearBox.addEventListener("change", function () {
+    show(currentIndex);
+  });
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "ArrowLeft") showPrevious();
+    if (event.key === "ArrowRight") showNext();
+  });
+
+  show(currentIndex);
+</script>
+</body>
+</html>

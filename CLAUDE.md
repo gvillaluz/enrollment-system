@@ -94,7 +94,7 @@ These rules cover the whole system. This is one JavaFX desktop application, so t
 
 - Build: `./mvnw compile` (Windows: `mvnw.cmd compile`), with `JAVA_HOME` pointing to JDK 25.
 - Run the app: `./mvnw javafx:run`. It needs the local MySQL (XAMPP) running; otherwise it shows "Database Error" and exits.
-- Tests: `./mvnw test`. JUnit 5 is a dependency, but there is no `src/test` folder yet, and the Maven wrapper (3.8.5) uses an old test runner (Surefire 2.12.4) that does not run JUnit 5 tests. Until that is fixed in an approved task, a passing `./mvnw test` does not prove any test ran.
+- Tests: `./mvnw test` runs JUnit 5 tests (Surefire 3.6.1, added in `pom.xml`). After deleting or renaming a test, use `./mvnw clean test` so old compiled tests don't run.
 - A test that has never failed proves nothing. If a test still passes after I break the code on purpose, rewrite or delete it.
 - Mock only at the outer boundary, such as the database connection. Don't mock the code under test.
 - Hand-derive every expected value. Don't copy the output into the expected value.
@@ -130,6 +130,8 @@ When I correct you or reject your approach:
 
 6. [CODE] Always write all code (application code, scripts and tests) in the plainest form a beginner can follow, and never write clever or "smart" code such as packed one-liners, tricks or extra layers, because the user strictly values simplicity over complexity.
 
+7. [WORKFLOW] Always create a worktree beside the project, set up only the packages that slice needs, and ask before each install or secret copy, because a new worktree has no installed packages or git-ignored files, the main folder must stay clean, and the user approves installs per task. Steps for creating and cleaning up are in `docs/worktrees.md`.
+
 ## Agent skills
 
 ### Issue tracker
@@ -143,3 +145,23 @@ Default labels: needs-triage, needs-info, ready-for-agent, ready-for-human, wont
 ### Domain docs
 
 Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root, created only when needed. See `docs/agents/domain.md`.
+
+### Skills by task
+
+Project skills live in `.claude/skills/`. Load the matching skills before starting a task. Where a skill disagrees with this file, this file wins.
+
+| Task                                      | Skills                                                                                                                                                  |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Screen look, layout, animation or wording | `impeccable` for design judgement; `javafx-fxml-controls-css`, `javafx-ui-layout-navigation`, `javafx-animation-canvas-render-loop` for the JavaFX code |
+| Background loading and responsive screens | `javafx-concurrency-services`, `concurrency-review`                                                                                                     |
+| Writing or reviewing tests                | `test-quality`                                                                                                                                          |
+| Code review                               | `java-code-review`; add `security-audit` when the change touches login, passwords, SQL or student data                                                  |
+| Dependencies or `pom.xml`                 | `maven-dependency-audit`                                                                                                                                |
+
+Known conflicts:
+
+- `impeccable`: installed without its `scripts/` folder, so use its fallback (read `PRODUCT.md` / `DESIGN.md` directly) and skip its screenshot, `live` and `generate` commands. Design changes still go through plan approval.
+- `javafx-concurrency-services`: keep the existing `CompletableFuture` + `Platform.runLater` pattern; apply the skill's rules, not its `Task` examples.
+- `test-quality`: write assertions with the installed JUnit 5; AssertJ, Mockito and JaCoCo are new dependencies that need approval. Mock only at the outer boundary.
+- `maven-dependency-audit`: run read-only reports; commands that rewrite `pom.xml` or add plugins need approval.
+- `java-code-review`: report findings; refactor suggestions (Optional, builders, enums) need approval like any other refactor.
