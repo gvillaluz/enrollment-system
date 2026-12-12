@@ -202,64 +202,166 @@
                               </VBox>
                            </children>
                         </HBox>
-                        <HBox fx:id="gradeCharts" styleClass="chart-row">
+                        <VBox fx:id="previousYearCharts">
                            <children>
-                              <VBox prefWidth="0.0" spacing="12.0" styleClass="chart-block" HBox.hgrow="ALWAYS">
+                              <HBox styleClass="chart-row">
                                  <children>
-                                    <Label styleClass="chart-heading" text="Enrolled students per grade" />
-                                    <BarChart fx:id="enrolledChart" animated="false" barGap="6.0" categoryGap="40.0" horizontalGridLinesVisible="false" horizontalZeroLineVisible="false" legendVisible="false" maxHeight="220.0" minHeight="220.0" prefHeight="220.0" verticalGridLinesVisible="false" verticalZeroLineVisible="false">
-                                       <xAxis>
-                                          <CategoryAxis animated="false" tickMarkVisible="false" />
-                                       </xAxis>
-                                       <yAxis>
-                                          <NumberAxis animated="false" autoRanging="false" managed="false" minorTickVisible="false" tickLabelsVisible="false" tickMarkVisible="false" visible="false" />
-                                       </yAxis>
-                                    </BarChart>
+                                    <VBox prefWidth="0.0" spacing="12.0" styleClass="chart-block" HBox.hgrow="ALWAYS">
+                                       <children>
+                                          <Label styleClass="chart-heading" text="Enrolled students per grade" />
+                                          <BarChart fx:id="enrolledChart" animated="false" barGap="6.0" categoryGap="40.0" horizontalGridLinesVisible="false" horizontalZeroLineVisible="false" legendVisible="false" maxHeight="220.0" minHeight="220.0" prefHeight="220.0" verticalGridLinesVisible="false" verticalZeroLineVisible="false">
+                                             <xAxis>
+                                                <CategoryAxis animated="false" tickMarkVisible="false" />
+                                             </xAxis>
+                                             <yAxis>
+                                                <NumberAxis animated="false" autoRanging="false" managed="false" minorTickVisible="false" tickLabelsVisible="false" tickMarkVisible="false" visible="false" />
+                                             </yAxis>
+                                          </BarChart>
+                                          <HBox spacing="20.0">
+                                             <children>
+                                                <Label fx:id="enrolledPreviousLegend" graphicTextGap="6.0" styleClass="soft-text">
+                                                   <graphic>
+                                                      <Region styleClass="swatch, previous-swatch" />
+                                                   </graphic>
+                                                </Label>
+                                                <Label fx:id="enrolledActiveLegend" graphicTextGap="6.0" styleClass="soft-text">
+                                                   <graphic>
+                                                      <Region styleClass="swatch, active-swatch" />
+                                                   </graphic>
+                                                </Label>
+                                             </children>
+                                          </HBox>
+                                       </children>
+                                    </VBox>
+                                    <VBox prefWidth="0.0" spacing="12.0" styleClass="chart-block, divided" HBox.hgrow="ALWAYS">
+                                       <children>
+                                          <Label styleClass="chart-heading" text="Dropped students per grade" />
+                                          <BarChart fx:id="droppedChart" animated="false" barGap="6.0" categoryGap="40.0" horizontalGridLinesVisible="false" horizontalZeroLineVisible="false" legendVisible="false" maxHeight="220.0" minHeight="220.0" prefHeight="220.0" styleClass="dropped-chart" verticalGridLinesVisible="false" verticalZeroLineVisible="false">
+                                             <xAxis>
+                                                <CategoryAxis animated="false" tickMarkVisible="false" />
+                                             </xAxis>
+                                             <yAxis>
+                                                <NumberAxis animated="false" autoRanging="false" managed="false" minorTickVisible="false" tickLabelsVisible="false" tickMarkVisible="false" visible="false" />
+                                             </yAxis>
+                                          </BarChart>
+                                          <HBox spacing="20.0">
+                                             <children>
+                                                <Label fx:id="droppedPreviousLegend" graphicTextGap="6.0" styleClass="soft-text">
+                                                   <graphic>
+                                                      <Region styleClass="swatch, previous-swatch" />
+                                                   </graphic>
+                                                </Label>
+                                                <Label fx:id="droppedActiveLegend" graphicTextGap="6.0" styleClass="soft-text">
+                                                   <graphic>
+                                                      <Region styleClass="swatch, dropped-swatch" />
+                                                   </graphic>
+                                                </Label>
+                                             </children>
+                                          </HBox>
+                                       </children>
+                                    </VBox>
+                                 </children>
+                              </HBox>
+                              <HBox styleClass="chart-row, lower-row">
+                                 <children>
+                                    <VBox prefWidth="0.0" spacing="12.0" styleClass="chart-block" HBox.hgrow="ALWAYS">
+                                       <children>
+                                          <Label styleClass="chart-heading" text="Boys and girls" />
+                                          <BarChart fx:id="sexChart" animated="false" barGap="6.0" categoryGap="40.0" horizontalGridLinesVisible="false" horizontalZeroLineVisible="false" legendVisible="false" maxHeight="220.0" minHeight="220.0" prefHeight="220.0" verticalGridLinesVisible="false" verticalZeroLineVisible="false">
+                                             <xAxis>
+                                                <CategoryAxis animated="false" tickMarkVisible="false" />
+                                             </xAxis>
+                                             <yAxis>
+                                                <NumberAxis animated="false" autoRanging="false" managed="false" minorTickVisible="false" tickLabelsVisible="false" tickMarkVisible="false" visible="false" />
+                                             </yAxis>
+                                          </BarChart>
+                                          <HBox spacing="20.0">
+                                             <children>
+                                                <Label fx:id="sexPreviousLegend" graphicTextGap="6.0" styleClass="soft-text">
+                                                   <graphic>
+                                                      <Region styleClass="swatch, previous-swatch" />
+                                                   </graphic>
+                                                </Label>
+                                                <Label fx:id="sexActiveLegend" graphicTextGap="6.0" styleClass="soft-text">
+                                                   <graphic>
+                                                      <Region styleClass="swatch, active-swatch" />
+                                                   </graphic>
+                                                </Label>
+                                             </children>
+                                          </HBox>
+                                       </children>
+                                    </VBox>
+                                    <VBox prefWidth="0.0" spacing="12.0" styleClass="chart-block, divided" HBox.hgrow="ALWAYS">
+                                       <children>
+                                          <Label styleClass="chart-heading" text="Sections per grade" />
+                                          <BarChart fx:id="sectionChart" animated="false" barGap="6.0" categoryGap="40.0" horizontalGridLinesVisible="false" horizontalZeroLineVisible="false" legendVisible="false" maxHeight="220.0" minHeight="220.0" prefHeight="220.0" verticalGridLinesVisible="false" verticalZeroLineVisible="false">
+                                             <xAxis>
+                                                <CategoryAxis animated="false" tickMarkVisible="false" />
+                                             </xAxis>
+                                             <yAxis>
+                                                <NumberAxis animated="false" autoRanging="false" managed="false" minorTickVisible="false" tickLabelsVisible="false" tickMarkVisible="false" visible="false" />
+                                             </yAxis>
+                                          </BarChart>
+                                          <HBox spacing="20.0">
+                                             <children>
+                                                <Label fx:id="sectionPreviousLegend" graphicTextGap="6.0" styleClass="soft-text">
+                                                   <graphic>
+                                                      <Region styleClass="swatch, previous-swatch" />
+                                                   </graphic>
+                                                </Label>
+                                                <Label fx:id="sectionActiveLegend" graphicTextGap="6.0" styleClass="soft-text">
+                                                   <graphic>
+                                                      <Region styleClass="swatch, active-swatch" />
+                                                   </graphic>
+                                                </Label>
+                                             </children>
+                                          </HBox>
+                                       </children>
+                                    </VBox>
+                                 </children>
+                              </HBox>
+                              <VBox spacing="12.0" styleClass="strand-block">
+                                 <children>
+                                    <Label styleClass="chart-heading" text="Students per track and strand" />
+                                    <VBox fx:id="enrolledStrandBox" spacing="4.0" />
                                     <HBox spacing="20.0">
                                        <children>
-                                       <Label fx:id="enrolledPreviousLegend" graphicTextGap="6.0" styleClass="soft-text">
-                                          <graphic>
-                                             <Region styleClass="swatch, previous-swatch" />
-                                          </graphic>
-                                       </Label>
-                                       <Label fx:id="enrolledActiveLegend" graphicTextGap="6.0" styleClass="soft-text">
-                                          <graphic>
-                                             <Region styleClass="swatch, active-swatch" />
-                                          </graphic>
-                                       </Label>
+                                          <Label fx:id="enrolledStrandPreviousLegend" graphicTextGap="6.0" styleClass="soft-text">
+                                             <graphic>
+                                                <Region styleClass="swatch, previous-swatch" />
+                                             </graphic>
+                                          </Label>
+                                          <Label fx:id="enrolledStrandActiveLegend" graphicTextGap="6.0" styleClass="soft-text">
+                                             <graphic>
+                                                <Region styleClass="swatch, active-swatch" />
+                                             </graphic>
+                                          </Label>
                                        </children>
                                     </HBox>
                                  </children>
                               </VBox>
-                              <VBox prefWidth="0.0" spacing="12.0" styleClass="chart-block, divided" HBox.hgrow="ALWAYS">
+                              <VBox spacing="12.0" styleClass="strand-block">
                                  <children>
-                                    <Label styleClass="chart-heading" text="Dropped students per grade" />
-                                    <BarChart fx:id="droppedChart" animated="false" barGap="6.0" categoryGap="40.0" horizontalGridLinesVisible="false" horizontalZeroLineVisible="false" legendVisible="false" maxHeight="220.0" minHeight="220.0" prefHeight="220.0" styleClass="dropped-chart" verticalGridLinesVisible="false" verticalZeroLineVisible="false">
-                                       <xAxis>
-                                          <CategoryAxis animated="false" tickMarkVisible="false" />
-                                       </xAxis>
-                                       <yAxis>
-                                          <NumberAxis animated="false" autoRanging="false" managed="false" minorTickVisible="false" tickLabelsVisible="false" tickMarkVisible="false" visible="false" />
-                                       </yAxis>
-                                    </BarChart>
+                                    <Label styleClass="chart-heading" text="Dropped students per track and strand" />
+                                    <VBox fx:id="droppedStrandBox" spacing="4.0" />
                                     <HBox spacing="20.0">
                                        <children>
-                                       <Label fx:id="droppedPreviousLegend" graphicTextGap="6.0" styleClass="soft-text">
-                                          <graphic>
-                                             <Region styleClass="swatch, previous-swatch" />
-                                          </graphic>
-                                       </Label>
-                                       <Label fx:id="droppedActiveLegend" graphicTextGap="6.0" styleClass="soft-text">
-                                          <graphic>
-                                             <Region styleClass="swatch, dropped-swatch" />
-                                          </graphic>
-                                       </Label>
+                                          <Label fx:id="droppedStrandPreviousLegend" graphicTextGap="6.0" styleClass="soft-text">
+                                             <graphic>
+                                                <Region styleClass="swatch, previous-swatch" />
+                                             </graphic>
+                                          </Label>
+                                          <Label fx:id="droppedStrandActiveLegend" graphicTextGap="6.0" styleClass="soft-text">
+                                             <graphic>
+                                                <Region styleClass="swatch, dropped-swatch" />
+                                             </graphic>
+                                          </Label>
                                        </children>
                                     </HBox>
                                  </children>
                               </VBox>
                            </children>
-                        </HBox>
+                        </VBox>
                         <Label styleClass="soft-text" text="Dropout rate: dropped students out of everyone who started that school year (enrolled + dropped). Dropped students are not counted as enrolled." wrapText="true" />
                      </children>
                   </VBox>

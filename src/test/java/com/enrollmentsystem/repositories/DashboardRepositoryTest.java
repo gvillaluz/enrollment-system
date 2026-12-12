@@ -1,6 +1,7 @@
 package com.enrollmentsystem.repositories;
 
 import com.enrollmentsystem.dtos.DashboardDTO;
+import com.enrollmentsystem.dtos.StrandCountDTO;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -23,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 // Uses the local XAMPP enrollment_db. Every row added here is rolled back after each test.
 class DashboardRepositoryTest {
     private static final String STUDENT = "TEST-0000000001";
+    private static final String SECOND_STUDENT = "TEST-0000000002";
 
     private Connection conn;
 
@@ -177,6 +179,10 @@ class DashboardRepositoryTest {
 
         assertEquals(2, data.getTotalGrade11Section());
         assertEquals(1, data.getTotalGrade12Section());
+
+        DashboardDTO otherYear = new DashboardRepository().getData(conn, otherSchoolYearId);
+        assertEquals(1, otherYear.getTotalGrade11Section());
+        assertEquals(0, otherYear.getTotalGrade12Section());
     }
 
     @Test
@@ -258,6 +264,115 @@ class DashboardRepositoryTest {
         assertTrue(new DashboardRepository().hasSecondSemester(conn, testSchoolYearId));
     }
 
+    @Test
+    void enrolledAndDroppedStudentsAreCountedPerStrand() throws SQLException {
+        int previousYearId = addSchoolYear(1989);
+        addSecondStudent();
+        enroll("1st", 11, "Enrolled");
+        enroll(SECOND_STUDENT, testSchoolYearId, testStrandId, "1st", "Enrolled");
+        enroll(SECOND_STUDENT, testSchoolYearId, testStrandId, "2nd", "Dropped");
+
+        assertEquals("TST TSTS: enrolled 0 to 1, dropped 0 to 1", strandCounts(previousYearId));
+    }
+
+    @Test
+    void studentWhoSwitchedStrandIsCountedUnderTheLatestSemesters() throws SQLException {
+        int previousYearId = addSchoolYear(1989);
+        int otherStrandId = addStrand("TSTT");
+        enroll(STUDENT, testSchoolYearId, testStrandId, "1st", "Enrolled");
+        enroll(STUDENT, testSchoolYearId, otherStrandId, "2nd", "Enrolled");
+
+        assertEquals("TST TSTT: enrolled 0 to 1, dropped 0 to 0", strandCounts(previousYearId));
+    }
+
+    @Test
+    void eachSchoolYearCountsItsOwnStudentsPerStrand() throws SQLException {
+        int previousYearId = addSchoolYear(1989);
+        int otherStrandId = addStrand("TSTT");
+        addSecondStudent();
+        enroll(STUDENT, previousYearId, testStrandId, "1st", "Enrolled");
+        enroll(SECOND_STUDENT, previousYearId, testStrandId, "1st", "Dropped");
+        enroll(STUDENT, testSchoolYearId, otherStrandId, "1st", "Enrolled");
+
+        assertEquals("TST TSTS: enrolled 1 to 0, dropped 1 to 0\n"
+                + "TST TSTT: enrolled 0 to 1, dropped 0 to 0", strandCounts(previousYearId));
+    }
+
+    @Test
+    void archivedRowIsNotCountedPerStrand() throws SQLException {
+        int previousYearId = addSchoolYear(1989);
+        int otherStrandId = addStrand("TSTT");
+        enroll(STUDENT, testSchoolYearId, testStrandId, "1st", "Enrolled");
+        enroll(STUDENT, testSchoolYearId, otherStrandId, "2nd", "Archived");
+
+        assertEquals("TST TSTS: enrolled 0 to 1, dropped 0 to 0", strandCounts(previousYearId));
+    }
+
+    @Test
+    void strandArchivedLaterIsStillListed() throws SQLException {
+        int previousYearId = addSchoolYear(1989);
+        enroll(STUDENT, previousYearId, testStrandId, "1st", "Enrolled");
+        insertRow("UPDATE shs_strand SET is_archived = 1 WHERE shs_strand_id = " + testStrandId);
+
+        assertEquals("TST TSTS: enrolled 1 to 0, dropped 0 to 0", strandCounts(previousYearId));
+    }
+
+    @Test
+    void strandWithoutStudentsInEitherYearIsLeftOut() throws SQLException {
+        int previousYearId = addSchoolYear(1989);
+        addStrand("TSTT");
+        enroll("1st", 11, "Enrolled");
+
+        assertEquals("TST TSTS: enrolled 0 to 1, dropped 0 to 0", strandCounts(previousYearId));
+    }
+
+    @Test
+    void eachSchoolYearHasItsOwnBoysAndGirls() throws SQLException {
+        int previousYearId = addSchoolYear(1989);
+        addSecondStudent();
+        enroll(SECOND_STUDENT, previousYearId, testStrandId, "1st", "Enrolled");
+        enroll("1st", 11, "Enrolled");
+
+        DashboardDTO previous = new DashboardRepository().getData(conn, previousYearId);
+        DashboardDTO active = load();
+
+        assertEquals(0, previous.getG11Male());
+        assertEquals(1, previous.getG11Female());
+        assertEquals(1, active.getG11Male());
+        assertEquals(0, active.getG11Female());
+    }
+
+    private int addStrand(String code) throws SQLException {
+        return insertRow("INSERT INTO shs_strand (strand_code, strand_description, shs_track_id, is_archived) VALUES ('" + code + "', 'Test Strand', " + testTrackId + ", 0)");
+    }
+
+    private void addSecondStudent() throws SQLException {
+        insertRow("INSERT INTO student (student_lrn, last_name, first_name, middle_name, birthdate, age, sex) VALUES ('" + SECOND_STUDENT + "', 'Dela Prueba', 'Maria', 'Santos', '1974-06-01', 16, 'Female')");
+    }
+
+    private void enroll(String studentLrn, int schoolYearId, int strandId, String semester, String status) throws SQLException {
+        enroll(studentLrn, schoolYearId, strandId, semester, 11, status);
+    }
+
+    private void enroll(String studentLrn, int schoolYearId, int strandId, String semester, int gradeLevel, String status) throws SQLException {
+        insertRow("INSERT INTO enrollments (student_lrn, sem_term, shs_track_id, shs_strand_id, school_year_id, grade_level, enrollment_status, date_enrolled, user_id) " +
+                "VALUES ('" + studentLrn + "', '" + semester + "', " + testTrackId + ", " + strandId + ", " + schoolYearId + ", " + gradeLevel + ", '" + status + "', '1990-06-01', " + testUserId + ")");
+    }
+
+    // One line for each strand, for example "TST TSTS: enrolled 0 to 1, dropped 0 to 0" (previous year to this year).
+    private String strandCounts(int previousYearId) throws SQLException {
+        String text = "";
+        for (StrandCountDTO count : new DashboardRepository().getStrandCounts(conn, previousYearId, testSchoolYearId)) {
+            if (!text.isEmpty()) {
+                text = text + "\n";
+            }
+            text = text + count.getTrack() + " " + count.getStrand()
+                    + ": enrolled " + count.getPreviousEnrolled() + " to " + count.getEnrolled()
+                    + ", dropped " + count.getPreviousDropped() + " to " + count.getDropped();
+        }
+        return text;
+    }
+
     private void makeStudentAGirl() throws SQLException {
         try (PreparedStatement statement = conn.prepareStatement("UPDATE student SET sex = 'Female' WHERE student_lrn = '" + STUDENT + "'")) {
             statement.executeUpdate();
@@ -274,15 +389,14 @@ class DashboardRepositoryTest {
 
     // Adds one enrollment of the made-up student in the made-up school year.
     private void enroll(String semester, int gradeLevel, String status) throws SQLException {
-        insertRow("INSERT INTO enrollments (student_lrn, sem_term, shs_track_id, shs_strand_id, school_year_id, grade_level, enrollment_status, date_enrolled, user_id) " +
-                "VALUES ('" + STUDENT + "', '" + semester + "', " + testTrackId + ", " + testStrandId + ", " + testSchoolYearId + ", " + gradeLevel + ", '" + status + "', '1990-06-01', " + testUserId + ")");
+        enroll(STUDENT, testSchoolYearId, testStrandId, semester, gradeLevel, status);
     }
 
     private void addSection(String name, int schoolYearId) throws SQLException {
         insertRow("INSERT INTO sections (name, school_year_id, shs_strand_id, room_assignment) VALUES ('" + name + "', " + schoolYearId + ", " + testStrandId + ", 'Test Room')");
     }
 
-    // Runs one INSERT and returns the new row's id (0 when the table has no auto id).
+    // Runs one statement. For an INSERT it returns the new row's id (0 when the table has no auto id).
     private int insertRow(String sql) throws SQLException {
         try (PreparedStatement statement = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             statement.executeUpdate();

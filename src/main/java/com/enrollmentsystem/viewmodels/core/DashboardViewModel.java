@@ -3,6 +3,7 @@ package com.enrollmentsystem.viewmodels.core;
 import com.enrollmentsystem.config.AppContext;
 import com.enrollmentsystem.dtos.ComparisonDTO;
 import com.enrollmentsystem.dtos.DashboardDTO;
+import com.enrollmentsystem.dtos.StrandCountDTO;
 import com.enrollmentsystem.services.DashboardService;
 import javafx.application.Platform;
 import javafx.beans.property.*;
@@ -10,6 +11,11 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.scene.chart.PieChart;
 import javafx.scene.chart.XYChart;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 public class DashboardViewModel {
     private final StringProperty schoolYear = new SimpleStringProperty();
@@ -41,6 +47,11 @@ public class DashboardViewModel {
     private final ComparisonStatViewModel sectionsStat = new ComparisonStatViewModel();
     private final ObservableList<XYChart.Series<String, Number>> enrolledSeries = FXCollections.observableArrayList();
     private final ObservableList<XYChart.Series<String, Number>> droppedSeries = FXCollections.observableArrayList();
+
+    private final ObservableList<XYChart.Series<String, Number>> sexSeries = FXCollections.observableArrayList();
+    private final ObservableList<XYChart.Series<String, Number>> sectionSeries = FXCollections.observableArrayList();
+    private final ObservableList<TrackBarsViewModel> enrolledTracks = FXCollections.observableArrayList();
+    private final ObservableList<TrackBarsViewModel> droppedTracks = FXCollections.observableArrayList();
 
     private final ObservableList<PieChart.Data> grade11Data = FXCollections.observableArrayList();
     private final ObservableList<PieChart.Data> grade12Data = FXCollections.observableArrayList();
@@ -75,6 +86,11 @@ public class DashboardViewModel {
     public ComparisonStatViewModel getSectionsStat() { return sectionsStat; }
     public ObservableList<XYChart.Series<String, Number>> getEnrolledSeries() { return enrolledSeries; }
     public ObservableList<XYChart.Series<String, Number>> getDroppedSeries() { return droppedSeries; }
+
+    public ObservableList<XYChart.Series<String, Number>> getSexSeries() { return sexSeries; }
+    public ObservableList<XYChart.Series<String, Number>> getSectionSeries() { return sectionSeries; }
+    public ObservableList<TrackBarsViewModel> getEnrolledTracks() { return enrolledTracks; }
+    public ObservableList<TrackBarsViewModel> getDroppedTracks() { return droppedTracks; }
 
     public ObservableList<PieChart.Data> getGrade11Data() { return grade11Data; }
     public ObservableList<PieChart.Data> getGrade12Data() { return grade12Data; }
@@ -169,6 +185,12 @@ public class DashboardViewModel {
                 gradeSeries(comparison.getPreviousDroppedGrade11(), comparison.getPreviousDroppedGrade12()),
                 gradeSeries(comparison.getDroppedGrade11(), comparison.getDroppedGrade12())
         );
+        sexSeries.setAll(boysAndGirlsSeries(previous), boysAndGirlsSeries(active));
+        sectionSeries.setAll(
+                gradeSeries(previous.getTotalGrade11Section(), previous.getTotalGrade12Section()),
+                gradeSeries(active.getTotalGrade11Section(), active.getTotalGrade12Section())
+        );
+        showStrands(comparison.getStrandCounts());
     }
 
     // Dropped students out of everyone who started the school year.
@@ -186,6 +208,46 @@ public class DashboardViewModel {
         series.getData().add(new XYChart.Data<>("Grade 11", grade11));
         series.getData().add(new XYChart.Data<>("Grade 12", grade12));
         return series;
+    }
+
+    // One school year's bars: boys and girls of both grades.
+    private XYChart.Series<String, Number> boysAndGirlsSeries(DashboardDTO year) {
+        XYChart.Series<String, Number> series = new XYChart.Series<>();
+        series.getData().add(new XYChart.Data<>("Boys", year.getG11Male() + year.getG12Male()));
+        series.getData().add(new XYChart.Data<>("Girls", year.getG11Female() + year.getG12Female()));
+        return series;
+    }
+
+    // Puts the strands (already sorted by track) under their tracks, for both strand charts.
+    private void showStrands(List<StrandCountDTO> counts) {
+        Map<String, List<StrandBarViewModel>> enrolledByTrack = new LinkedHashMap<>();
+        Map<String, List<StrandBarViewModel>> droppedByTrack = new LinkedHashMap<>();
+        for (StrandCountDTO count : counts) {
+            enrolledByTrack.putIfAbsent(count.getTrack(), new ArrayList<>());
+            enrolledByTrack.get(count.getTrack()).add(
+                    new StrandBarViewModel(count.getStrand(), count.getPreviousEnrolled(), count.getEnrolled(), true));
+            droppedByTrack.putIfAbsent(count.getTrack(), new ArrayList<>());
+            droppedByTrack.get(count.getTrack()).add(
+                    new StrandBarViewModel(count.getStrand(), count.getPreviousDropped(), count.getDropped(), false));
+        }
+        enrolledTracks.setAll(trackBars(enrolledByTrack, true));
+        droppedTracks.setAll(trackBars(droppedByTrack, false));
+    }
+
+    // Adds up each track's strands for its heading.
+    private List<TrackBarsViewModel> trackBars(Map<String, List<StrandBarViewModel>> strandsByTrack, boolean moreIsGood) {
+        List<TrackBarsViewModel> tracks = new ArrayList<>();
+        for (Map.Entry<String, List<StrandBarViewModel>> track : strandsByTrack.entrySet()) {
+            int previous = 0;
+            int active = 0;
+            for (StrandBarViewModel strand : track.getValue()) {
+                previous = previous + strand.getPrevious();
+                active = active + strand.getActive();
+            }
+            StrandBarViewModel total = new StrandBarViewModel(track.getKey(), previous, active, moreIsGood);
+            tracks.add(new TrackBarsViewModel(total, track.getValue()));
+        }
+        return tracks;
     }
 
     // For example "1 section" or "9 sections"
