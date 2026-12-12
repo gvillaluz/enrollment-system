@@ -22,7 +22,8 @@ Ticket: #17 (parent #14). Plan approved, accepting that the change is not saved 
 
 ## Limits
 
-- No command or query was run. The ticket says the agent writes the steps and never runs them. Their first real run is by the owner.
+- The guide's backup, change and restore commands were never run.
+- After the guide was written, the owner asked the agent to count the records (read-only, local `enrollment_db`): every school year had 0 Archived and 0 Dropped, so there was nothing to convert and no backup was made.
 - The change writes no Audit Trail entry.
 - The counts in step 4 are records (one per semester), not students.
 
