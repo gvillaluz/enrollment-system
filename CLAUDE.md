@@ -50,6 +50,7 @@ These rules cover the whole system. This is one JavaFX desktop application, so t
 - Do not store sensitive data (student records, passwords) in code, logs or test files. Passwords are hashed with the existing `PasswordHasher` (jBCrypt).
 - Local verification uses only the explicitly confirmed local XAMPP MySQL database `enrollment_db`, never a real or shared school database.
 - The user provisions or updates the local database schema separately. Agents must never execute schema changes.
+- Tables and columns: `docs/schema.sql` (structure only, refreshed by the user after each table change).
 - Use realistic synthetic fixtures. Never copy real student records into source code, test artifacts, or logs.
 
 ## Dependencies and Secrets
@@ -60,23 +61,8 @@ These rules cover the whole system. This is one JavaFX desktop application, so t
 
 ## Agents and Delegation
 
-- The main agent does all planning, scope approval, building, review, verification, and the final report.
-- Never start a subagent unless I explicitly ask for one. Do not decide to delegate on your own.
-- Each delegation must specify:
-  - Approved objective
-  - Allowed paths
-  - Acceptance criteria
-  - Verification commands
-  - Prohibited actions
-- Parallel work requires independent tasks and separate files.
-- Subagents must not expand scope, spawn further agents, install dependencies, change the database, or commit/push.
-- Subagents report:
-  - Changed files
-  - Checks and results
-  - Blockers
-  - Risks
-- A reviewer reports findings without editing.
-- The main agent verifies the integrated result. Subagent reports alone do not establish completion.
+- The main agent does planning, scope approval, the integrated verification and the final report.
+- Start subagents when a skill calls for them (such as `code-review`) or when the work needs them, within the approved scope. Before starting one, read `docs/agents/delegation.md`.
 
 ## Done Means Verified
 
@@ -95,7 +81,7 @@ These rules cover the whole system. This is one JavaFX desktop application, so t
 - Build: `./mvnw compile` (Windows: `mvnw.cmd compile`), with `JAVA_HOME` pointing to JDK 25.
 - Run the app: `./mvnw javafx:run`. It needs the local MySQL (XAMPP) running; otherwise it shows "Database Error" and exits.
 - Tests: `./mvnw test` runs JUnit 5 tests (Surefire 3.6.1, added in `pom.xml`). After deleting or renaming a test, use `./mvnw clean test` so old compiled tests don't run.
-- A test that has never failed proves nothing. If a test still passes after I break the code on purpose, rewrite or delete it.
+- A test that has never failed proves nothing. If a test still passes after I break the code on purpose, rewrite or delete it. The broken code must fail on the test's assertion, not on an error such as a refused query.
 - Mock only at the outer boundary, such as the database connection. Don't mock the code under test.
 - Hand-derive every expected value. Don't copy the output into the expected value.
 - Don't weaken or delete a test just to make it pass.
@@ -157,6 +143,7 @@ Project skills live in `.claude/skills/`. Load the matching skills before starti
 | Writing or reviewing tests                | `test-quality`                                                                                                                                          |
 | Code review                               | `java-code-review`; add `security-audit` when the change touches login, passwords, SQL or student data                                                  |
 | Dependencies or `pom.xml`                 | `maven-dependency-audit`                                                                                                                                |
+| Checking a change in the running app      | `app-check`                                                                                                                                             |
 
 Known conflicts:
 
@@ -164,4 +151,5 @@ Known conflicts:
 - `javafx-concurrency-services`: keep the existing `CompletableFuture` + `Platform.runLater` pattern; apply the skill's rules, not its `Task` examples.
 - `test-quality`: write assertions with the installed JUnit 5; AssertJ, Mockito and JaCoCo are new dependencies that need approval. Mock only at the outer boundary.
 - `maven-dependency-audit`: run read-only reports; commands that rewrite `pom.xml` or add plugins need approval.
+- `code-review`: this repo's coding standards are the `java-code-review` checklist, plus `security-audit` for login, passwords, SQL or student data. Give its Standards subagent those checklists.
 - `java-code-review`: report findings; refactor suggestions (Optional, builders, enums) need approval like any other refactor.
