@@ -9,6 +9,7 @@ module com.enrollmentsystem {
     requires org.kordamp.ikonli.javafx;
     requires org.kordamp.ikonli.fontawesome5;
     requires mysql.connector.j;
+    requires com.zaxxer.hikari;
     requires java.compiler;
     requires jbcrypt;
     requires org.apache.poi.poi;

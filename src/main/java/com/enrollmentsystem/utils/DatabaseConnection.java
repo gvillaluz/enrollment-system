@@ -1,5 +1,7 @@
 package com.enrollmentsystem.utils;
 
+import com.zaxxer.hikari.HikariConfig;
+import com.zaxxer.hikari.HikariDataSource;
 import javafx.application.Platform;
 import javafx.scene.control.Alert;
 
@@ -13,6 +15,7 @@ import java.util.Properties;
 
 public class DatabaseConnection {
     private static final Properties properties = new Properties();
+    private static HikariDataSource pool;
 
     static {
         loadProperties();
@@ -35,11 +38,7 @@ public class DatabaseConnection {
     }
 
     public static Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(
-                properties.getProperty("db.url"),
-                properties.getProperty("db.user"),
-                properties.getProperty("db.password")
-        );
+        return pool.getConnection();
     }
 
     public static boolean isPropertiesLoaded() {
@@ -47,7 +46,12 @@ public class DatabaseConnection {
     }
 
     public static boolean isConnected() {
-        try (Connection conn = getConnection()) {
+        // Opens its own connection so the startup check fails fast when MySQL is off.
+        try (Connection conn = DriverManager.getConnection(
+                properties.getProperty("db.url"),
+                properties.getProperty("db.user"),
+                properties.getProperty("db.password")
+        )) {
             return true;
         } catch (SQLException e) {
             return false;
@@ -79,7 +83,15 @@ public class DatabaseConnection {
                               • Your computer is connected to the network
                               • Contact your system administrator if the problem persists."""
             );
+            return;
         }
+
+        HikariConfig config = new HikariConfig();
+        config.setJdbcUrl(properties.getProperty("db.url"));
+        config.setUsername(properties.getProperty("db.user"));
+        config.setPassword(properties.getProperty("db.password"));
+        config.setConnectionTimeout(5000);
+        pool = new HikariDataSource(config);
     }
 
     private static void showError(String title, String content) {
