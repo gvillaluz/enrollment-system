@@ -208,14 +208,15 @@ public class EnrollmentRepository {
         }
     }
 
-    public boolean checkEnrollmentExists(Connection conn, String lrn, Semester sem, int schoolYearId) throws SQLException {
+    public boolean checkEnrollmentExists(Connection conn, String lrn, Semester sem, int schoolYearId, int excludedEnrollmentId) throws SQLException {
         String query = "SELECT * FROM enrollments " +
-                        "WHERE student_lrn = ? AND sem_term = ? AND school_year_id = ?";
+                        "WHERE student_lrn = ? AND sem_term = ? AND school_year_id = ? AND enrollment_id <> ?";
 
         try (PreparedStatement statement = conn.prepareStatement(query)) {
             statement.setString(1, lrn);
             statement.setString(2, sem.getSem());
             statement.setInt(3, schoolYearId);
+            statement.setInt(4, excludedEnrollmentId);
 
             try (ResultSet rs = statement.executeQuery()) {
                 return rs.next();
