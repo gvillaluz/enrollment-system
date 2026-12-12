@@ -120,7 +120,9 @@ public class ArchiveService extends BaseService {
 
         return CompletableFuture.supplyAsync(() -> {
             try (Connection conn = DatabaseConnection.getConnection()) {
-                _archiveRepo.deleteRecord(conn, archiveId);
+                int rowsDeleted = _archiveRepo.deleteRecord(conn, archiveId);
+
+                if (rowsDeleted == 0) return false;
 
                 logActivity(
                         conn,

@@ -19,8 +19,13 @@ public class ArchiveRepository {
         var query = new StringBuilder(
                 "SELECT COUNT(e.enrollment_id) FROM enrollments e " +
                 "LEFT JOIN student s ON e.student_lrn = s.student_lrn " +
-                "WHERE e.enrollment_status = 'Archived'"
+                "WHERE e.enrollment_status IN ('Archived', 'Dropped') "
         );
+
+        if (filter.getStatus() != null) {
+            query.append("AND e.enrollment_status = ? ");
+            params.add(filter.getStatus().getStatus());
+        }
 
         if (filter.getGradeLevel() != 0) {
             query.append("AND e.grade_level = ? ");
@@ -68,8 +73,13 @@ public class ArchiveRepository {
                         "LEFT JOIN school_year sy ON e.school_year_id = sy.school_year_id " +
                         "LEFT JOIN shs_track t ON e.shs_track_id = t.shs_track_id " +
                         "LEFT JOIN shs_strand st ON e.shs_strand_id = st.shs_strand_id " +
-                        "WHERE e.enrollment_status = 'Archived' "
+                        "WHERE e.enrollment_status IN ('Archived', 'Dropped') "
         );
+
+        if (filter.getStatus() != null) {
+            query.append("AND e.enrollment_status = ? ");
+            params.add(filter.getStatus().getStatus());
+        }
 
         if (filter.getGradeLevel() != 0) {
             query.append("AND e.grade_level = ? ");
@@ -137,13 +147,14 @@ public class ArchiveRepository {
         }
     }
 
-    public void deleteRecord(Connection conn, int archiveId) throws SQLException {
+    public int deleteRecord(Connection conn, int archiveId) throws SQLException {
+        // Only Archived rows can be deleted. Dropped rows are kept so dropout numbers are never lost.
         String query = "DELETE FROM enrollments WHERE enrollment_id = ? AND enrollment_status = 'Archived'";
 
         try (PreparedStatement statement = conn.prepareStatement(query)) {
             statement.setInt(1, archiveId);
 
-            statement.executeUpdate();
+            return statement.executeUpdate();
         }
     }
 }

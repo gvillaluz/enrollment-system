@@ -82,4 +82,22 @@ public class EnrollmentViewModel {
                     return success;
                 });
     }
+
+    public CompletableFuture<Boolean> markAsDropped(EnrollmentSummaryViewModel enrollment, int pageIndex) {
+        int enrollmentId = enrollment.enrollmentIdProperty().get();
+        String lrn = enrollment.lrnProperty().get();
+
+        if (enrollmentId <= 0)
+            return CompletableFuture.failedFuture(
+                    new IllegalArgumentException("No enrollment record selected.")
+            );
+
+        return _service.markEnrollmentAsDropped(enrollmentId, lrn)
+                .thenApply(success -> {
+                    if (success) {
+                        Platform.runLater(() -> loadData(pageIndex));
+                    }
+                    return success;
+                });
+    }
 }

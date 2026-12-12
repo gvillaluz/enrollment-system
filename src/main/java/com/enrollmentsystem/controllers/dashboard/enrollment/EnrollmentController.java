@@ -211,31 +211,41 @@
                             return new TableCell<>() {
                                 private final FontIcon editIcon = new FontIcon("fas-edit");
                                 private final FontIcon archiveIcon = new FontIcon("fas-inbox");
+                                private final FontIcon dropIcon = new FontIcon("fas-user-minus");
 
                                 private final HBox editBox = new HBox(editIcon);
                                 private final HBox archiveBox = new HBox(archiveIcon);
+                                private final HBox dropBox = new HBox(dropIcon);
                                 private final Separator separator = new Separator(javafx.geometry.Orientation.VERTICAL);
-                                private final HBox pane = new HBox(editBox, separator, archiveBox);
+                                private final Separator dropSeparator = new Separator(javafx.geometry.Orientation.VERTICAL);
+                                private final HBox pane = new HBox(editBox, separator, archiveBox, dropSeparator, dropBox);
 
                                 private final Tooltip editTooltip = new Tooltip("Edit");
                                 private final Tooltip archiveTooltip = new Tooltip("Archive");
+                                private final Tooltip dropTooltip = new Tooltip("Mark as dropped");
 
                                 {
                                     editBox.setAlignment(javafx.geometry.Pos.CENTER);
                                     archiveBox.setAlignment(javafx.geometry.Pos.CENTER);
+                                    dropBox.setAlignment(javafx.geometry.Pos.CENTER);
 
                                     HBox.setHgrow(editBox, javafx.scene.layout.Priority.ALWAYS);
                                     HBox.setHgrow(archiveBox, javafx.scene.layout.Priority.ALWAYS);
+                                    HBox.setHgrow(dropBox, javafx.scene.layout.Priority.ALWAYS);
                                     editBox.setPrefWidth(1);
                                     archiveBox.setPrefWidth(1);
+                                    dropBox.setPrefWidth(1);
                                     editBox.setMaxWidth(Double.MAX_VALUE);
                                     archiveBox.setMaxWidth(Double.MAX_VALUE);
+                                    dropBox.setMaxWidth(Double.MAX_VALUE);
 
                                     editIcon.getStyleClass().add("edit-icon");
                                     archiveIcon.getStyleClass().add("archive-icon");
+                                    dropIcon.getStyleClass().add("archive-icon");
 
                                     Tooltip.install(editBox, editTooltip);
                                     Tooltip.install(archiveBox, archiveTooltip);
+                                    Tooltip.install(dropBox, dropTooltip);
 
                                     pane.setSpacing(0);
 
@@ -247,6 +257,11 @@
                                     archiveBox.setOnMouseClicked(event -> {
                                         EnrollmentSummaryViewModel student = getTableView().getItems().get(getIndex());
                                         handleArchive(student);
+                                    });
+
+                                    dropBox.setOnMouseClicked(event -> {
+                                        EnrollmentSummaryViewModel student = getTableView().getItems().get(getIndex());
+                                        handleMarkAsDropped(student);
                                     });
                                 }
 
@@ -349,6 +364,49 @@
             );
 
             currentStage.getScene().setCursor(Cursor.DEFAULT);
+        }
+
+        private void handleMarkAsDropped(EnrollmentSummaryViewModel enrollment) {
+            Window currentStage = enrollmentTable.getScene().getWindow();
+
+            Runnable onConfirmDrop = () -> {
+                viewModel.markAsDropped(enrollment, pagination.getCurrentPageIndex())
+                        .thenAccept(success -> {
+                            Platform.runLater(() -> {
+                                if (success) {
+                                    NotificationHelper.showToast(
+                                            currentStage,
+                                            "Enrollment marked as dropped",
+                                            "success"
+                                    );
+                                } else {
+                                    NotificationHelper.showToast(
+                                            currentStage,
+                                            "Failed to mark enrollment as dropped.",
+                                            "error"
+                                    );
+                                }
+                            });
+                        })
+                        .exceptionally(ex -> {
+                            Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
+
+                            Platform.runLater(() -> {
+                                NotificationHelper.showToast(currentStage, cause.getMessage(), "error");
+                            });
+
+                            return null;
+                        });
+            };
+
+            ViewNavigator.showConfirmModal(
+                    (Stage) currentStage,
+                    new ModalConfig(
+                            "Mark as Dropped",
+                            "Mark this semester's enrollment as dropped?",
+                            onConfirmDrop
+                    )
+            );
         }
 
         private Parent loadModal(EnrollmentFormDTO dto) {

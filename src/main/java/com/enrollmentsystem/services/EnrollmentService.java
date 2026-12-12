@@ -274,6 +274,35 @@ public class EnrollmentService extends BaseService {
         });
     }
 
+    public CompletableFuture<Boolean> markEnrollmentAsDropped(int enrollmentId, String lrn) {
+        validateSession();
+
+        if (enrollmentId <= 0)
+            return CompletableFuture.failedFuture(
+                    new IllegalArgumentException("Invalid enrollment record.")
+            );
+
+        return CompletableFuture.supplyAsync(() -> {
+            try (Connection conn = DatabaseConnection.getConnection()) {
+                int rowsAffected = _enrollmentRepo.markEnrollmentAsDropped(conn, enrollmentId);
+
+                if (rowsAffected == 0) return false;
+
+                logActivity(
+                        conn,
+                        lrn,
+                        AuditAction.UPDATE,
+                        AuditModule.ENROLLMENT,
+                        "Marked enrollment as dropped: " + lrn);
+
+                return true;
+            } catch (SQLException e) {
+                System.out.println(e.getMessage());
+                throw new RuntimeException("Failed to mark enrollment as dropped.");
+            }
+        });
+    }
+
     private void validateEnrollmentFields(EnrollmentFormDTO dto) {
         if (isInvalid(dto.getLrn()) ||
                 isInvalid(dto.getFirstName()) ||

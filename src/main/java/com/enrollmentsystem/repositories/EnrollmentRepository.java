@@ -361,6 +361,18 @@ public class EnrollmentRepository {
         }
     }
 
+    public int markEnrollmentAsDropped(Connection conn, int enrollmentId) throws SQLException {
+        String query = "UPDATE enrollments " +
+                        "SET enrollment_status = 'Dropped' " +
+                        "WHERE enrollment_id = ? AND enrollment_status = 'Enrolled'";
+
+        try (PreparedStatement statement = conn.prepareStatement(query)) {
+            statement.setInt(1, enrollmentId);
+
+            return statement.executeUpdate();
+        }
+    }
+
     public List<ClasslistRecordDTO> getClasslistRecords(Connection conn, int gradeLevel, int sectionId) throws SQLException {
         List<ClasslistRecordDTO> classlistRecordDTOS = new ArrayList<>();
 

@@ -49,6 +49,7 @@ public class ArchiveController {
 
     @FXML private ComboBox<SchoolYearDTO> schoolYearSelect;
     @FXML private ComboBox<Integer> gradeLevelSelect;
+    @FXML private ComboBox<String> statusSelect;
     @FXML private Pagination pagination;
 
     @FXML private Button refreshBtn;
@@ -218,6 +219,12 @@ public class ArchiveController {
                                     setGraphic(null);
                                     setPadding(javafx.geometry.Insets.EMPTY);
                                 } else {
+                                    // Dropped records can never be deleted, so Delete is only shown for Archived ones.
+                                    ArchiveViewModel record = getTableView().getItems().get(getIndex());
+                                    boolean canDelete = record.statusProperty().get() == EnrollmentStatus.ARCHIVED;
+                                    separator.setVisible(canDelete);
+                                    deleteBox.setVisible(canDelete);
+
                                     setGraphic(pane);
                                     setPadding(javafx.geometry.Insets.EMPTY);
                                 }
@@ -290,6 +297,23 @@ public class ArchiveController {
             @Override
             public Integer fromString(String string) {
                 return null;
+            }
+        });
+
+        statusSelect.setItems(FXCollections.observableArrayList("All Statuses", "Dropped", "Archived"));
+        statusSelect.valueProperty().addListener((obs, oldVal, newVal) -> {
+            if (newVal != null) {
+                if (newVal.equals("All Statuses")) {
+                    viewModel.statusProperty().set(null);
+                } else {
+                    viewModel.statusProperty().set(EnrollmentStatus.fromString(newVal));
+                }
+
+                if (pagination.getCurrentPageIndex() == 0) {
+                    viewModel.loadArchives(0);
+                } else {
+                    pagination.setCurrentPageIndex(0);
+                }
             }
         });
 
