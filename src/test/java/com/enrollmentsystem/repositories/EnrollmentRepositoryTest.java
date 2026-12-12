@@ -1,6 +1,8 @@
 package com.enrollmentsystem.repositories;
 
+import com.enrollmentsystem.enums.EnrollmentStatus;
 import com.enrollmentsystem.enums.Semester;
+import com.enrollmentsystem.models.Enrollment;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -13,10 +15,13 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.time.LocalDate;
 import java.util.Properties;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 // Uses the local XAMPP enrollment_db. Every row added here is rolled back after each test.
@@ -120,6 +125,25 @@ class EnrollmentRepositoryTest {
         insertEnrollment("1st", "Enrolled");
 
         assertTrue(isAlreadyEnrolled(Semester.FIRST, schoolYearId, 0));
+    }
+
+    @Test
+    void anEnrollmentWithNoSectionCanBeUpdated() throws SQLException {
+        int id = insertEnrollment("1st", "Enrolled");
+        Enrollment edited = new Enrollment(id, "TEST-0000000001", null, schoolYearId, Semester.SECOND, trackId, strandId, 11,
+                EnrollmentStatus.ENROLLED, LocalDate.of(1990, 6, 1), userId);
+
+        assertDoesNotThrow(() -> new EnrollmentRepository().updateEnrollment(conn, edited));
+
+        try (PreparedStatement statement = conn.prepareStatement("SELECT sem_term, section_id FROM enrollments WHERE enrollment_id = ?")) {
+            statement.setInt(1, id);
+
+            try (ResultSet rs = statement.executeQuery()) {
+                rs.next();
+                assertEquals("2nd", rs.getString("sem_term"));
+                assertNull(rs.getString("section_id"));
+            }
+        }
     }
 
     private boolean isAlreadyEnrolled(Semester semester, int yearId, int excludedEnrollmentId) throws SQLException {
