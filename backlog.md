@@ -9,3 +9,7 @@ Parked or deferred work. Each item needs its own plan and approval before it sta
 - **Enrolled students without a section.** Show how many enrolled students in the active school year have no section yet.
 - **Students with missing requirements.** Show how many enrolled students still have missing requirements.
 - **Latest Audit Trail actions.** Show the most recent actions from the Audit Trail on the Admin dashboard.
+
+## Student popup
+
+- **Edit loading screen (from #30).** Open the Edit popup at once with "Loading student…" and locked fields, fill it in when the student arrives, and close it with the usual red error message if loading fails. Skipped on 2026-12-13: with the database on the same computer, fetching a student took 10–40 ms. Build it if the database moves to another computer or Edit starts to feel slow.
