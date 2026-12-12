@@ -125,6 +125,20 @@ public class ArchiveController {
         termCol.setCellValueFactory(cell -> cell.getValue().semesterProperty());
         trackCol.setCellValueFactory(cell -> cell.getValue().trackCodeProperty());
         strandCol.setCellValueFactory(cell -> cell.getValue().strandCodeProperty());
+        statusCol.setCellValueFactory(cell -> cell.getValue().statusProperty());
+
+        statusCol.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(EnrollmentStatus status, boolean empty) {
+                super.updateItem(status, empty);
+
+                if (empty || status == null) {
+                    setText(null);
+                } else {
+                    setText(status.getStatus());
+                }
+            }
+        });
 
         termCol.setCellFactory(col -> new TableCell<>() {
             @Override

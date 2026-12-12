@@ -1,6 +1,7 @@
 package com.enrollmentsystem.repositories;
 
 import com.enrollmentsystem.dtos.ArchiveDTO;
+import com.enrollmentsystem.enums.EnrollmentStatus;
 import com.enrollmentsystem.enums.Semester;
 import com.enrollmentsystem.utils.DatabaseConnection;
 import com.enrollmentsystem.utils.filters.ArchiveFilter;
@@ -111,7 +112,8 @@ public class ArchiveRepository {
                             rs.getInt("shs_track_id"),
                             rs.getString("track_code"),
                             rs.getInt("shs_strand_id"),
-                            rs.getString("strand_code")
+                            rs.getString("strand_code"),
+                            EnrollmentStatus.fromString(rs.getString("enrollment_status"))
                     );
 
                     archiveDTOS.add(dto);

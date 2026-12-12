@@ -1,5 +1,6 @@
 package com.enrollmentsystem.dtos;
 
+import com.enrollmentsystem.enums.EnrollmentStatus;
 import com.enrollmentsystem.enums.Semester;
 
 public class ArchiveDTO {
@@ -16,10 +17,11 @@ public class ArchiveDTO {
     private String trackCode;
     private int strandId;
     private String strandCode;
+    private EnrollmentStatus status;
 
     public ArchiveDTO(int enrollmentId, String lrn, String lastName, String firstName, String middleName,
                       int schoolYearId, String schoolYear, int gradeLevel, Semester semester,
-                      int trackId, String trackCode, int strandId, String strandCode) {
+                      int trackId, String trackCode, int strandId, String strandCode, EnrollmentStatus status) {
         this.enrollmentId = enrollmentId;
         this.lrn = lrn;
         this.lastName = lastName;
@@ -33,6 +35,7 @@ public class ArchiveDTO {
         this.trackCode = trackCode;
         this.strandId = strandId;
         this.strandCode = strandCode;
+        this.status = status;
     }
 
     public int getEnrollmentId() { return enrollmentId; }
@@ -73,4 +76,7 @@ public class ArchiveDTO {
 
     public String getStrandCode() { return strandCode; }
     public void setStrandCode(String strandCode) { this.strandCode = strandCode; }
+
+    public EnrollmentStatus getStatus() { return status; }
+    public void setStatus(EnrollmentStatus status) { this.status = status; }
 }
