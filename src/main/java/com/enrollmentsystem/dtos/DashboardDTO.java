@@ -10,6 +10,7 @@ public class DashboardDTO {
     private int g11Female;
     private int g12Male;
     private int g12Female;
+    private ComparisonDTO comparison; // only filled in for Admins
 
     public DashboardDTO(String schoolYear, int totalGrade11Section, int totalGrade12Section, int totalGrade11, int totalGrade12, int g11Male, int g11Female, int g12Male, int g12Female) {
         this.schoolYear = schoolYear;
@@ -49,4 +50,7 @@ public class DashboardDTO {
 
     public int getG12Female() { return g12Female; }
     public void setG12Female(int g12Female) { this.g12Female = g12Female; }
+
+    public ComparisonDTO getComparison() { return comparison; }
+    public void setComparison(ComparisonDTO comparison) { this.comparison = comparison; }
 }
