@@ -1,31 +1,121 @@
 .main-container {
-    -fx-background-color: #FFFFFF;
+    -fx-background-color: #F4F5F7;
 }
 
-.first-row {
-    -fx-margin: 0 0 30px 0;
+.main-container .scroll-pane,
+.main-container .scroll-pane > .viewport {
+    -fx-background-color: #F4F5F7;
 }
-
-.first-row, .second-row {
-    -fx-background-color: #FAFAFA;
-    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.25), 5, 0, 0, 2);
-    -fx-padding: 15px;
-}
-
-.overview-box {
-    -fx-background-color: gray;
-}
-
-.overview-box .labels {
-    -fx-text-fill: #FAFAFA;
-}
-
-.yellow-box { -fx-background-color: #FDC838; }
-.skyblue-box { -fx-background-color: #38B1FD; }
-.purple-box { -fx-background-color: #5C38FD; }
-.pink-box { -fx-background-color: #BF38FD; }
-.green-box { -fx-background-color: #1F7D49; }
 
 .data-container, .data-container:focused {
     -fx-background-insets: 0 !important;
+}
+
+.page-title {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #101828;
+}
+
+.section-card {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 12;
+    -fx-border-color: #E4E7EC;
+    -fx-border-radius: 12;
+    -fx-effect: dropshadow(three-pass-box, rgba(16, 24, 40, 0.06), 6, 0, 0, 1);
+    -fx-padding: 20 24 20 24;
+}
+
+.card-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #101828;
+}
+
+.year-chip {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #B54708;
+    -fx-background-color: #FFF6ED;
+    -fx-background-radius: 20;
+    -fx-padding: 4 12 4 12;
+}
+
+.year-dot {
+    -fx-fill: #EF7707;
+}
+
+.soft-text {
+    -fx-font-size: 13px;
+    -fx-text-fill: #475467;
+}
+
+.big-number {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #101828;
+}
+
+.brand-number {
+    -fx-text-fill: #EF7707;
+}
+
+/* The second and later items in a row are split from the one before by a thin line */
+.divided {
+    -fx-border-color: transparent transparent transparent #E4E7EC;
+}
+
+.stat {
+    -fx-padding: 2 24 2 0;
+}
+
+.stat.divided {
+    -fx-padding: 2 24 2 24;
+}
+
+.pie-block.divided {
+    -fx-padding: 0 0 0 24;
+}
+
+.pie-heading {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #475467;
+}
+
+/* Ring chart: a pie with a white circle on top. The gray circle shows when there are no students. */
+.chart, .chart-content {
+    -fx-padding: 0;
+}
+
+.default-color0.chart-pie {
+    -fx-pie-color: #2E90FA;
+}
+
+.default-color1.chart-pie {
+    -fx-pie-color: #EE46BC;
+}
+
+.empty-ring {
+    -fx-fill: #E4E7EC;
+}
+
+.ring-hole {
+    -fx-fill: #FFFFFF;
+}
+
+.swatch {
+    -fx-min-width: 10;
+    -fx-min-height: 10;
+    -fx-max-width: 10;
+    -fx-max-height: 10;
+    -fx-background-radius: 3;
+}
+
+.boys-swatch {
+    -fx-background-color: #2E90FA;
+}
+
+.girls-swatch {
+    -fx-background-color: #EE46BC;
 }

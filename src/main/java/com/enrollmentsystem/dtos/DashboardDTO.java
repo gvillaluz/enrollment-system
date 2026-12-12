@@ -1,7 +1,6 @@
 package com.enrollmentsystem.dtos;
 
 public class DashboardDTO {
-    private int schoolYearId;
     private String schoolYear;
     private int totalGrade11Section;
     private int totalGrade12Section;
@@ -12,8 +11,7 @@ public class DashboardDTO {
     private int g12Male;
     private int g12Female;
 
-    public DashboardDTO(int schoolYearId, String schoolYear, int totalGrade11Section, int totalGrade12Section, int totalGrade11, int totalGrade12, int g11Male, int g11Female, int g12Male, int g12Female) {
-        this.schoolYearId = schoolYearId;
+    public DashboardDTO(String schoolYear, int totalGrade11Section, int totalGrade12Section, int totalGrade11, int totalGrade12, int g11Male, int g11Female, int g12Male, int g12Female) {
         this.schoolYear = schoolYear;
         this.totalGrade11Section = totalGrade11Section;
         this.totalGrade12Section = totalGrade12Section;
@@ -24,9 +22,6 @@ public class DashboardDTO {
         this.g12Male = g12Male;
         this.g12Female = g12Female;
     }
-
-    public int getSchoolYearId() { return schoolYearId; }
-    public void setSchoolYearId(int schoolYearId) { this.schoolYearId = schoolYearId; }
 
     public String getSchoolYear() { return schoolYear; }
     public void setSchoolYear(String schoolYear) { this.schoolYear = schoolYear; }
