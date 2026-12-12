@@ -27,7 +27,6 @@
     import javafx.scene.image.Image;
     import javafx.scene.image.ImageView;
     import javafx.scene.layout.HBox;
-    import javafx.scene.layout.Region;
     import javafx.scene.layout.StackPane;
     import javafx.stage.Stage;
     import javafx.stage.Window;
@@ -40,7 +39,7 @@
     import java.util.Objects;
 
     public class EnrollmentController {
-        @FXML private Label title;
+        @FXML private Label gradeChip, studentCountLabel;
         @FXML private HBox searchbarContainer;
         @FXML private TableView<EnrollmentSummaryViewModel> enrollmentTable;
         @FXML private TableColumn<EnrollmentSummaryViewModel, String> lrnCol, lastnameCol, firstnameCol, middlenameCol, ayCol, trackCol, strandCol, sectionCol;
@@ -62,7 +61,8 @@
             this.gradeLevel = BaseController.getCurrentGradeLevel();
             System.out.println("Grade Level: " + gradeLevel);
 
-            title.setText("/Grade " + gradeLevel);
+            gradeChip.textProperty().bind(viewModel.gradeAndYearProperty());
+            studentCountLabel.textProperty().bind(viewModel.studentCountProperty());
 
             setSearchBar();
             setTableColumns();
@@ -86,13 +86,8 @@
 
         private void setSearchBar() {
             CustomTextField searchField = new CustomTextField();
-            searchField.setPromptText("Enter Student Name");
+            searchField.setPromptText("Search by name or LRN");
             searchField.getStyleClass().add("searchbar");
-            searchField.setMinWidth(236);
-            searchField.setMinHeight(27);
-            searchField.setPrefWidth(236);
-            searchField.setMaxWidth(Region.USE_COMPUTED_SIZE);
-            searchField.setMaxHeight(27);
 
             ImageView searchIcon = new ImageView(
                     new Image(Objects.requireNonNull(
@@ -121,14 +116,12 @@
                 searchDebounce.playFromStart();
             });
 
-            Button addStudentBtn = new Button("Add New");
+            Button addStudentBtn = new Button("+ Add student");
             addStudentBtn.getStyleClass().add("addStudentBtn");
 
             addStudentBtn.setOnAction(this::addStudent);
 
             searchbarContainer.getChildren().addAll(searchField, addStudentBtn);
-            searchbarContainer.setSpacing(3);
-            searchbarContainer.setPrefWidth(Region.USE_COMPUTED_SIZE);
         }
 
         private void setTableColumns() {
@@ -148,7 +141,7 @@
                     if (empty || sem == null) {
                         setText(null);
                     } else {
-                        setText(sem.getSem());
+                        setText(sem.getSem() + " Sem");
                     }
                 }
             });
@@ -160,10 +153,13 @@
                 protected void updateItem(String name, boolean empty) {
                     super.updateItem(name, empty);
 
+                    getStyleClass().remove("unassigned");
+
                     if (empty) {
                         setText(null);
                     } else if (name == null) {
                         setText("Unassigned");
+                        getStyleClass().add("unassigned");
                     } else {
                         setText(name);
                     }
@@ -172,14 +168,21 @@
             sectionCol.setCellValueFactory(cell -> cell.getValue().sectionProperty());
             statusCol.setCellValueFactory(cell -> cell.getValue().statusProperty());
             statusCol.setCellFactory(col -> new TableCell<>() {
+                private final Label badge = new Label();
+
+                {
+                    badge.getStyleClass().add("status-badge");
+                }
+
                 @Override
                 protected void updateItem(EnrollmentStatus status, boolean empty) {
                     super.updateItem(status, empty);
 
                     if (empty || status == null) {
-                        setText(null);
+                        setGraphic(null);
                     } else {
-                        setText(status.getStatus());
+                        badge.setText(status.getStatus());
+                        setGraphic(badge);
                     }
                 }
             });
@@ -195,7 +198,7 @@
             ayCol.prefWidthProperty().bind(enrollmentTable.widthProperty().multiply(0.08));
             gradeCol.prefWidthProperty().bind(enrollmentTable.widthProperty().multiply(0.06));
             termCol.prefWidthProperty().bind(enrollmentTable.widthProperty().multiply(0.06));
-            actionCol.prefWidthProperty().bind(enrollmentTable.widthProperty().multiply(0.14));
+            actionCol.prefWidthProperty().bind(enrollmentTable.widthProperty().multiply(0.10));
 
             enrollmentTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
             enrollmentTable.setFocusTraversable(false);
@@ -216,38 +219,21 @@
                                 private final HBox editBox = new HBox(editIcon);
                                 private final HBox archiveBox = new HBox(archiveIcon);
                                 private final HBox dropBox = new HBox(dropIcon);
-                                private final Separator separator = new Separator(javafx.geometry.Orientation.VERTICAL);
-                                private final Separator dropSeparator = new Separator(javafx.geometry.Orientation.VERTICAL);
-                                private final HBox pane = new HBox(editBox, separator, archiveBox, dropSeparator, dropBox);
+                                private final HBox pane = new HBox(4, editBox, archiveBox, dropBox);
 
                                 private final Tooltip editTooltip = new Tooltip("Edit");
                                 private final Tooltip archiveTooltip = new Tooltip("Archive");
                                 private final Tooltip dropTooltip = new Tooltip("Mark as dropped");
 
                                 {
-                                    editBox.setAlignment(javafx.geometry.Pos.CENTER);
-                                    archiveBox.setAlignment(javafx.geometry.Pos.CENTER);
-                                    dropBox.setAlignment(javafx.geometry.Pos.CENTER);
-
-                                    HBox.setHgrow(editBox, javafx.scene.layout.Priority.ALWAYS);
-                                    HBox.setHgrow(archiveBox, javafx.scene.layout.Priority.ALWAYS);
-                                    HBox.setHgrow(dropBox, javafx.scene.layout.Priority.ALWAYS);
-                                    editBox.setPrefWidth(1);
-                                    archiveBox.setPrefWidth(1);
-                                    dropBox.setPrefWidth(1);
-                                    editBox.setMaxWidth(Double.MAX_VALUE);
-                                    archiveBox.setMaxWidth(Double.MAX_VALUE);
-                                    dropBox.setMaxWidth(Double.MAX_VALUE);
-
-                                    editIcon.getStyleClass().add("edit-icon");
-                                    archiveIcon.getStyleClass().add("archive-icon");
-                                    dropIcon.getStyleClass().add("archive-icon");
+                                    editBox.getStyleClass().add("action-button");
+                                    archiveBox.getStyleClass().add("action-button");
+                                    dropBox.getStyleClass().addAll("action-button", "drop");
+                                    pane.setAlignment(javafx.geometry.Pos.CENTER_RIGHT);
 
                                     Tooltip.install(editBox, editTooltip);
                                     Tooltip.install(archiveBox, archiveTooltip);
                                     Tooltip.install(dropBox, dropTooltip);
-
-                                    pane.setSpacing(0);
 
                                     editBox.setOnMouseClicked(event -> {
                                         EnrollmentSummaryViewModel student = getTableView().getItems().get(getIndex());
@@ -270,10 +256,8 @@
                                     super.updateItem(item, empty);
                                     if (empty) {
                                         setGraphic(null);
-                                        setPadding(javafx.geometry.Insets.EMPTY);
                                     } else {
                                         setGraphic(pane);
-                                        setPadding(javafx.geometry.Insets.EMPTY);
                                     }
                                 }
                             };

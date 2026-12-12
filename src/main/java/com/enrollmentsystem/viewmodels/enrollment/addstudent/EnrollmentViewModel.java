@@ -2,6 +2,7 @@ package com.enrollmentsystem.viewmodels.enrollment.addstudent;
 
 import com.enrollmentsystem.config.AppContext;
 import com.enrollmentsystem.dtos.*;
+import com.enrollmentsystem.services.DashboardService;
 import com.enrollmentsystem.services.EnrollmentService;
 import javafx.application.Platform;
 import javafx.beans.property.*;
@@ -15,18 +16,26 @@ public class EnrollmentViewModel {
     private final IntegerProperty totalPages = new SimpleIntegerProperty(1);
     private final StringProperty searchValue = new SimpleStringProperty("");
     private final BooleanProperty isLoading = new SimpleBooleanProperty(true);
+    private final StringProperty gradeAndYear = new SimpleStringProperty("");
+    private final StringProperty studentCount = new SimpleStringProperty("");
 
     private int gradeLevel;
     private final int PAGE_LIMIT = 17;
 
     private final EnrollmentService _service = AppContext.getEnrollmentService();
+    private final DashboardService _dashboardService = AppContext.getDashboardService();
     private final ObservableList<EnrollmentSummaryViewModel> enrollmentList = FXCollections.observableArrayList();
 
-    public void setGradeLevel(int gradeLevel) { this.gradeLevel = gradeLevel; }
+    public void setGradeLevel(int gradeLevel) {
+        this.gradeLevel = gradeLevel;
+        gradeAndYear.set("Grade " + gradeLevel);
+    }
 
     public IntegerProperty totalPagesProperty() { return totalPages; }
     public StringProperty searchValueProperty() { return searchValue; }
     public BooleanProperty loadingProperty() { return isLoading; }
+    public StringProperty gradeAndYearProperty() { return gradeAndYear; }
+    public StringProperty studentCountProperty() { return studentCount; }
 
     public ObservableList<EnrollmentSummaryViewModel> getEnrollmentList() {
         return enrollmentList;
@@ -39,6 +48,8 @@ public class EnrollmentViewModel {
 
         CompletableFuture<Integer> countTask = _service.countRows(gradeLevel, searchValue.get());
         CompletableFuture<List<EnrollmentDTO>> enrollmentTask = _service.loadLatest20Enrollments(gradeLevel, searchValue.get(), offset);
+
+        loadTotals();
 
         CompletableFuture.allOf(countTask, enrollmentTask).thenAccept(v -> {
             Integer totalRows = countTask.join();
@@ -59,6 +70,29 @@ public class EnrollmentViewModel {
             Platform.runLater(() -> isLoading.set(false));
             return null;
         });
+    }
+
+    // Loaded apart from the list, so a failed count never stops the list from updating
+    private void loadTotals() {
+        _dashboardService.getEnrolledTotals()
+                .thenAccept(totals -> Platform.runLater(() -> showTotals(totals)))
+                .exceptionally(ex -> {
+                    // No count is better than an old one
+                    Platform.runLater(() -> studentCount.set(""));
+                    return null;
+                });
+    }
+
+    private void showTotals(DashboardDTO totals) {
+        int students = gradeLevel == 11 ? totals.getTotalGrade11() : totals.getTotalGrade12();
+
+        gradeAndYear.set("Grade " + gradeLevel + " · " + totals.getSchoolYear());
+
+        if (students == 1) {
+            studentCount.set("1 student");
+        } else {
+            studentCount.set(students + " students");
+        }
     }
 
     public CompletableFuture<EnrollmentFormDTO> getEditData(int enrollmentId) {

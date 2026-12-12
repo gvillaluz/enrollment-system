@@ -1,47 +1,193 @@
-.table-vbox {
-    -fx-background-color: #FAFAFA;
-    -fx-effect: drop-shadow(three-pass-box, rgba(0,0,0,0.25), 5, 0, 0, 2);
+/* Enrolled students list: the Dashboard's colours */
+.enrollment-page {
+    -fx-background-color: #F4F5F7;
 }
 
-.addStudentBtn {
-    -fx-min-width: 0;
-    -fx-min-height: 0;
-    -fx-max-width: 200px;
-    -fx-max-height: 29px;
-    -fx-pref-width: 193px;
-    -fx-background-color: #1F7D49;
-    -fx-text-fill: #FAFAFA;
+.page-title {
+    -fx-font-size: 22px;
     -fx-font-weight: bold;
-    -fx-cursor: hand;
-    -fx-font-size: 1.125em;
+    -fx-text-fill: #101828;
 }
 
-.addStudentBtn:hover {
-    -fx-background-color: #38A86A;
+.year-chip {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #B54708;
+    -fx-background-color: #FFF6ED;
+    -fx-background-radius: 20;
+    -fx-padding: 4 12 4 12;
+}
+
+.year-dot {
+    -fx-fill: #EF7707;
+}
+
+.table-card {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 12;
+    -fx-border-color: #E4E7EC;
+    -fx-border-radius: 12;
+    -fx-effect: dropshadow(three-pass-box, rgba(16, 24, 40, 0.06), 6, 0, 0, 1);
+}
+
+.card-head {
+    -fx-padding: 16 20 16 20;
+}
+
+.card-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #101828;
+}
+
+.soft-text {
+    -fx-font-size: 13px;
+    -fx-text-fill: #475467;
 }
 
 .searchbar {
-    -fx-min-width: 0;
-    -fx-min-height: 0;
-    -fx-max-height: 30px;
+    -fx-pref-width: 240;
+    -fx-pref-height: 36;
+    -fx-font-size: 13px;
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 8;
+    -fx-border-color: #E4E7EC;
+    -fx-border-radius: 8;
 }
 
-.searchbar,
+.searchbar:focused {
+    -fx-border-color: #EF7707;
+}
+
 .addStudentBtn {
-    -fx-border-radius: 0;
-    -fx-background-radius: 0;
-}
-
-.btn-action {
-    -fx-underline: true;
+    -fx-pref-height: 36;
+    -fx-padding: 0 16 0 16;
+    -fx-background-color: #EF7707;
+    -fx-background-radius: 8;
+    -fx-text-fill: #FFFFFF;
     -fx-font-weight: bold;
-    -fx-font-size: 0.875em;
     -fx-cursor: hand;
 }
 
-.edit-icon,
-.archive-icon {
-    -fx-icon-color: #333333;
+.addStudentBtn:hover {
+    -fx-background-color: #D96B06;
+}
+
+/* Table: white, with one thin line under the headings and under each row */
+.table-card .table-view {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+    -fx-border-color: #E4E7EC transparent #E4E7EC transparent;
+    -fx-font-size: 13px;
+}
+
+.table-card .table-view .column-header-background,
+.table-card .table-view .column-header-background .filler {
+    -fx-background-color: #FFFFFF;
+}
+
+.table-card .table-view .column-header {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent #E4E7EC transparent;
+    -fx-size: 40;
+}
+
+.table-card .table-view .column-header .label {
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 0 8 0 8;
+    -fx-font-size: 12px;
+    -fx-text-fill: #475467;
+}
+
+.table-card .table-view .column-header.actions-column .label {
+    -fx-alignment: CENTER_RIGHT;
+}
+
+.table-card .table-view .table-row-cell {
+    -fx-background-color: #FFFFFF;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent transparent #E4E7EC transparent;
+    -fx-cell-size: 40;
+}
+
+.table-card .table-view .table-row-cell:empty {
+    -fx-border-color: transparent;
+}
+
+.table-card .table-view .table-row-cell:hover {
+    -fx-background-color: #FAFAFB;
+}
+
+.table-card .table-view .table-cell {
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 0 8 0 8;
+    -fx-border-color: transparent;
+    -fx-text-fill: #101828;
+}
+
+.table-card .table-view .table-cell.lrn-column,
+.table-card .table-view .table-cell.unassigned {
+    -fx-text-fill: #475467;
+}
+
+.table-card .table-view .table-cell.unassigned {
+    -fx-font-style: italic;
+}
+
+.status-badge {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #067647;
+    -fx-background-color: #ECFDF3;
+    -fx-background-radius: 20;
+    -fx-padding: 2 10 2 10;
+}
+
+.action-button {
+    -fx-alignment: CENTER;
+    -fx-min-width: 30;
+    -fx-min-height: 30;
+    -fx-max-height: 30;
+    -fx-background-radius: 6;
+    -fx-cursor: hand;
+}
+
+.action-button .ikonli-font-icon {
+    -fx-icon-color: #475467;
+}
+
+.action-button:hover {
+    -fx-background-color: #F2F4F7;
+}
+
+.action-button.drop:hover {
+    -fx-background-color: #FEF3F2;
+}
+
+.action-button.drop:hover .ikonli-font-icon {
+    -fx-icon-color: #B42318;
+}
+
+/* Page buttons */
+.table-card .pagination .pagination-control {
+    -fx-padding: 8 0 10 0;
+}
+
+.table-card .pagination .pagination-control .button,
+.table-card .pagination .pagination-control .toggle-button {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 6;
+    -fx-border-color: #E4E7EC;
+    -fx-border-radius: 6;
+    -fx-text-fill: #101828;
+}
+
+.table-card .pagination .pagination-control .toggle-button:selected {
+    -fx-background-color: #EF7707;
+    -fx-border-color: #EF7707;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
 }
 
 .tooltip {
@@ -50,8 +196,4 @@
     -fx-padding: 5px 10px;
     -fx-background-radius: 4px;
     -fx-font-size: 12px;
-}
-
-.place-holder {
-    -fx-font-size: 15;
 }
