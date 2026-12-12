@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<!--
+  PROTOTYPE - throwaway. Not part of the app.
+  Question: what should the Add Student screens look like (the Enrolled Student List and the Student Details form)?
+  Four layouts (A, B, C, D). Switch with the bar at the bottom or the left/right arrow keys.
+  The checkbox in the bar opens or closes the form. You can also click "Add student" or the edit icon.
+  Colors and spacing follow the new Dashboard: white sections on a light gray page, the app's orange (#EF7707).
+  All names and numbers are made up. Nothing is saved.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PROTOTYPE - Add Student</title>
+<style>
+  :root {
+    --page: #F4F5F7;
+    --card: #FFFFFF;
+    --border: #E4E7EC;
+    --text: #101828;
+    --text-soft: #475467;
+    --brand: #EF7707;
+    --brand-dark: #B54708;
+    --brand-tint: #FFF6ED;
+    --good: #067647;
+    --good-tint: #ECFDF3;
+    --bad: #B42318;
+    --gray-tint: #F2F4F7;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--page);
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+    font-size: 14px;
+  }
+
+  /* ---------- App frame (same in every layout) ---------- */
+  .app { display: flex; min-height: 100vh; }
+  .sidebar { width: 230px; flex-shrink: 0; background: var(--brand); color: #FAFAFA; padding: 20px 0; }
+  .sidebar .logo { font-weight: 600; font-size: 16px; padding: 0 20px 20px 20px; }
+  .sidebar .item { padding: 10px 20px; font-size: 14px; }
+  .sidebar .sub { padding: 8px 20px 8px 44px; font-size: 13px; }
+  .sidebar .sub.current { background: #FAFAFA; color: #333333; border-radius: 8px 0 0 8px; margin-left: 12px; padding-left: 32px; }
+  .main { flex: 1; padding: 24px 32px 110px 32px; min-width: 0; }
+  .prototype-note { font-size: 12px; color: var(--text-soft); margin-bottom: 10px; }
+
+  .variant { display: none; }
+  .variant.shown { display: block; }
+
+  /* ---------- Shared small pieces ---------- */
+  .page-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .page-head h1 { font-size: 22px; font-weight: 600; margin: 0; }
+  .spacer { flex: 1; }
+  .chip { font-size: 13px; font-weight: 600; color: var(--brand-dark); background: var(--brand-tint); border-radius: 999px; padding: 4px 12px; white-space: nowrap; }
+  .chip i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--brand); margin-right: 8px; vertical-align: middle; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06); }
+
+  .btn { font: inherit; font-size: 14px; border-radius: 8px; padding: 8px 16px; cursor: pointer; border: 1px solid var(--border); background: var(--card); color: var(--text); white-space: nowrap; }
+  .btn.primary { background: var(--brand); border-color: var(--brand); color: #FFFFFF; font-weight: 600; }
+  .btn.link { border: none; background: none; color: var(--text-soft); padding: 8px 4px; }
+  .search { font: inherit; font-size: 14px; border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px 8px 32px; width: 240px; background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%23667085' stroke-width='2'%3E%3Ccircle cx='6' cy='6' r='4.5'/%3E%3Cpath d='M9.5 9.5 13 13'/%3E%3C/svg%3E") no-repeat 11px center; }
+
+  .status { display: inline-block; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 2px 10px; color: var(--good); background: var(--good-tint); }
+  .unassigned { color: var(--text-soft); font-style: italic; }
+  .icons { display: flex; gap: 4px; justify-content: flex-end; }
+  .icon { width: 30px; height: 30px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; color: var(--text-soft); cursor: pointer; font-size: 15px; }
+  .icon:hover { background: var(--gray-tint); color: var(--text); }
+  .icon.danger:hover { background: #FEF3F2; color: var(--bad); }
+
+  table { border-collapse: collapse; width: 100%; }
+  th { font-size: 12px; font-weight: 600; color: var(--text-soft); text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  td { padding: 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: #FAFAFB; }
+  .soft { color: var(--text-soft); font-size: 13px; }
+
+  .pager { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; border-top: 1px solid var(--border); font-size: 13px; color: var(--text-soft); }
+  .pager .pages { display: flex; gap: 4px; }
+  .pager .pages span { min-width: 30px; height: 30px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border); background: var(--card); color: var(--text); }
+  .pager .pages span.on { background: var(--brand); border-color: var(--brand); color: #FFFFFF; font-weight: 600; }
+
+  /* Form fields */
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 13px; font-weight: 600; color: var(--text); }
+  .field label .optional { font-weight: 400; color: var(--text-soft); }
+  .field input, .field select { font: inherit; font-size: 14px; border: 1px solid #D0D5DD; border-radius: 8px; padding: 8px 12px; background: var(--card); color: var(--text); width: 100%; }
+  .field input[readonly] { background: var(--gray-tint); color: var(--text-soft); }
+  .field .hint { font-size: 12px; color: var(--text-soft); }
+  .radios { display: flex; gap: 20px; padding: 6px 0; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; }
+  .grid-1 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  .span-2 { grid-column: 1 / 3; }
+  .group-title { font-size: 13px; font-weight: 600; color: var(--text-soft); margin: 4px 0 10px 0; }
+  .check-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+  .check-row:last-child { border-bottom: none; }
+  .check-row input { width: 16px; height: 16px; accent-color: var(--brand); }
+  .check-row .optional { color: var(--text-soft); font-size: 13px; }
+  .als-switch { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; background: var(--gray-tint); border-radius: 8px; margin: 12px 0 4px 0; font-size: 14px; }
+  .toggle { width: 36px; height: 20px; border-radius: 999px; background: #D0D5DD; position: relative; }
+  .toggle::after { content: ""; position: absolute; width: 16px; height: 16px; border-radius: 50%; background: #FFFFFF; top: 2px; left: 2px; }
+
+  /* Dimmed background for popup layouts */
+  .overlay { display: none; position: fixed; inset: 0; background: rgba(16, 24, 40, 0.45); align-items: center; justify-content: center; z-index: 10; padding: 24px; }
+  body.form-open .variant.shown .overlay { display: flex; }
+
+  /* ---------- Layout A: today's popup, cleaned up, with numbered steps ---------- */
+  .a-table-head { display: flex; align-items: center; gap: 12px; padding: 16px 20px; }
+  .a-table-head h2 { font-size: 16px; font-weight: 600; margin: 0; }
+  .a-popup { width: 760px; max-height: 92vh; overflow: auto; }
+  .a-popup-head { display: flex; align-items: center; padding: 18px 24px; border-bottom: 1px solid var(--border); }
+  .a-popup-head h2 { font-size: 18px; font-weight: 600; margin: 0; }
+  .close { width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; color: var(--text-soft); cursor: pointer; font-size: 18px; }
+  .close:hover { background: var(--gray-tint); }
+  .steps { display: flex; gap: 8px; padding: 16px 24px; border-bottom: 1px solid var(--border); }
+  .step { flex: 1; display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-soft); }
+  .step b { width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #D0D5DD; font-weight: 600; flex-shrink: 0; }
+  .step.on { color: var(--text); font-weight: 600; }
+  .step.on b { background: var(--brand); border-color: var(--brand); color: #FFFFFF; }
+  .a-body { padding: 20px 24px; }
+  .a-foot { display: flex; gap: 8px; padding: 14px 24px; border-top: 1px solid var(--border); }
+
+  /* ---------- Layout B: side panel next to a shorter table ---------- */
+  .b-layout { display: flex; gap: 20px; align-items: flex-start; }
+  .b-list { flex: 1; min-width: 0; }
+  .b-tools { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--border); }
+  .b-name { font-weight: 600; }
+  .b-panel { display: none; width: 440px; flex-shrink: 0; position: sticky; top: 24px; max-height: calc(100vh - 140px); flex-direction: column; }
+  body.form-open .b-panel { display: flex; }
+  body.form-open .b-wide { display: none; }
+  .b-panel-head { display: flex; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+  .b-panel-head h2 { font-size: 16px; font-weight: 600; margin: 0; }
+  .b-panel-body { overflow: auto; padding: 4px 20px 20px 20px; }
+  .b-section { padding: 16px 0; border-bottom: 1px solid var(--border); }
+  .b-section:last-child { border-bottom: none; }
+  .b-section h3 { font-size: 14px; font-weight: 600; margin: 0 0 12px 0; display: flex; align-items: center; gap: 8px; }
+  .b-section h3 b { width: 22px; height: 22px; border-radius: 50%; background: var(--brand-tint); color: var(--brand-dark); font-size: 12px; display: inline-flex; align-items: center; justify-content: center; }
+  .b-panel-foot { display: flex; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--border); }
+
+  /* ---------- Layout C: full page, no card around the table, form replaces the list ---------- */
+  .c-bar { display: flex; align-items: center; gap: 12px; padding: 0 0 16px 0; border-bottom: 1px solid var(--border); margin-bottom: 0; }
+  .c-table { background: var(--card); border-left: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .c-table thead th { position: sticky; top: 0; background: var(--gray-tint); }
+  .c-table tbody tr:nth-child(even) td { background: #FBFBFC; }
+  .c-form { display: none; }
+  body.form-open .c-form { display: block; }
+  body.form-open .c-list { display: none; }
+  .crumbs { font-size: 13px; color: var(--text-soft); margin-bottom: 8px; }
+  .crumbs a { color: var(--brand-dark); text-decoration: none; cursor: pointer; }
+  .c-columns { display: flex; gap: 24px; align-items: flex-start; }
+  .c-nav { width: 220px; flex-shrink: 0; position: sticky; top: 24px; }
+  .c-nav div { padding: 10px 14px; border-left: 3px solid var(--border); font-size: 14px; color: var(--text-soft); }
+  .c-nav div.on { border-left-color: var(--brand); color: var(--text); font-weight: 600; background: var(--card); }
+  .c-sections { flex: 1; display: flex; flex-direction: column; gap: 20px; max-width: 820px; }
+  .c-sections .card { padding: 20px 24px; }
+  .c-sections h2 { font-size: 16px; font-weight: 600; margin: 0 0 4px 0; }
+  .c-sections .soft { margin: 0 0 16px 0; }
+  .c-savebar { position: sticky; bottom: 76px; display: flex; gap: 8px; padding: 14px 20px; margin-top: 20px; max-width: 1064px; }
+
+  /* ---------- Layout D: wide popup, everything at once in three columns ---------- */
+  .d-head { display: flex; align-items: flex-end; gap: 12px; margin-bottom: 16px; }
+  .d-head h1 { font-size: 22px; font-weight: 600; margin: 0; }
+  .d-sub { font-size: 13px; color: var(--text-soft); margin-top: 4px; }
+  .d-row { display: flex; align-items: center; gap: 16px; padding: 12px 20px; border-bottom: 1px solid var(--border); }
+  .d-row:last-child { border-bottom: none; }
+  .d-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--brand-tint); color: var(--brand-dark); font-weight: 600; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .d-who { width: 260px; }
+  .d-who .soft { display: block; }
+  .d-what { flex: 1; font-size: 13px; color: var(--text-soft); }
+  .d-what strong { color: var(--text); font-weight: 600; }
+  .d-more { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-soft); position: relative; }
+  .d-menu { position: absolute; right: 0; top: 36px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 20px rgba(16, 24, 40, 0.12); width: 170px; z-index: 2; text-align: left; }
+  .d-menu div { padding: 9px 14px; font-size: 13px; color: var(--text); }
+  .d-menu div.danger { color: var(--bad); }
+  .d-popup { width: 1160px; max-width: 100%; max-height: 94vh; display: flex; flex-direction: column; }
+  .d-popup-head { display: flex; align-items: center; gap: 12px; padding: 18px 24px; border-bottom: 1px solid var(--border); }
+  .d-popup-head h2 { font-size: 18px; font-weight: 600; margin: 0; }
+  .d-cols { display: grid; grid-template-columns: 1fr 1fr 1fr; overflow: auto; }
+  .d-cols > div { padding: 20px 24px; }
+  .d-cols > div + div { border-left: 1px solid var(--border); }
+  .d-cols h3 { font-size: 14px; font-weight: 600; margin: 0 0 14px 0; }
+  .d-foot { display: flex; align-items: center; gap: 8px; padding: 14px 24px; border-top: 1px solid var(--border); }
+
+  /* Prototype switcher: deliberately not app-styled */
+  #switcher { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #111111; color: #FFFFFF; border-radius: 30px; padding: 8px 18px 8px 14px; display: flex; align-items: center; gap: 14px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); font-size: 14px; white-space: nowrap; z-index: 50; }
+  #switcher button { background: #333333; color: #FFFFFF; border: none; border-radius: 50%; width: 32px; height: 32px; font-size: 16px; cursor: pointer; }
+  #switcher button:hover { background: #555555; }
+  #switcher label { font-size: 13px; color: #D0D5DD; cursor: pointer; border-left: 1px solid #444444; padding-left: 14px; }
+  #variant-label { min-width: 260px; text-align: center; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="sidebar">
+    <div class="logo">Enrollment System</div>
+    <div class="item">Dashboard</div>
+    <div class="item">Add Student &#9662;</div>
+    <div class="sub current">Grade 11</div>
+    <div class="sub">Grade 12</div>
+    <div class="item">Student Records</div>
+    <div class="item">Requirements Checklist</div>
+    <div class="item">Batch Sectioning</div>
+    <div class="item">Classlist</div>
+  </div>
+
+  <div class="main">
+    <div class="prototype-note">PROTOTYPE - made-up names - not the real app</div>
+
+    <!-- ===================== Layout A ===================== -->
+    <div class="variant" id="variant-A">
+      <div class="page-head">
+        <h1>Add Student</h1>
+        <span class="chip"><i></i>Grade 11 &middot; S.Y. 2026-2027</span>
+        <div class="spacer"></div>
+        <button class="btn">&#8635; Refresh</button>
+      </div>
+      <div class="card">
+        <div class="a-table-head">
+          <h2>Enrolled students</h2>
+          <span class="soft">48 students</span>
+          <div class="spacer"></div>
+          <input class="search" placeholder="Search by name or LRN">
+          <button class="btn primary open-form">+ Add student</button>
+        </div>
+        <table>
+          <thead><tr>
+            <th>LRN</th><th>Last name</th><th>First name</th><th>Middle name</th><th>School year</th><th>Grade</th>
+            <th>Semester</th><th>Track</th><th>Strand</th><th>Section</th><th>Status</th><th style="text-align:right">Actions</th>
+          </tr></thead>
+          <tbody id="a-rows"></tbody>
+        </table>
+        <div class="pager"><span>Showing 1-8 of 48</span><div class="pages"><span>&lsaquo;</span><span class="on">1</span><span>2</span><span>3</span><span>&rsaquo;</span></div></div>
+      </div>
+
+      <div class="overlay">
+        <div class="card a-popup">
+          <div class="a-popup-head">
+            <h2>New student &middot; Grade 11</h2>
+            <div class="spacer"></div>
+            <span class="close close-form">&#10005;</span>
+          </div>
+          <div class="steps">
+            <div class="step on"><b>1</b>Learner information</div>
+            <div class="step"><b>2</b>Academic information</div>
+            <div class="step"><b>3</b>Requirements</div>
+          </div>
+          <div class="a-body"><div class="grid-2" id="a-learner"></div></div>
+          <div class="a-foot">
+            <button class="btn link">Clear</button>
+            <div class="spacer"></div>
+            <button class="btn" disabled style="opacity:.5">Back</button>
+            <button class="btn primary">Next</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== Layout B ===================== -->
+    <div class="variant" id="variant-B">
+      <div class="page-head">
+        <h1>Add Student</h1>
+        <span class="chip"><i></i>Grade 11 &middot; S.Y. 2026-2027</span>
+        <div class="spacer"></div>
+        <button class="btn">&#8635; Refresh</button>
+      </div>
+      <div class="b-layout">
+        <div class="card b-list">
+          <div class="b-tools">
+            <input class="search" placeholder="Search by name or LRN">
+            <span class="soft">48 students</span>
+            <div class="spacer"></div>
+            <button class="btn primary open-form">+ Add student</button>
+          </div>
+          <table>
+            <thead><tr>
+              <th>Student</th><th class="b-wide">Semester</th><th class="b-wide">Track / Strand</th><th>Section</th><th>Status</th><th style="text-align:right">Actions</th>
+            </tr></thead>
+            <tbody id="b-rows"></tbody>
+          </table>
+          <div class="pager"><span>Showing 1-8 of 48</span><div class="pages"><span>&lsaquo;</span><span class="on">1</span><span>2</span><span>3</span><span>&rsaquo;</span></div></div>
+        </div>
+
+        <div class="card b-panel">
+          <div class="b-panel-head">
+            <h2>New student</h2>
+            <div class="spacer"></div>
+            <span class="close close-form">&#10005;</span>
+          </div>
+          <div class="b-panel-body">
+            <div class="b-section"><h3><b>1</b>Learner information</h3><div class="grid-1" id="b-learner"></div></div>
+            <div class="b-section"><h3><b>2</b>Academic information</h3><div class="grid-1" id="b-academic"></div></div>
+            <div class="b-section"><h3><b>3</b>Requirements</h3><div id="b-requirements"></div></div>
+          </div>
+          <div class="b-panel-foot">
+            <button class="btn link">Clear</button>
+            <div class="spacer"></div>
+            <button class="btn close-form">Cancel</button>
+            <button class="btn primary">Save student</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== Layout C ===================== -->
+    <div class="variant" id="variant-C">
+      <div class="c-list">
+        <div class="page-head">
+          <h1>Add Student &middot; Grade 11</h1>
+          <div class="spacer"></div>
+          <span class="soft">S.Y. 2026-2027</span>
+        </div>
+        <div class="c-bar">
+          <input class="search" placeholder="Search by name or LRN">
+          <span class="soft">48 students</span>
+          <div class="spacer"></div>
+          <button class="btn">&#8635; Refresh</button>
+          <button class="btn primary open-form">+ Add student</button>
+        </div>
+        <div class="c-table">
+          <table>
+            <thead><tr>
+              <th>LRN</th><th>Last name</th><th>First name</th><th>Middle name</th><th>Semester</th>
+              <th>Track</th><th>Strand</th><th>Section</th><th>Status</th><th style="text-align:right">Actions</th>
+            </tr></thead>
+            <tbody id="c-rows"></tbody>
+          </table>
+          <div class="pager"><span>Showing 1-8 of 48</span><div class="pages"><span>&lsaquo;</span><span class="on">1</span><span>2</span><span>3</span><span>&rsaquo;</span></div></div>
+        </div>
+      </div>
+
+      <div class="c-form">
+        <div class="crumbs"><a class="close-form">Add Student &middot; Grade 11</a> &nbsp;/&nbsp; New student</div>
+        <div class="page-head"><h1>New student</h1></div>
+        <div class="c-columns">
+          <div class="c-nav">
+            <div class="on">Learner information</div>
+            <div>Academic information</div>
+            <div>Requirements</div>
+          </div>
+          <div class="c-sections">
+            <div class="card"><h2>Learner information</h2><p class="soft">Type the LRN first. If the student was enrolled before, the rest fills in.</p><div class="grid-2" id="c-learner"></div></div>
+            <div class="card"><h2>Academic information</h2><p class="soft">Fill in the top part only for returning learners and transferees.</p><div class="grid-2" id="c-academic"></div></div>
+            <div class="card"><h2>Requirements</h2><p class="soft">Tick what the student handed in. Missing ones can be added later.</p><div id="c-requirements"></div></div>
+          </div>
+        </div>
+        <div class="card c-savebar">
+          <button class="btn link">Clear</button>
+          <div class="spacer"></div>
+          <button class="btn close-form">Cancel</button>
+          <button class="btn primary">Save student</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== Layout D ===================== -->
+    <div class="variant" id="variant-D">
+      <div class="d-head">
+        <div>
+          <h1>Grade 11 students</h1>
+          <div class="d-sub">Add Student &middot; S.Y. 2026-2027 &middot; 48 students</div>
+        </div>
+        <div class="spacer"></div>
+        <input class="search" placeholder="Search by name or LRN">
+        <button class="btn">&#8635;</button>
+        <button class="btn primary open-form">+ Add student</button>
+      </div>
+      <div class="card" id="d-rows"></div>
+      <div class="pager card" style="margin-top:12px"><span>Showing 1-8 of 48</span><div class="pages"><span>&lsaquo;</span><span class="on">1</span><span>2</span><span>3</span><span>&rsaquo;</span></div></div>
+
+      <div class="overlay">
+        <div class="card d-popup">
+          <div class="d-popup-head">
+            <h2>New student</h2>
+            <span class="chip"><i></i>Grade 11 &middot; S.Y. 2026-2027</span>
+            <div class="spacer"></div>
+            <span class="close close-form">&#10005;</span>
+          </div>
+          <div class="d-cols">
+            <div><h3>Learner information</h3><div class="grid-1" id="d-learner"></div></div>
+            <div><h3>Academic information</h3><div class="grid-1" id="d-academic"></div></div>
+            <div><h3>Requirements</h3><div id="d-requirements"></div></div>
+          </div>
+          <div class="d-foot">
+            <button class="btn link">Clear</button>
+            <div class="spacer"></div>
+            <button class="btn close-form">Cancel</button>
+            <button class="btn primary">Save student</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="switcher">
+  <button id="previous" title="Previous layout (left arrow)">&larr;</button>
+  <span id="variant-label"></span>
+  <button id="next" title="Next layout (right arrow)">&rarr;</button>
+  <label><input type="checkbox" id="form-toggle"> Form open</label>
+</div>
+
+<script>
+  // Made-up students: LRN, last name, first name, middle name, semester, track, strand, section
+  const students = [
+    ["136247050011", "Dela Cruz", "Juan", "Mendoza", "1st", "Academic", "STEM", "11-STEM A"],
+    ["136247050024", "Santos", "Maria Clara", "Reyes", "1st", "Academic", "STEM", "11-STEM A"],
+    ["136247050037", "Bautista", "Paolo", "Garcia", "1st", "Academic", "ABM", "11-ABM B"],
+    ["136247050042", "Villanueva", "Andrea", "Lopez", "1st", "Academic", "HUMSS", "11-HUMSS A"],
+    ["136247050058", "Ramos", "Joshua", "Torres", "1st", "TVL", "ICT", "11-ICT A"],
+    ["136247050063", "Aquino", "Kristine", "Navarro", "1st", "TVL", "HE", ""],
+    ["136247050079", "Fernandez", "Miguel", "Castillo", "2nd", "Academic", "STEM", "11-STEM B"],
+    ["136247050085", "Mercado", "Liza", "Domingo", "2nd", "Academic", "HUMSS", "11-HUMSS B"]
+  ];
+
+  function sectionText(section) {
+    if (section === "") {
+      return '<span class="unassigned">Unassigned</span>';
+    }
+    return section;
+  }
+
+  function actionIcons() {
+    return '<div class="icons">'
+      + '<span class="icon open-form" title="Edit">&#9998;</span>'
+      + '<span class="icon" title="Archive">&#128451;</span>'
+      + '<span class="icon danger" title="Mark as dropped">&#8856;</span>'
+      + '</div>';
+  }
+
+  // Layout A: every column, like today
+  let html = "";
+  for (const s of students) {
+    html += "<tr><td class='soft'>" + s[0] + "</td><td>" + s[1] + "</td><td>" + s[2] + "</td><td>" + s[3] + "</td>"
+      + "<td>2026-2027</td><td>11</td><td>" + s[4] + " Sem</td><td>" + s[5] + "</td><td>" + s[6] + "</td>"
+      + "<td>" + sectionText(s[7]) + "</td><td><span class='status'>Enrolled</span></td><td>" + actionIcons() + "</td></tr>";
+  }
+  document.getElementById("a-rows").innerHTML = html;
+
+  // Layout B: name and LRN in one column, track and strand in one column
+  html = "";
+  for (const s of students) {
+    html += "<tr><td><div class='b-name'>" + s[1] + ", " + s[2] + " " + s[3].charAt(0) + ".</div><div class='soft'>LRN " + s[0] + "</div></td>"
+      + "<td class='b-wide'>" + s[4] + " Sem</td><td class='b-wide'>" + s[5] + " &middot; " + s[6] + "</td>"
+      + "<td>" + sectionText(s[7]) + "</td><td><span class='status'>Enrolled</span></td><td>" + actionIcons() + "</td></tr>";
+  }
+  document.getElementById("b-rows").innerHTML = html;
+
+  // Layout C: plain full-width table, school year and grade moved to the page title
+  html = "";
+  for (const s of students) {
+    html += "<tr><td class='soft'>" + s[0] + "</td><td>" + s[1] + "</td><td>" + s[2] + "</td><td>" + s[3] + "</td>"
+      + "<td>" + s[4] + " Sem</td><td>" + s[5] + "</td><td>" + s[6] + "</td>"
+      + "<td>" + sectionText(s[7]) + "</td><td><span class='status'>Enrolled</span></td><td>" + actionIcons() + "</td></tr>";
+  }
+  document.getElementById("c-rows").innerHTML = html;
+
+  // Layout D: a list of rows instead of a table, actions in a menu (the first one is shown open)
+  html = "";
+  for (let i = 0; i < students.length; i++) {
+    const s = students[i];
+    let menu = "";
+    if (i === 0) {
+      menu = "<div class='d-menu'><div class='open-form'>Edit</div><div>Archive</div><div class='danger'>Mark as dropped</div></div>";
+    }
+    html += "<div class='d-row'><span class='d-avatar'>" + s[2].charAt(0) + s[1].charAt(0) + "</span>"
+      + "<div class='d-who'><strong>" + s[1] + ", " + s[2] + " " + s[3] + "</strong><span class='soft'>LRN " + s[0] + "</span></div>"
+      + "<div class='d-what'><strong>" + s[5] + " &middot; " + s[6] + "</strong><br>" + s[4] + " semester &middot; " + sectionText(s[7]) + "</div>"
+      + "<span class='status'>Enrolled</span>"
+      + "<span class='d-more'>&#8943;" + menu + "</span></div>";
+  }
+  document.getElementById("d-rows").innerHTML = html;
+
+  // Form fields, the same in every layout
+  function field(label, input, extraClass) {
+    return "<div class='field " + (extraClass || "") + "'><label>" + label + "</label>" + input + "</div>";
+  }
+
+  const learner =
+      field("LRN", "<input placeholder='12 digits'><span class='hint'>If the student was enrolled before, the rest fills in.</span>")
+    + field("Last name", "<input>")
+    + field("First name", "<input>")
+    + field("Middle name", "<input>")
+    + field("Extension name <span class='optional'>(if any)</span>", "<input placeholder='Jr., III'>")
+    + field("Birthdate", "<input type='date'>")
+    + field("Age", "<input readonly value='Filled from birthdate'>")
+    + field("Sex", "<select><option>Select one</option><option>Male</option><option>Female</option></select>");
+
+  const academic =
+      "<div class='group-title span-2'>Returning learner (Balik-Aral) or transferee only</div>"
+    + field("Last grade level completed", "<input>")
+    + field("Last school year completed", "<input placeholder='2025-2026'>")
+    + field("Last school attended", "<input>")
+    + field("School ID", "<input>")
+    + "<div class='group-title span-2' style='margin-top:10px'>Senior high school</div>"
+    + field("Semester", "<div class='radios'><label><input type='radio' name='sem' checked> 1st Sem</label><label><input type='radio' name='sem'> 2nd Sem</label></div>")
+    + field("Track", "<select><option>Select track</option><option>Academic</option><option>TVL</option></select>")
+    + field("Strand", "<select disabled><option>Select a track first</option></select>")
+    + field("Section", "<select disabled><option>Select a strand first</option></select>");
+
+  const requirements =
+      "<div class='check-row'><input type='checkbox'>BEEF Form</div>"
+    + "<div class='check-row'><input type='checkbox'>Original SF9 (Grade 10 Report Card)</div>"
+    + "<div class='check-row'><input type='checkbox'>Photocopy of PSA Birth Certificate</div>"
+    + "<div class='check-row'><input type='checkbox'>Certificate of Good Moral Character <span class='optional'>(optional)</span></div>"
+    + "<div class='check-row'><input type='checkbox'>Affidavit of Undertaking</div>"
+    + "<div class='als-switch'>ALS graduate <span class='toggle'></span></div>"
+    + "<div class='check-row' style='opacity:.5'><input type='checkbox' disabled>ALS Form 5</div>"
+    + "<div class='check-row' style='opacity:.5'><input type='checkbox' disabled>ALS Certificate of Completion</div>";
+
+  document.getElementById("a-learner").innerHTML = learner;
+  document.getElementById("b-learner").innerHTML = learner;
+  document.getElementById("b-academic").innerHTML = academic;
+  document.getElementById("b-requirements").innerHTML = requirements;
+  document.getElementById("c-learner").innerHTML = learner;
+  document.getElementById("c-academic").innerHTML = academic;
+  document.getElementById("c-requirements").innerHTML = requirements;
+  document.getElementById("d-learner").innerHTML = learner;
+  document.getElementById("d-academic").innerHTML = academic;
+  document.getElementById("d-requirements").innerHTML = requirements;
+
+  // Switcher
+  const variants = ["A", "B", "C", "D"];
+  const names = {
+    A: "A - Popup with numbered steps",
+    B: "B - Side panel next to the table",
+    C: "C - Full page, one long form",
+    D: "D - List rows, wide popup, all at once"
+  };
+  const formToggle = document.getElementById("form-toggle");
+
+  function show(key) {
+    for (const v of variants) {
+      document.getElementById("variant-" + v).classList.toggle("shown", v === key);
+    }
+    document.getElementById("variant-label").textContent = names[key];
+    history.replaceState(null, "", "?variant=" + key + (formToggle.checked ? "&form=open" : ""));
+  }
+
+  function current() {
+    const key = new URLSearchParams(location.search).get("variant");
+    if (variants.includes(key)) {
+      return key;
+    }
+    return "A";
+  }
+
+  function step(by) {
+    const index = variants.indexOf(current());
+    show(variants[(index + by + variants.length) % variants.length]);
+  }
+
+  function setForm(open) {
+    formToggle.checked = open;
+    document.body.classList.toggle("form-open", open);
+    show(current());
+  }
+
+  document.getElementById("previous").onclick = function () { step(-1); };
+  document.getElementById("next").onclick = function () { step(1); };
+  formToggle.onchange = function () { setForm(formToggle.checked); };
+
+  document.addEventListener("click", function (event) {
+    if (event.target.closest(".open-form")) {
+      setForm(true);
+    }
+    if (event.target.closest(".close-form")) {
+      setForm(false);
+    }
+  });
+
+  document.addEventListener("keydown", function (event) {
+    const typing = event.target.closest("input, select, textarea, [contenteditable]");
+    if (typing) {
+      return;
+    }
+    if (event.key === "ArrowLeft") { step(-1); }
+    if (event.key === "ArrowRight") { step(1); }
+    if (event.key === "Escape") { setForm(false); }
+  });
+
+  setForm(new URLSearchParams(location.search).get("form") === "open");
+</script>
+</body>
+</html>
