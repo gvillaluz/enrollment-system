@@ -3,6 +3,7 @@ package com.enrollmentsystem.viewmodels.admin.archive;
 import com.enrollmentsystem.config.AppContext;
 import com.enrollmentsystem.dtos.ArchiveDTO;
 import com.enrollmentsystem.dtos.SchoolYearDTO;
+import com.enrollmentsystem.enums.EnrollmentStatus;
 import com.enrollmentsystem.services.ArchiveService;
 import com.enrollmentsystem.utils.filters.ArchiveFilter;
 import javafx.application.Platform;
@@ -19,6 +20,7 @@ public class ArchiveRecordsViewModel {
     private final BooleanProperty isLoading = new SimpleBooleanProperty(true);
     private final IntegerProperty gradeLevel = new SimpleIntegerProperty();
     private final IntegerProperty schoolYearId = new SimpleIntegerProperty();
+    private final ObjectProperty<EnrollmentStatus> status = new SimpleObjectProperty<>(); // null means both
 
     private final int PAGE_LIMIT = 15;
 
@@ -35,6 +37,7 @@ public class ArchiveRecordsViewModel {
     public BooleanProperty loadingProperty() { return isLoading; }
     public IntegerProperty gradeLevelProperty() { return gradeLevel; }
     public IntegerProperty schoolYearIdProperty() { return schoolYearId; }
+    public ObjectProperty<EnrollmentStatus> statusProperty() { return status; }
 
     public ObservableList<ArchiveViewModel> getArchiveRecords() { return archiveRecords; }
     public ObservableList<SchoolYearDTO> getSchoolYearList() { return schoolYearList; }
@@ -57,6 +60,7 @@ public class ArchiveRecordsViewModel {
                 gradeLevel.get(),
                 schoolYearId.get(),
                 searchValue.get(),
+                status.get(),
                 pageIndex * PAGE_LIMIT
         );
 

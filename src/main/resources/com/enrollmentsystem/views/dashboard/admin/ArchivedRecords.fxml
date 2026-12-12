@@ -35,6 +35,11 @@
                      <children>
                         <Label fx:id="subtitle" styleClass="header-title" text="Section Records" />
                         <Region prefHeight="200.0" prefWidth="200.0" HBox.hgrow="ALWAYS" />
+                        <ComboBox fx:id="statusSelect" maxHeight="27.0" minHeight="27.0" prefHeight="27.0" prefWidth="180.0" promptText="Status" styleClass="dropdown">
+                           <HBox.margin>
+                              <Insets right="5.0" />
+                           </HBox.margin>
+                        </ComboBox>
                         <ComboBox fx:id="gradeLevelSelect" maxHeight="27.0" minHeight="27.0" prefHeight="27.0" prefWidth="180.0" promptText="Grade Level" styleClass="dropdown">
                            <HBox.margin>
                               <Insets right="5.0" />
@@ -62,7 +67,7 @@
                         <TableColumn fx:id="termCol" maxWidth="150.0" minWidth="70.0" prefWidth="114.0" sortable="false" text="TERM" />
                         <TableColumn fx:id="trackCol" maxWidth="120.0" minWidth="80.0" prefWidth="125.0" sortable="false" text="TRACK" />
                         <TableColumn fx:id="strandCol" maxWidth="200.0" minWidth="90.0" prefWidth="122.0" sortable="false" text="STRAND" />
-                        <TableColumn fx:id="statusCol" maxWidth="-1.0" minWidth="-1.0" prefWidth="-1.0" sortable="false" text="STATUS" />
+                        <TableColumn fx:id="statusCol" maxWidth="150.0" minWidth="80.0" prefWidth="100.0" sortable="false" text="STATUS" />
                         <TableColumn fx:id="actionCol" maxWidth="184.0" minWidth="184.0" prefWidth="184.0" sortable="false" text="ACTION" />
                      </columns>
                      <columnResizePolicy>

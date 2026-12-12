@@ -1,0 +1,106 @@
+package com.enrollmentsystem.repositories;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.Properties;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+// Uses the local XAMPP enrollment_db. Every row added here is rolled back after each test.
+class EnrollmentRepositoryTest {
+    private Connection conn;
+    private int schoolYearId;
+    private int trackId;
+    private int strandId;
+    private int userId;
+
+    @BeforeEach
+    void openConnectionAndAddTestStudent() throws IOException, SQLException {
+        Properties properties = new Properties();
+        try (FileInputStream file = new FileInputStream("database.properties")) {
+            properties.load(file);
+        }
+
+        conn = DriverManager.getConnection(
+                properties.getProperty("db.url"),
+                properties.getProperty("db.user"),
+                properties.getProperty("db.password")
+        );
+        conn.setAutoCommit(false);
+
+        schoolYearId = insertRow("INSERT INTO school_year (start_year, end_year, status) VALUES (1990, 1991, 'Inactive')");
+        trackId = insertRow("INSERT INTO shs_track (track_code, track_description, is_archived) VALUES ('TST', 'Test Track', 0)");
+        strandId = insertRow("INSERT INTO shs_strand (strand_code, strand_description, shs_track_id, is_archived) VALUES ('TSTS', 'Test Strand', " + trackId + ", 0)");
+        userId = insertRow("INSERT INTO users (last_name, first_name, middle_name, username, password, role, status) VALUES ('Tester', 'Tina', 'T', 'test_user', 'not-a-real-hash', 'Admin', 'Active')");
+        insertRow("INSERT INTO student (student_lrn, last_name, first_name, middle_name, birthdate, age, sex) VALUES ('TEST-0000000001', 'Dela Prueba', 'Juan', 'Santos', '1974-05-01', 16, 'Male')");
+    }
+
+    @AfterEach
+    void rollBackAndClose() throws SQLException {
+        conn.rollback();
+        conn.close();
+    }
+
+    @Test
+    void markAsDroppedChangesOnlyThatEnrollment() throws SQLException {
+        int firstSemester = insertEnrollment("1st", "Enrolled");
+        int secondSemester = insertEnrollment("2nd", "Enrolled");
+
+        int rowsChanged = new EnrollmentRepository().markEnrollmentAsDropped(conn, firstSemester);
+
+        assertEquals(1, rowsChanged);
+        assertEquals("Dropped", statusOf(firstSemester));
+        assertEquals("Enrolled", statusOf(secondSemester));
+    }
+
+    @Test
+    void markAsDroppedLeavesAnArchivedEnrollmentUnchanged() throws SQLException {
+        int archived = insertEnrollment("1st", "Archived");
+
+        int rowsChanged = new EnrollmentRepository().markEnrollmentAsDropped(conn, archived);
+
+        assertEquals(0, rowsChanged);
+        assertEquals("Archived", statusOf(archived));
+    }
+
+    // Adds one enrollment for the test student and returns its id.
+    private int insertEnrollment(String semester, String status) throws SQLException {
+        return insertRow("INSERT INTO enrollments (student_lrn, sem_term, shs_track_id, shs_strand_id, school_year_id, grade_level, enrollment_status, date_enrolled, user_id) " +
+                "VALUES ('TEST-0000000001', '" + semester + "', " + trackId + ", " + strandId + ", " + schoolYearId + ", 11, '" + status + "', '1990-06-01', " + userId + ")");
+    }
+
+    private String statusOf(int enrollmentId) throws SQLException {
+        try (PreparedStatement statement = conn.prepareStatement("SELECT enrollment_status FROM enrollments WHERE enrollment_id = ?")) {
+            statement.setInt(1, enrollmentId);
+
+            try (ResultSet rs = statement.executeQuery()) {
+                rs.next();
+                return rs.getString(1);
+            }
+        }
+    }
+
+    // Runs one INSERT and returns the new row's id (0 when the table has no auto id).
+    private int insertRow(String sql) throws SQLException {
+        try (PreparedStatement statement = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            statement.executeUpdate();
+
+            try (ResultSet keys = statement.getGeneratedKeys()) {
+                if (keys.next()) {
+                    return keys.getInt(1);
+                }
+                return 0;
+            }
+        }
+    }
+}
