@@ -7,7 +7,6 @@ import javafx.animation.FadeTransition;
 import javafx.animation.Interpolator;
 import javafx.animation.ParallelTransition;
 import javafx.animation.ScaleTransition;
-import javafx.animation.TranslateTransition;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Parent;
@@ -95,13 +94,7 @@ public class ViewNavigator {
             fade.setToValue(1);
             fade.setInterpolator(Interpolator.EASE_OUT);
 
-            TranslateTransition glide = new TranslateTransition(Duration.millis(200), contentRoot);
-            glide.setFromY(12);
-            glide.setToY(0);
-            glide.setInterpolator(Interpolator.EASE_OUT);
-
-            ParallelTransition fadeAndGlide = new ParallelTransition(fade, glide);
-            fadeAndGlide.play();
+            fade.play();
         } catch (IOException e) {
             System.out.println("Error: "+ e.getMessage());
         }

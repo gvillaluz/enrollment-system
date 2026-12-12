@@ -25,3 +25,7 @@ Ticket: #4 (part of #2).
 2. Click every sidebar button once: each page fades and glides in quickly, including the first page after login.
 3. Click 4-5 sidebar buttons fast: the last page clicked ends fully visible.
 4. Search on a page and save a record: works as before.
+
+## Slide-up removed (2026-12-12)
+
+At the user's request, pages no longer slide up when opened. They still fade in. Ignore the glide in the manual check above.
