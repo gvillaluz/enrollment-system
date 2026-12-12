@@ -5,9 +5,6 @@ import com.enrollmentsystem.viewmodels.core.DashboardViewModel;
 import javafx.animation.Animation;
 import javafx.animation.Interpolator;
 import javafx.animation.RotateTransition;
-import javafx.beans.binding.Bindings;
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.chart.PieChart;
@@ -22,7 +19,10 @@ public class DashboardController {
     @FXML private PieChart grade11Chart;
     @FXML private PieChart grade12Chart;
 
-    @FXML private Label schoolYearLabel, totalSectionsGrade11, totalSectionsGrade12, grade11Label, grade12Label;
+    @FXML private Label schoolYearLabel, totalEnrolledLabel, totalSectionsLabel;
+    @FXML private Label grade11Label, grade11SectionsLabel, grade12Label, grade12SectionsLabel;
+    @FXML private Label grade11Heading, grade11BoysLabel, grade11GirlsLabel;
+    @FXML private Label grade12Heading, grade12BoysLabel, grade12GirlsLabel;
 
     @FXML private Button refreshBtn;
 
@@ -45,18 +45,18 @@ public class DashboardController {
 
     private void setupLabel() {
         schoolYearLabel.textProperty().bind(viewModel.schoolYearProperty());
-        totalSectionsGrade11.textProperty().bind(
-                Bindings.when(viewModel.totalGrade11SectionProperty().isEqualTo(0))
-                        .then("No sections yet")
-                        .otherwise(viewModel.totalGrade11SectionProperty().asString())
-        );
-        totalSectionsGrade12.textProperty().bind(
-                Bindings.when(viewModel.totalGrade12SectionProperty().isEqualTo(0))
-                        .then("No sections yet")
-                        .otherwise(viewModel.totalGrade11SectionProperty().asString())
-        );
-        grade11Label.textProperty().bind(viewModel.totalGrade11().asString());
-        grade12Label.textProperty().bind(viewModel.totalGrade12().asString());
+        totalEnrolledLabel.textProperty().bind(viewModel.totalEnrolledProperty());
+        totalSectionsLabel.textProperty().bind(viewModel.totalSectionsProperty());
+        grade11Label.textProperty().bind(viewModel.grade11CountProperty());
+        grade12Label.textProperty().bind(viewModel.grade12CountProperty());
+        grade11SectionsLabel.textProperty().bind(viewModel.grade11SectionsProperty());
+        grade12SectionsLabel.textProperty().bind(viewModel.grade12SectionsProperty());
+        grade11Heading.textProperty().bind(viewModel.grade11HeadingProperty());
+        grade12Heading.textProperty().bind(viewModel.grade12HeadingProperty());
+        grade11BoysLabel.textProperty().bind(viewModel.grade11BoysProperty());
+        grade11GirlsLabel.textProperty().bind(viewModel.grade11GirlsProperty());
+        grade12BoysLabel.textProperty().bind(viewModel.grade12BoysProperty());
+        grade12GirlsLabel.textProperty().bind(viewModel.grade12GirlsProperty());
     }
 
     private void setupChart() {
