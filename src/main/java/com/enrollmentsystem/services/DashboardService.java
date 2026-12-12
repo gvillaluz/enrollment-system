@@ -2,6 +2,7 @@ package com.enrollmentsystem.services;
 
 import com.enrollmentsystem.dtos.ComparisonDTO;
 import com.enrollmentsystem.dtos.DashboardDTO;
+import com.enrollmentsystem.dtos.StrandCountDTO;
 import com.enrollmentsystem.models.UserSession;
 import com.enrollmentsystem.repositories.DashboardRepository;
 import com.enrollmentsystem.repositories.SchoolYearRepository;
@@ -9,6 +10,8 @@ import com.enrollmentsystem.utils.DatabaseConnection;
 
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 public class DashboardService {
@@ -49,12 +52,14 @@ public class DashboardService {
         DashboardDTO previous = null;
         int previousDroppedGrade11 = 0;
         int previousDroppedGrade12 = 0;
+        List<StrandCountDTO> strandCounts = new ArrayList<>();
 
         Integer previousId = _syRepo.getPreviousSchoolYearId(conn, schoolYearId);
         if (previousId != null) {
             previous = _repo.getData(conn, previousId);
             previousDroppedGrade11 = _repo.getDroppedCount(conn, previousId, 11);
             previousDroppedGrade12 = _repo.getDroppedCount(conn, previousId, 12);
+            strandCounts = _repo.getStrandCounts(conn, previousId, schoolYearId);
         }
 
         return new ComparisonDTO(
@@ -63,7 +68,8 @@ public class DashboardService {
                 _repo.getDroppedCount(conn, schoolYearId, 12),
                 previousDroppedGrade11,
                 previousDroppedGrade12,
-                _repo.hasSecondSemester(conn, schoolYearId)
+                _repo.hasSecondSemester(conn, schoolYearId),
+                strandCounts
         );
     }
 }
