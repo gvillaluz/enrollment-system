@@ -1,6 +1,7 @@
 package com.enrollmentsystem.viewmodels.admin.archive;
 
 import com.enrollmentsystem.dtos.ArchiveDTO;
+import com.enrollmentsystem.enums.EnrollmentStatus;
 import com.enrollmentsystem.enums.Semester;
 import javafx.beans.property.*;
 
@@ -18,6 +19,7 @@ public class ArchiveViewModel {
     private final StringProperty trackCode = new SimpleStringProperty();
     private final IntegerProperty strandId = new SimpleIntegerProperty();
     private final StringProperty strandCode = new SimpleStringProperty();
+    private final ObjectProperty<EnrollmentStatus> status = new SimpleObjectProperty<>();
 
     public ArchiveViewModel(ArchiveDTO dto) {
         enrollmentId.set(dto.getEnrollmentId());
@@ -33,6 +35,7 @@ public class ArchiveViewModel {
         trackCode.set(dto.getTrackCode());
         strandId.set(dto.getStrandId());
         strandCode.set(dto.getStrandCode());
+        status.set(dto.getStatus());
     }
 
     public IntegerProperty enrollmentIdProperty() { return enrollmentId; }
@@ -48,4 +51,5 @@ public class ArchiveViewModel {
     public StringProperty trackCodeProperty() { return trackCode; }
     public IntegerProperty strandIdProperty() { return strandId; }
     public StringProperty strandCodeProperty() { return strandCode; }
+    public ObjectProperty<EnrollmentStatus> statusProperty() { return status; }
 }

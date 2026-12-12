@@ -2,7 +2,7 @@ package com.enrollmentsystem.enums;
 
 public enum EnrollmentStatus {
     ENROLLED("Enrolled"),
-    ARCHIVE("Archive");
+    ARCHIVED("Archived");
 
     private String status;
 

@@ -134,6 +134,12 @@
                 </configuration>
             </plugin>
             <plugin>
+                <!-- The test runner bundled with Maven 3.8.5 (2.12.4) does not run JUnit 5 tests -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.6.1</version>
+            </plugin>
+            <plugin>
                 <groupId>org.openjfx</groupId>
                 <artifactId>javafx-maven-plugin</artifactId>
                 <version>0.0.8</version>
