@@ -26,7 +26,7 @@ public class EnrollmentMapper {
         var enrollment = new Enrollment();
         enrollment.setEnrollmentId(dto.getEnrollmentId());
         enrollment.setStudentLrn(dto.getLrn());
-        enrollment.setSectionId(dto.getSectionId());
+        enrollment.setSectionId(dto.getSectionId() == 0 ? null : dto.getSectionId());
         enrollment.setSchoolYearId(dto.getSchoolYearId());
         enrollment.setSemTerm(dto.getSemester());
         enrollment.setTrackId(dto.getTrackId());

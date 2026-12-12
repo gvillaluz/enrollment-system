@@ -266,7 +266,13 @@ public class EnrollmentRepository {
             System.out.println(enrollment.getEnrollmentId());
 
             statement.setString(1, enrollment.getStudentLrn());
-            statement.setInt(2, enrollment.getSectionId());
+
+            if (enrollment.getSectionId() != null) {
+                statement.setInt(2, enrollment.getSectionId());
+            } else {
+                statement.setNull(2, Types.INTEGER);
+            }
+
             statement.setString(3, enrollment.getSemTerm().getSem());
             statement.setInt(4, enrollment.getTrackId());
             statement.setInt(5, enrollment.getStrandId());
