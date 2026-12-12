@@ -433,8 +433,8 @@ public class EnrollmentFormController {
         semErrorLabel.setVisible(false);
         semesterGroup.selectedToggleProperty().addListener((obs, oldV, newV) ->  {
             if (newV != null) {
-                RadioButton selected = (RadioButton) newV;
-                viewModel.getAcademicInformationVM().semesterProperty().set(Semester.fromString(selected.getText()));
+                Semester semester = newV == secondRadio ? Semester.SECOND : Semester.FIRST;
+                viewModel.getAcademicInformationVM().semesterProperty().set(semester);
                 academicValidation.redecorate();
             }
         });

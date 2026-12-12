@@ -4,6 +4,7 @@ import com.enrollmentsystem.dtos.EnrollmentDTO;
 import com.enrollmentsystem.dtos.EnrollmentFormDTO;
 import com.enrollmentsystem.enums.AuditAction;
 import com.enrollmentsystem.enums.AuditModule;
+import com.enrollmentsystem.enums.Semester;
 import com.enrollmentsystem.mappers.*;
 import com.enrollmentsystem.models.*;
 import com.enrollmentsystem.repositories.*;
@@ -147,8 +148,9 @@ public class EnrollmentService extends BaseService {
                     enrollment.setSchoolYearId(activeSchoolYrId);
                     enrollment.setUserId(UserSession.getInstance().getUser().getUserId());
 
-                    if (_enrollmentRepo.checkEnrollmentExists(conn, enrollment.getStudentLrn(), enrollment.getSemTerm(), activeSchoolYrId)) {
-                        throw new IllegalArgumentException("Student has already been enrolled in this school year.");
+                    // 0 is never an enrollment id, so a new student leaves nothing out.
+                    if (_enrollmentRepo.checkEnrollmentExists(conn, enrollment.getStudentLrn(), enrollment.getSemTerm(), activeSchoolYrId, 0)) {
+                        throw new IllegalArgumentException(duplicateMessage(enrollment.getSemTerm()));
                     }
 
                     if (!_studentRepo.checkStudentExistsByLRN(conn, dto.getLrn())) {
@@ -217,6 +219,13 @@ public class EnrollmentService extends BaseService {
                     AcademicInformation academicInformation = AcademicMapper.toExistingModel(dto);
                     List<StudentRequirement> requirements = RequirementMapper.toExistingModels(dto.getRequirementDTOS());
                     Enrollment enrollment = EnrollmentMapper.toExistingModel(dto);
+
+                    // The popup does not send the school year on Edit, so read it from the saved enrollment.
+                    int schoolYearId = _enrollmentRepo.getEnrollmentEditData(conn, enrollment.getEnrollmentId()).getSchoolYearId();
+
+                    if (_enrollmentRepo.checkEnrollmentExists(conn, enrollment.getStudentLrn(), enrollment.getSemTerm(), schoolYearId, enrollment.getEnrollmentId())) {
+                        throw new IllegalArgumentException(duplicateMessage(enrollment.getSemTerm()));
+                    }
 
                     _studentRepo.updateStudent(conn, student);
                     _academicRepo.updateAcademicInformation(conn, academicInformation);
@@ -301,6 +310,10 @@ public class EnrollmentService extends BaseService {
                 throw new RuntimeException("Failed to mark enrollment as dropped.");
             }
         });
+    }
+
+    private String duplicateMessage(Semester semester) {
+        return "This student already has a " + semester.getSem() + " semester enrollment for this school year. Check the list and Archived Records.";
     }
 
     private void validateEnrollmentFields(EnrollmentFormDTO dto) {

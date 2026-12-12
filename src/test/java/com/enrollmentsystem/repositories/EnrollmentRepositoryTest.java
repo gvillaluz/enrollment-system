@@ -1,5 +1,6 @@
 package com.enrollmentsystem.repositories;
 
+import com.enrollmentsystem.enums.Semester;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,6 +16,8 @@ import java.sql.Statement;
 import java.util.Properties;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 // Uses the local XAMPP enrollment_db. Every row added here is rolled back after each test.
 class EnrollmentRepositoryTest {
@@ -71,6 +74,56 @@ class EnrollmentRepositoryTest {
 
         assertEquals(0, rowsChanged);
         assertEquals("Archived", statusOf(archived));
+    }
+
+    @Test
+    void theEnrollmentBeingEditedIsNotCounted() throws SQLException {
+        int edited = insertEnrollment("1st", "Enrolled");
+
+        assertFalse(isAlreadyEnrolled(Semester.FIRST, schoolYearId, edited));
+    }
+
+    @Test
+    void anotherEnrollmentForTheSameSemesterAndSchoolYearIsFound() throws SQLException {
+        int edited = insertEnrollment("1st", "Enrolled");
+        insertEnrollment("1st", "Enrolled");
+
+        assertTrue(isAlreadyEnrolled(Semester.FIRST, schoolYearId, edited));
+    }
+
+    @Test
+    void theSameSemesterInAnotherSchoolYearIsNotCounted() throws SQLException {
+        insertEnrollment("1st", "Enrolled");
+
+        assertFalse(isAlreadyEnrolled(Semester.FIRST, schoolYearId + 1, 0));
+    }
+
+    @Test
+    void theOtherSemesterIsNotCounted() throws SQLException {
+        insertEnrollment("1st", "Enrolled");
+
+        assertFalse(isAlreadyEnrolled(Semester.SECOND, schoolYearId, 0));
+    }
+
+    @Test
+    void archivedAndDroppedEnrollmentsAreStillFound() throws SQLException {
+        insertEnrollment("1st", "Archived");
+        insertEnrollment("2nd", "Dropped");
+
+        assertTrue(isAlreadyEnrolled(Semester.FIRST, schoolYearId, 0));
+        assertTrue(isAlreadyEnrolled(Semester.SECOND, schoolYearId, 0));
+    }
+
+    // Add leaves nothing out (0 is never an enrollment id).
+    @Test
+    void withNothingLeftOutAnEnrollmentIsFound() throws SQLException {
+        insertEnrollment("1st", "Enrolled");
+
+        assertTrue(isAlreadyEnrolled(Semester.FIRST, schoolYearId, 0));
+    }
+
+    private boolean isAlreadyEnrolled(Semester semester, int yearId, int excludedEnrollmentId) throws SQLException {
+        return new EnrollmentRepository().checkEnrollmentExists(conn, "TEST-0000000001", semester, yearId, excludedEnrollmentId);
     }
 
     // Adds one enrollment for the test student and returns its id.

@@ -125,6 +125,8 @@ public class EnrollmentFormViewModel {
 
     public void setEditData(EnrollmentFormDTO dto) {
         if (dto != null) {
+            // Set before the LRN is filled in, so the LRN auto-fill does not replace the clicked enrollment.
+            isEditing = true;
             learnerInformationVM.updateFromDTO(dto);
             academicInformationVM.updateFromDTO(dto);
             enrollmentId.set(dto.getEnrollmentId());
@@ -139,8 +141,6 @@ public class EnrollmentFormViewModel {
                     }
                 }
             }
-
-            isEditing = true;
         } else {
             requirementMap.values().forEach(vm -> vm.submittedProperty().set(false));
             isEditing = false;
