@@ -136,6 +136,14 @@ class DashboardRepositoryTest {
     }
 
     @Test
+    void rowThatIsNotEnrolledOrDroppedDoesNotHideAnEnrolledSemester() throws SQLException {
+        enroll("1st", 11, "Enrolled");
+        enroll("2nd", 11, "Pending");
+
+        assertEquals(1, load().getTotalGrade11());
+    }
+
+    @Test
     void studentWithOnlyAnArchivedRowIsNotCounted() throws SQLException {
         enroll("1st", 11, "Archived");
 

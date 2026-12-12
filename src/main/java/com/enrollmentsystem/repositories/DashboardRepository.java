@@ -9,8 +9,8 @@ import java.sql.SQLException;
 
 public class DashboardRepository {
     public DashboardDTO getData(Connection conn, int schoolYearId) throws SQLException {
-        // One row per student is kept: the newest row of their latest semester, counted if it is Enrolled.
-        // Archived rows are ignored, and one Dropped semester removes the student for that school year.
+        // One row per student is counted: their newest Enrolled row, from their latest semester.
+        // Other rows (such as Archived) are ignored, but one Dropped semester removes the student for that school year.
         String query = "SELECT " +
                 "    CONCAT('S.Y. ', sy.start_year, '-', sy.end_year) AS school_year, " +
                 "    COUNT(CASE WHEN e.grade_level = 11 THEN 1 END) AS total_grade_11, " +
@@ -26,7 +26,7 @@ public class DashboardRepository {
                 "    AND e.enrollment_status = 'Enrolled' " +
                 "    AND NOT EXISTS (SELECT 1 FROM enrollments later " +
                 "        WHERE later.student_lrn = e.student_lrn AND later.school_year_id = e.school_year_id " +
-                "        AND later.enrollment_status <> 'Archived' " +
+                "        AND later.enrollment_status = 'Enrolled' " +
                 "        AND (later.sem_term > e.sem_term " +
                 "            OR (later.sem_term = e.sem_term AND later.enrollment_id > e.enrollment_id))) " +
                 "    AND NOT EXISTS (SELECT 1 FROM enrollments dropped " +
