@@ -1,6 +1,6 @@
 # Admin comparison: boys and girls, sections, and track/strand charts (2026-12-12)
 
-Ticket: #20 (parent #14). Plan approved. **Implemented; the check in the running app is still open.**
+Ticket: #20 (parent #14). Plan approved. **Implemented and checked in the running app.** Not pushed.
 
 ## What was done
 
@@ -25,18 +25,28 @@ Ticket: #20 (parent #14). Plan approved. **Implemented; the check in the running
 | `clean test` | 49 tests, 0 failures |
 | `compile` | BUILD SUCCESS |
 | Screen drawn from made-up numbers (temporary test, not kept) | Loads; charts drawn, long strand code cut off |
-| Check in the running app | **Not done** |
+| Check in the running app | Passed (below) |
 
-## Still to check in the app (as Admin, with the next school year open)
+## Check in the running app (as Admin, local `enrollment_db`)
 
-- The four upright charts are the same height, and the numbers match a hand count.
-- Each strand chart's track totals add up to the summary strip.
-- Refresh reloads the charts once (nothing stacked or lost).
-- Enrollment Staff still sees no comparison box.
+| Checked | Seen |
+|---|---|
+| 2025-2026 open (no previous year) | The comparison charts are hidden |
+| 2026-2027 open | All four new charts show |
+| Boys and girls, 2025-2026 | 926 and 891, same as the database count |
+| Sections per grade | 26 and 27, same as the database count |
+| Students per strand | All 10 strands match the database count |
+| Track totals | 540 + 1277 = 1817, same as the summary strip |
+| Dropped per strand | All zeros, same as the database count |
+| Chart height | The four upright charts are the same height |
+| Refresh | Charts reload once; nothing doubled or missing |
+
+2025-2026 was set back to Open afterwards (confirmed by query). The check added Audit Trail rows 347 to 349 (one sign-in, two school year switches). No student records changed.
 
 ## Limits
 
-- Local data had no dropped students at the last check, so the dropped charts may show only zeros.
+- 2026-2027 has no students and nobody is dropped in either year, so in the app every "this year" bar and every dropped bar was zero. Non-zero values for those are covered by the tests and the made-up screen drawing only.
+- Enrollment Staff was not checked again; the new charts sit inside the box already hidden from them.
 - The Admin check in the service has no automated test (unchanged from #19).
 - Sections are still counted per grade only when the name contains "11" or "12".
 
@@ -50,3 +60,4 @@ Ticket: #20 (parent #14). Plan approved. **Implemented; the check in the running
 ## Found, not fixed
 
 - If the Dashboard fails to load, the Refresh icon keeps spinning and no error appears (already noted in #18).
+- A badge with no change shows a green up arrow and "0" (same as the summary strip from #19); the dropped strand chart shows many of these.
