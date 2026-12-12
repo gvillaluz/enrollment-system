@@ -1,5 +1,6 @@
 package com.enrollmentsystem.services;
 
+import com.enrollmentsystem.dtos.ComparisonDTO;
 import com.enrollmentsystem.dtos.DashboardDTO;
 import com.enrollmentsystem.models.UserSession;
 import com.enrollmentsystem.repositories.DashboardRepository;
@@ -25,16 +26,44 @@ public class DashboardService {
                     new SecurityException("Unauthorized access.")
             );
 
+        boolean isAdmin = UserSession.getInstance().isAdmin();
+
         return CompletableFuture.supplyAsync(() -> {
             try (Connection conn = DatabaseConnection.getConnection()) {
                 var schoolYearId = _syRepo.getActiveSchoolYearId(conn);
                 if (schoolYearId == null) throw new RuntimeException("Failed to get active records");
 
-                return _repo.getData(conn, schoolYearId);
+                DashboardDTO data = _repo.getData(conn, schoolYearId);
+                if (isAdmin) {
+                    data.setComparison(getComparison(conn, schoolYearId));
+                }
+                return data;
             } catch (SQLException e) {
                 System.out.println(e.getMessage());
                 throw new RuntimeException("Failed to load data");
             }
         });
+    }
+
+    private ComparisonDTO getComparison(Connection conn, int schoolYearId) throws SQLException {
+        DashboardDTO previous = null;
+        int previousDroppedGrade11 = 0;
+        int previousDroppedGrade12 = 0;
+
+        Integer previousId = _syRepo.getPreviousSchoolYearId(conn, schoolYearId);
+        if (previousId != null) {
+            previous = _repo.getData(conn, previousId);
+            previousDroppedGrade11 = _repo.getDroppedCount(conn, previousId, 11);
+            previousDroppedGrade12 = _repo.getDroppedCount(conn, previousId, 12);
+        }
+
+        return new ComparisonDTO(
+                previous,
+                _repo.getDroppedCount(conn, schoolYearId, 11),
+                _repo.getDroppedCount(conn, schoolYearId, 12),
+                previousDroppedGrade11,
+                previousDroppedGrade12,
+                _repo.hasSecondSemester(conn, schoolYearId)
+        );
     }
 }

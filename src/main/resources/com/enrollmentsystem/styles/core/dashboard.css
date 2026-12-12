@@ -119,3 +119,105 @@
 .girls-swatch {
     -fx-background-color: #EE46BC;
 }
+
+/* Admin comparison area: previous year gray, active year orange, dropped red */
+.soft-text.red-text, .big-number.red-text {
+    -fx-text-fill: #D92D20;
+}
+
+.empty-title {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #101828;
+}
+
+/* A change badge is red (bad news) unless it also has the "good" class */
+.change-badge {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #D92D20;
+    -fx-background-color: #FEF3F2;
+    -fx-background-radius: 20;
+    -fx-padding: 1 8 1 8;
+}
+
+.change-badge .ikonli-font-icon {
+    -fx-icon-color: #D92D20;
+}
+
+.change-badge.good {
+    -fx-text-fill: #067647;
+    -fx-background-color: #ECFDF3;
+}
+
+.change-badge.good .ikonli-font-icon {
+    -fx-icon-color: #067647;
+}
+
+.chart-row {
+    -fx-border-color: #E4E7EC transparent #E4E7EC transparent;
+    -fx-padding: 20 0 20 0;
+}
+
+.chart-block {
+    -fx-padding: 0 24 0 0;
+}
+
+.chart-block.divided {
+    -fx-padding: 0 0 0 24;
+}
+
+.chart-heading {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #475467;
+}
+
+.chart-row .chart-plot-background {
+    -fx-background-color: transparent;
+}
+
+/* No line on the left of the bars */
+.chart-row .axis:left {
+    -fx-border-color: transparent;
+}
+
+.chart-row .axis {
+    -fx-tick-label-fill: #475467;
+    -fx-tick-label-font-size: 13px;
+}
+
+/* Flat bars, without the default shading */
+.chart-row .chart-bar {
+    -fx-background-color: -fx-bar-fill;
+    -fx-background-radius: 6 6 0 0;
+}
+
+.chart-row .default-color0.chart-bar {
+    -fx-bar-fill: #98A2B3;
+}
+
+.chart-row .default-color1.chart-bar {
+    -fx-bar-fill: #EF7707;
+}
+
+.dropped-chart .default-color1.chart-bar {
+    -fx-bar-fill: #D92D20;
+}
+
+.bar-value {
+    -fx-font-size: 13px;
+    -fx-text-fill: #101828;
+}
+
+.previous-swatch {
+    -fx-background-color: #98A2B3;
+}
+
+.active-swatch {
+    -fx-background-color: #EF7707;
+}
+
+.dropped-swatch {
+    -fx-background-color: #D92D20;
+}

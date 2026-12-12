@@ -24,6 +24,25 @@ public class SchoolYearRepository {
         }
     }
 
+    // The school year that started one year before the given one, or null when there is none.
+    public Integer getPreviousSchoolYearId(Connection conn, int schoolYearId) throws SQLException {
+        String query = "SELECT previous.school_year_id FROM school_year active " +
+                "JOIN school_year previous ON previous.start_year = active.start_year - 1 " +
+                "WHERE active.school_year_id = ? LIMIT 1";
+
+        try (PreparedStatement statement = conn.prepareStatement(query)) {
+            statement.setInt(1, schoolYearId);
+
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt("school_year_id");
+                } else {
+                    return null;
+                }
+            }
+        }
+    }
+
     public List<SchoolYear> getAllSchoolYears(Connection conn) throws SQLException {
         List<SchoolYear> schoolYears = new ArrayList<>();
         String query = "SELECT * FROM school_year";

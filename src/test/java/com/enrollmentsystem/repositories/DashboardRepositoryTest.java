@@ -16,6 +16,9 @@ import java.sql.Statement;
 import java.util.Properties;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 // Uses the local XAMPP enrollment_db. Every row added here is rolled back after each test.
 class DashboardRepositoryTest {
@@ -176,6 +179,85 @@ class DashboardRepositoryTest {
         assertEquals(1, data.getTotalGrade12Section());
     }
 
+    @Test
+    void previousSchoolYearIsTheOneThatStartedOneYearEarlier() throws SQLException {
+        addSchoolYear(1988);
+        int oneYearEarlier = addSchoolYear(1989);
+
+        assertEquals(oneYearEarlier, new SchoolYearRepository().getPreviousSchoolYearId(conn, testSchoolYearId));
+    }
+
+    @Test
+    void thereIsNoPreviousSchoolYearWhenNoneStartedOneYearEarlier() throws SQLException {
+        addSchoolYear(1988);
+
+        assertNull(new SchoolYearRepository().getPreviousSchoolYearId(conn, testSchoolYearId));
+    }
+
+    private int addSchoolYear(int startYear) throws SQLException {
+        return insertRow("INSERT INTO school_year (start_year, end_year, status) VALUES (" + startYear + ", " + (startYear + 1) + ", 'Inactive')");
+    }
+
+    @Test
+    void studentDroppedInTheSecondSemesterCountsAsOneDropped() throws SQLException {
+        enroll("1st", 11, "Enrolled");
+        enroll("2nd", 11, "Dropped");
+
+        assertEquals(1, droppedIn(11));
+        assertEquals(0, droppedIn(12));
+    }
+
+    @Test
+    void studentDroppedInBothSemestersCountsOnce() throws SQLException {
+        enroll("1st", 11, "Dropped");
+        enroll("2nd", 11, "Dropped");
+
+        assertEquals(1, droppedIn(11));
+    }
+
+    @Test
+    void droppedStudentIsCountedUnderTheLatestSemestersGrade() throws SQLException {
+        enroll("1st", 11, "Enrolled");
+        enroll("2nd", 12, "Dropped");
+        enroll("2nd", 11, "Archived");
+
+        assertEquals(0, droppedIn(11));
+        assertEquals(1, droppedIn(12));
+    }
+
+    @Test
+    void studentWhoWasNeverDroppedThatYearIsNotCountedAsDropped() throws SQLException {
+        enroll("1st", 11, "Enrolled");
+        enroll("2nd", 11, "Archived");
+        int otherSchoolYearId = addSchoolYear(1989);
+        insertRow("INSERT INTO enrollments (student_lrn, sem_term, shs_track_id, shs_strand_id, school_year_id, grade_level, enrollment_status, date_enrolled, user_id) " +
+                "VALUES ('" + STUDENT + "', '1st', " + testTrackId + ", " + testStrandId + ", " + otherSchoolYearId + ", 11, 'Dropped', '1989-06-01', " + testUserId + ")");
+
+        assertEquals(0, droppedIn(11));
+    }
+
+    @Test
+    void firstSemesterRowsAloneAreNotASecondSemester() throws SQLException {
+        enroll("1st", 11, "Enrolled");
+        enroll("2nd", 11, "Archived");
+
+        assertFalse(new DashboardRepository().hasSecondSemester(conn, testSchoolYearId));
+    }
+
+    @Test
+    void anEnrolledSecondSemesterRowIsASecondSemester() throws SQLException {
+        enroll("2nd", 11, "Enrolled");
+
+        assertTrue(new DashboardRepository().hasSecondSemester(conn, testSchoolYearId));
+    }
+
+    @Test
+    void aDroppedSecondSemesterRowIsASecondSemester() throws SQLException {
+        enroll("2nd", 11, "Dropped");
+
+        assertTrue(new DashboardRepository().hasSecondSemester(conn, testSchoolYearId));
+    }
+
     private void makeStudentAGirl() throws SQLException {
         try (PreparedStatement statement = conn.prepareStatement("UPDATE student SET sex = 'Female' WHERE student_lrn = '" + STUDENT + "'")) {
             statement.executeUpdate();
@@ -184,6 +266,10 @@ class DashboardRepositoryTest {
 
     private DashboardDTO load() throws SQLException {
         return new DashboardRepository().getData(conn, testSchoolYearId);
+    }
+
+    private int droppedIn(int gradeLevel) throws SQLException {
+        return new DashboardRepository().getDroppedCount(conn, testSchoolYearId, gradeLevel);
     }
 
     // Adds one enrollment of the made-up student in the made-up school year.

@@ -8,6 +8,46 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 public class DashboardRepository {
+    // Students with any Dropped semester in the school year, each counted once,
+    // under the grade of their latest Enrolled or Dropped row.
+    public int getDroppedCount(Connection conn, int schoolYearId, int gradeLevel) throws SQLException {
+        String query = "SELECT COUNT(*) FROM enrollments e " +
+                "WHERE e.school_year_id = ? AND e.grade_level = ? " +
+                "    AND e.enrollment_status IN ('Enrolled', 'Dropped') " +
+                "    AND NOT EXISTS (SELECT 1 FROM enrollments later " +
+                "        WHERE later.student_lrn = e.student_lrn AND later.school_year_id = e.school_year_id " +
+                "        AND later.enrollment_status IN ('Enrolled', 'Dropped') " +
+                "        AND (later.sem_term > e.sem_term " +
+                "            OR (later.sem_term = e.sem_term AND later.enrollment_id > e.enrollment_id))) " +
+                "    AND EXISTS (SELECT 1 FROM enrollments dropped " +
+                "        WHERE dropped.student_lrn = e.student_lrn AND dropped.school_year_id = e.school_year_id " +
+                "        AND dropped.enrollment_status = 'Dropped')";
+
+        try (PreparedStatement statement = conn.prepareStatement(query)) {
+            statement.setInt(1, schoolYearId);
+            statement.setInt(2, gradeLevel);
+
+            try (ResultSet rs = statement.executeQuery()) {
+                rs.next();
+                return rs.getInt(1);
+            }
+        }
+    }
+
+    public boolean hasSecondSemester(Connection conn, int schoolYearId) throws SQLException {
+        String query = "SELECT 1 FROM enrollments " +
+                "WHERE school_year_id = ? AND sem_term = '2nd' " +
+                "    AND enrollment_status IN ('Enrolled', 'Dropped') LIMIT 1";
+
+        try (PreparedStatement statement = conn.prepareStatement(query)) {
+            statement.setInt(1, schoolYearId);
+
+            try (ResultSet rs = statement.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
     public DashboardDTO getData(Connection conn, int schoolYearId) throws SQLException {
         // One row per student is counted: their newest Enrolled row, from their latest semester.
         // Other rows (such as Archived) are ignored, but one Dropped semester removes the student for that school year.
