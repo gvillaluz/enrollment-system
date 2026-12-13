@@ -116,7 +116,11 @@ public class EnrollmentRepository {
                 "LEFT JOIN shs_track t ON e.shs_track_id = t.shs_track_id " +
                 "LEFT JOIN shs_strand str ON e.shs_strand_id = str.shs_strand_id " +
                 "LEFT JOIN sections sec ON e.section_id = sec.section_id " +
-                "WHERE e.student_lrn = ?";
+                "LEFT JOIN school_year sy ON e.school_year_id = sy.school_year_id " +
+                "WHERE e.student_lrn = ? " +
+                // Most recent first: newest school year, then '2nd' before '1st'.
+                "ORDER BY sy.start_year DESC, e.sem_term DESC, e.enrollment_id DESC " +
+                "LIMIT 1";
 
         try (PreparedStatement statement = conn.prepareStatement(query)) {
             statement.setString(1, lrn);
