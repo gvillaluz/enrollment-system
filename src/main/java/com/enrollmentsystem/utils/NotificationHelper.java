@@ -35,7 +35,6 @@ public class NotificationHelper {
         icon.setFitWidth(20);
         icon.setFitHeight(20);
         icon.setPreserveRatio(true);
-        icon.getStyleClass().add("notification-icon");
         return icon;
     }
 }

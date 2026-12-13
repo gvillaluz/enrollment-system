@@ -54,6 +54,7 @@ class NotificationHelperTest {
 
     // The colour of one dot of the 25x25 icon picture.
     private Color iconColour(FxRobot robot, int x, int y) {
+        assertTrue(robot.lookup(".notification-bar .image-view").tryQuery().isPresent(), "There should be an icon");
         ImageView icon = robot.lookup(".notification-bar .image-view").queryAs(ImageView.class);
         return icon.getImage().getPixelReader().getColor(x, y);
     }
