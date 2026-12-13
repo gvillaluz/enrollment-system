@@ -30,4 +30,8 @@ Not changed by this ticket:
 
 ## Checked in the running app
 
-Not yet done: log in, stop MySQL in XAMPP, then press Refresh on the Dashboard.
+Done by the user on 2026-12-13:
+
+- With MySQL stopped in XAMPP after logging in, Refresh showed the red pop-up, the icon stopped and the old numbers stayed.
+- Pressing Refresh again did the same.
+- With MySQL started again, Refresh loaded with no error.
