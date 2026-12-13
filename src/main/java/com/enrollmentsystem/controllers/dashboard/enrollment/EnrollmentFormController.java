@@ -14,10 +14,12 @@ import com.enrollmentsystem.viewmodels.enrollment.addstudent.EnrollmentFormViewM
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
+import javafx.css.PseudoClass;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 import javafx.util.Duration;
@@ -27,8 +29,8 @@ import org.controlsfx.validation.ValidationSupport;
 import org.controlsfx.validation.Validator;
 
 public class EnrollmentFormController {
-    @FXML private TabPane enrollmentPane;
-    @FXML private Tab learnerTab, academicTab, requirementTab;
+    @FXML private VBox learnerStep, academicStep, requirementStep;
+    @FXML private Label titleLabel, step1, step2, step3, lrnHint;
 
     @FXML private TextField lrnField, lastnameField, firstnameField, middlenameField, extensionField, ageField, lastGradeLvlField, lastSyField, lastSchoolNameField, lastSchoolIdField;
     @FXML private DatePicker dateField;
@@ -50,18 +52,16 @@ public class EnrollmentFormController {
     private final EnrollmentFormViewModel viewModel = new EnrollmentFormViewModel();
     private final ValidationSupport learnerValidation = new ValidationSupport();
     private final ValidationSupport academicValidation = new ValidationSupport();
+    private int currentStep;
 
     @FXML
     public void initialize() {
         setupDropdownSelects();
-        setupControlButtons();
         setupFieldsAndValidation();
         setupRadioButtons();
         setupCheckboxes();
         setupEditModeAutoSelect();
-
-        academicTab.setDisable(true);
-        requirementTab.setDisable(true);
+        showStep(1);
     }
 
     @FXML
@@ -71,18 +71,15 @@ public class EnrollmentFormController {
     }
 
     @FXML
-    private void nextTab(ActionEvent event) {
-        int currentIndex = enrollmentPane.getSelectionModel().getSelectedIndex();
-
-        if (currentIndex == 0) {
+    private void nextStep(ActionEvent event) {
+        if (currentStep == 1) {
             learnerValidation.redecorate();
             learnerValidation.setErrorDecorationEnabled(true);
 
             if (!learnerValidation.isInvalid()) {
-                academicTab.setDisable(false);
-                enrollmentPane.getSelectionModel().select(currentIndex + 1);
+                showStep(2);
             }
-        } else if (currentIndex == 1) {
+        } else if (currentStep == 2) {
             academicValidation.redecorate();
             academicValidation.setErrorDecorationEnabled(true);
 
@@ -91,25 +88,19 @@ public class EnrollmentFormController {
             semErrorLabel.setVisible(isSemEmpty);
 
             if (!academicValidation.isInvalid() && !isSemEmpty) {
-                requirementTab.setDisable(false);
-                enrollmentPane.getSelectionModel().select(currentIndex + 1);
+                showStep(3);
             }
         } else {
-            Stage currentStage = (Stage) enrollmentPane.getScene().getWindow();
+            Stage currentStage = (Stage) nextBtn.getScene().getWindow();
             Window mainDashboard = currentStage.getOwner();
 
             String successMessage = viewModel.isEditing ? "Enrollment successfully updated." : "Enrollment successfully added.";
-            String errorMessage = viewModel.isEditing ? "Failed to update enrollment." : "Failed to add enrollment.";
 
             viewModel.saveEnrollment()
-                    .thenAccept(success -> {
+                    .thenRun(() -> {
                         Platform.runLater(() -> {
-                            if (success) {
-                                currentStage.close();
-                                NotificationHelper.showToast(mainDashboard, successMessage, "success");
-                            } else {
-                                NotificationHelper.showToast(mainDashboard, errorMessage, "success");
-                            }
+                            currentStage.close();
+                            NotificationHelper.showToast(mainDashboard, successMessage, "success");
                         });
                     })
                     .exceptionally(ex -> {
@@ -123,38 +114,55 @@ public class EnrollmentFormController {
     }
 
     @FXML
-    private void backTab(ActionEvent event) {
-        int currentIndex = enrollmentPane.getSelectionModel().getSelectedIndex();
-        if (currentIndex > 0) {
-            enrollmentPane.getSelectionModel().select(currentIndex - 1);
-        }
+    private void backStep(ActionEvent event) {
+        showStep(currentStep - 1);
+    }
+
+    private void showStep(int step) {
+        currentStep = step;
+
+        learnerStep.setVisible(step == 1);
+        academicStep.setVisible(step == 2);
+        requirementStep.setVisible(step == 3);
+
+        PseudoClass current = PseudoClass.getPseudoClass("current");
+        step1.pseudoClassStateChanged(current, step == 1);
+        step2.pseudoClassStateChanged(current, step == 2);
+        step3.pseudoClassStateChanged(current, step == 3);
+
+        backBtn.setDisable(step == 1);
+        nextBtn.setText(step == 3 ? "Save" : "Next");
     }
 
     @FXML
-    private void clearTabFields(ActionEvent event) {
-        int currentIndex = enrollmentPane.getSelectionModel().getSelectedIndex();
-        switch (currentIndex) {
-            case 0:
-                viewModel.getLearnerInformationVM().clear();
-                learnerValidation.setErrorDecorationEnabled(false);
-                sexDropdown.setPromptText("<select one>");
-                break;
+    private void clearStep(ActionEvent event) {
+        switch (currentStep) {
             case 1:
+                String lrn = lrnField.getText();
+                viewModel.getLearnerInformationVM().clear();
+                // On Edit the LRN is locked and can't be typed back, so it stays
+                if (lrnField.isDisabled()) {
+                    lrnField.setText(lrn);
+                }
+                learnerValidation.setErrorDecorationEnabled(false);
+                sexDropdown.setPromptText("Select one");
+                break;
+            case 2:
                 viewModel.getAcademicInformationVM().clear();
 
                 trackDropdown.setValue(null);
                 trackDropdown.getSelectionModel().clearSelection();
-                trackDropdown.setPromptText("<select track>");
+                trackDropdown.setPromptText("Select track");
 
                 strandDropdown.setValue(null);
                 strandDropdown.getSelectionModel().clearSelection();
                 strandDropdown.setDisable(true);
-                strandDropdown.setPromptText("<select strand>");
+                strandDropdown.setPromptText("Select strand");
 
                 sectionDropdown.setValue(null);
                 sectionDropdown.getSelectionModel().clearSelection();
                 sectionDropdown.setDisable(true);
-                sectionDropdown.setPromptText("<select section>");
+                sectionDropdown.setPromptText("Select section");
 
                 if (semesterGroup.getSelectedToggle() != null) {
                     semesterGroup.getSelectedToggle().setSelected(false);
@@ -167,7 +175,13 @@ public class EnrollmentFormController {
         }
     }
 
-    public void setGradeLevel(int gradeLevel) { viewModel.setGradeLevel(gradeLevel); }
+    public void setGradeLevel(int gradeLevel) {
+        viewModel.setGradeLevel(gradeLevel);
+
+        if (!viewModel.isEditing) {
+            titleLabel.setText("New student \u00B7 Grade " + gradeLevel);
+        }
+    }
 
     public void setOnSaveSuccess(Runnable onSaveSuccess) {
         viewModel.setOnSaveSuccess(onSaveSuccess);
@@ -175,11 +189,20 @@ public class EnrollmentFormController {
 
     public void updateEnrollmentData(EnrollmentFormDTO dto) {
         viewModel.setEditData(dto);
+
+        if (dto != null) {
+            String name = dto.getFirstName() + " " + dto.getLastName();
+            if (dto.getExtensionName() != null && !dto.getExtensionName().isBlank()) {
+                name = name + " " + dto.getExtensionName();
+            }
+            titleLabel.setText(name);
+        }
     }
 
     public void applyEditMode() {
         Platform.runLater(() -> {
             lrnField.setDisable(viewModel.isEditing);
+            lrnHint.setVisible(!viewModel.isEditing);
         });
     }
 
@@ -266,7 +289,7 @@ public class EnrollmentFormController {
                 strandDropdown.setItems(FXCollections.observableArrayList(filteredStrands));
                 strandDropdown.getSelectionModel().clearSelection();
                 strandDropdown.setValue(null);
-                strandDropdown.setPromptText("<select strand>");
+                strandDropdown.setPromptText("Select strand");
             } else {
                 strandDropdown.setDisable(true);
             }
@@ -286,7 +309,7 @@ public class EnrollmentFormController {
             protected void updateItem(TrackDTO item, boolean empty) {
                 super.updateItem(item, empty);
                 if (empty || item == null) {
-                    setText("<select track>");
+                    setText("Select track");
                 } else {
                     setText(item.getTrackCode());
                 }
@@ -307,7 +330,7 @@ public class EnrollmentFormController {
                 sectionDropdown.setItems(FXCollections.observableArrayList(filteredSections));
                 sectionDropdown.getSelectionModel().clearSelection();
                 sectionDropdown.setValue(null);
-                sectionDropdown.setPromptText("<select section>");
+                sectionDropdown.setPromptText("Select section");
             }
         });
 
@@ -325,7 +348,7 @@ public class EnrollmentFormController {
             protected void updateItem(StrandDTO item, boolean empty) {
                 super.updateItem(item, empty);
                 if (empty || item == null) {
-                    setText("<select strand>");
+                    setText("Select strand");
                 } else {
                     setText(item.getStrandCode());
                 }
@@ -367,7 +390,7 @@ public class EnrollmentFormController {
             protected void updateItem(SectionDTO item, boolean empty) {
                 super.updateItem(item, empty);
                 if (empty || item == null) {
-                    setText("<select section>");
+                    setText("Select section");
                 } else {
                     setText(item.getSectionName());
                 }
@@ -405,7 +428,7 @@ public class EnrollmentFormController {
             protected void updateItem(Gender gender, boolean empty) {
                 super.updateItem(gender, empty);
                 if (empty || gender == null) {
-                    setText("<select one>");
+                    setText("Select one");
                 } else {
                     setText(gender.getGender());
                 }
@@ -417,19 +440,6 @@ public class EnrollmentFormController {
 
         academicValidation.setErrorDecorationEnabled(false);
         academicValidation.initInitialDecoration();
-    }
-
-    private void setupControlButtons() {
-        backBtn.setDisable(true);
-        enrollmentPane.getSelectionModel().selectedIndexProperty().addListener((obs, oldVal, newVal) -> {
-            if (newVal.intValue() == 2) {
-                nextBtn.setText("Save");
-            } else {
-                nextBtn.setText("Next");
-            }
-
-            backBtn.setDisable(!(newVal.intValue() > 0));
-        }) ;
     }
 
     private void setupRadioButtons() {

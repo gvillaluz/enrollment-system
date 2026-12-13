@@ -1,197 +1,236 @@
-.root {
-    -fx-text-background-color: #FAFAFA;
-}
-
+/* Student popup: the Dashboard's colours */
 .dialog {
-    -fx-background-color: #FAFAFA;
-    -fx-min-width: 1099px;
-    -fx-max-width: 1099px;
-    -fx-min-height: 587px;
-    -fx-max-height: 587px;
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 12;
+    -fx-min-width: 760px;
+    -fx-pref-width: 760px;
+    -fx-max-width: 760px;
+    -fx-min-height: 600px;
+    -fx-pref-height: 600px;
+    -fx-max-height: 600px;
+    -fx-focus-color: #EF7707;
+    -fx-faint-focus-color: #EF770733;
 }
 
-.dialog-title-bar {
+.dialog .label,
+.dialog .check-box,
+.dialog .radio-button {
+    -fx-text-fill: #101828;
+    -fx-font-size: 13px;
+}
+
+.dialog-head {
+    -fx-padding: 14 24 14 24;
+    -fx-border-color: transparent transparent #E4E7EC transparent;
+}
+
+.dialog .dialog-title {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
+
+.close-button {
+    -fx-min-width: 32;
+    -fx-min-height: 32;
+    -fx-background-color: transparent;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+}
+
+.close-button .ikonli-font-icon {
+    -fx-icon-color: #475467;
+    -fx-icon-size: 16;
+}
+
+.close-button:hover,
+.close-button:focused {
+    -fx-background-color: #F2F4F7;
+}
+
+/* Steps 1, 2, 3: labels only, the current one in orange */
+.steps {
+    -fx-spacing: 8;
+    -fx-padding: 14 24 14 24;
+    -fx-border-color: transparent transparent #E4E7EC transparent;
+}
+
+.dialog .step {
+    -fx-graphic-text-gap: 10;
+    -fx-text-fill: #475467;
+}
+
+.dialog .step .step-number {
+    -fx-min-width: 26;
+    -fx-min-height: 26;
+    -fx-alignment: CENTER;
+    -fx-background-radius: 13;
+    -fx-border-color: #D0D5DD;
+    -fx-border-radius: 13;
+    -fx-font-weight: bold;
+    -fx-text-fill: #475467;
+}
+
+.dialog .step:current {
+    -fx-font-weight: bold;
+    -fx-text-fill: #101828;
+}
+
+.dialog .step:current .step-number {
+    -fx-background-color: #EF7707;
+    -fx-border-color: #EF7707;
+    -fx-text-fill: #FFFFFF;
+}
+
+/* Fields: label above, two columns */
+.step-page {
+    -fx-spacing: 12;
+    -fx-padding: 20 24 12 24;
+}
+
+.field-grid {
+    -fx-hgap: 20;
+    -fx-vgap: 16;
+}
+
+.field {
+    -fx-spacing: 6;
+}
+
+.dialog .field > .label {
+    -fx-font-weight: bold;
+}
+
+.dialog .field > .hint {
+    -fx-font-size: 12px;
+    -fx-font-weight: normal;
+    -fx-text-fill: #475467;
+}
+
+.dialog .field > .error-text {
+    -fx-font-weight: normal;
+    -fx-text-fill: #B42318;
+}
+
+.dialog .group-title {
+    -fx-font-weight: bold;
+    -fx-text-fill: #475467;
+}
+
+.field > .text-field,
+.field > .combo-box,
+.field > .date-picker {
+    -fx-min-height: 36;
+    -fx-pref-height: 36;
+    -fx-font-size: 13px;
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 8;
+    -fx-border-color: #D0D5DD;
+    -fx-border-radius: 8;
+}
+
+/* Hint text dark enough to read */
+.dialog .text-field {
+    -fx-prompt-text-fill: #667085;
+}
+
+.field > .text-field:focused,
+.field > .combo-box:focused,
+.field > .date-picker:focused {
+    -fx-border-color: #EF7707;
+}
+
+.field > .text-field:disabled {
+    -fx-background-color: #F2F4F7;
+}
+
+.field > .date-picker > .date-picker-display-node {
+    -fx-background-color: transparent;
+}
+
+.field > .date-picker > .arrow-button {
+    -fx-background-color: transparent;
+}
+
+.radios {
+    -fx-spacing: 20;
+    -fx-min-height: 36;
+    -fx-alignment: CENTER_LEFT;
+}
+
+/* Requirements: one ticked line each */
+.dialog .check-row {
+    -fx-graphic-text-gap: 12;
+    -fx-padding: 8 0 8 0;
+    -fx-border-color: transparent transparent #E4E7EC transparent;
+    -fx-cursor: hand;
+}
+
+.check-row:selected .box {
     -fx-background-color: #EF7707;
 }
 
-.dialog-title-bar .title-bar-label {
-    -fx-font-size: 16px;
-    -fx-text-fill: #FAFAFA;
-    -fx-font-weight: bold;
-    -fx-padding: 0 0 0 10px;
+.check-row:selected .mark {
+    -fx-background-color: #FFFFFF;
 }
 
-.dialog-title-bar .title-bar-exit {
-    -fx-background-color: #7D2A1F;
-    -fx-border-color: transparent;
-    -fx-border-width: 0;
+.radio-button:selected .dot {
+    -fx-background-color: #EF7707;
 }
 
-.dialog .main-content {
-    -fx-background-color: #FAFAFA;
+/* Bottom buttons */
+.dialog-foot {
+    -fx-spacing: 8;
+    -fx-padding: 14 24 14 24;
+    -fx-border-color: #E4E7EC transparent transparent transparent;
 }
 
 .back-btn,
 .clear-btn,
 .next-btn {
-    -fx-font-weight: bold;
-    -fx-font-size: 1.2em;
-    -fx-text-fill: #FAFAFA;
-    -fx-border-radius: 0;
-    -fx-background-radius: 0;
+    -fx-min-width: 96;
+    -fx-min-height: 36;
+    -fx-font-size: 14px;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
     -fx-cursor: hand;
-    -fx-alignment: CENTER;
-    -fx-text-alignment: CENTER;
 }
 
 .back-btn {
-    -fx-background-color: #38B1FD;
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E4E7EC;
+    -fx-text-fill: #101828;
+}
+
+.back-btn:hover {
+    -fx-background-color: #F2F4F7;
 }
 
 .clear-btn {
     -fx-background-color: transparent;
-    -fx-text-fill: #EF7707;
-    -fx-border-color: #EF7707;
-}
-
-.next-btn {
-    -fx-background-color: #1F7D49;
-}
-
-.back-btn:hover {
-    -fx-background-color: #35AEFA;
+    -fx-text-fill: #475467;
 }
 
 .clear-btn:hover {
+    -fx-underline: true;
+}
+
+.next-btn {
     -fx-background-color: #EF7707;
-    -fx-text-fill: #FAFAFA;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
 }
 
 .next-btn:hover {
-    -fx-background-color: #38A86A;
+    -fx-background-color: #D96B06;
 }
 
-.tab-pane {
-    -fx-focus-color: transparent;
-    -fx-faint-focus-color: transparent;
-    -fx-tab-header-area-y-offset: 0;
+.back-btn:focused,
+.clear-btn:focused,
+.next-btn:focused {
+    -fx-border-color: #101828;
 }
 
-.tab-pane .tab-header-background {
-    -fx-background-color: transparent;
-}
-
-.tab-pane .tab-header-area {
-    -fx-padding: 0 0 0 0;
-}
-
-.tab-pane .tab {
-    -fx-padding: 7 13 7 13;
-    -fx-font-weight: bold;
-    -fx-font-size: 16px;
-    -fx-background-color: #D9D9D9;
-}
-
-.tab-pane .tab-content-area {
-    -fx-border-color: lightgray;
-}
-
-.tab-pane .tab:selected {
-    -fx-background-insets: 1 1 -100 1;
-    -fx-background-color: #FAFAFA;
-    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.25), 5, 0, 0, 2);
-    -fx-padding: 10 13 7 13;
-}
-
-.tab-pane .anchor-pane {
-    -fx-background-color: #FAFAFA;
-    -fx-margin: -1 0 0 0;
-}
-
-.tab-pane .anchor-pane .vbox {
-    -fx-background-color: #FAFAFA; /* Must be solid to cast a container shadow */
-    -fx-background-radius: 0 0 5 5;
-    /*-fx-border-color: rgba(0, 0, 0, 0.20);*/
-}
-
-.tab-pane .anchor-pane .vbox .field-labels,
-.tab-pane .anchor-pane .vbox .subtitles {
-    -fx-font-size: 14px;
-}
-
-.tab-pane .anchor-pane .vbox .fields,
-.tab-pane .anchor-pane .vbox .dropdown,
-.tab-pane .anchor-pane .vbox .date-picker {
-    -fx-border-color: #ABABAB;
-    -fx-border-radius: 0;
-    -fx-background-radius: 0;
-    -fx-focus-color: #EF7707;
-    -fx-faint-focus-color: #EF770733;
-}
-
-.tab-pane .anchor-pane .vbox .fields {
-    -fx-padding: 7px;
-}
-
-.tab-pane .anchor-pane .vbox .dropdown {
-    -fx-padding: 5px;
-    -fx-background-color: #D9D9D9;
-}
-
-.tab-pane .anchor-pane .vbox .date-picker {
-    -fx-max-width: 524;
-    -fx-min-width: 524;
-    -fx-max-height: 35;
-    -fx-min-height: 35;
-}
-
-.date-picker > .arrow-button {
-    -fx-background-color: #D9D9D9;
-    -fx-padding: 15;
-}
-
-.tab-pane .anchor-pane .vbox .subtitles {
-    -fx-font-weight: bold;
-}
-
-.anchor-pane #first-row {
-    -fx-border-width: 1 1 0 1;
-}
-
-.anchor-pane #last-row {
-    -fx-border-width: 0.5 1 1 1;
-}
-
-.anchor-pane .blank {
-    -fx-background-color: #D9D9D9;
-}
-
-.anchor-pane .rows {
-    -fx-border-width: 1 1 0 1;
-    -fx-border-color: #B9B9B9;
-}
-
-.anchor-pane .rows .left-row,
-.anchor-pane .rows .right-row {
-    -fx-padding: 10;
-}
-
-.anchor-pane .rows .left-row .box-labels {
-    -fx-font-size: 14;
-}
-
-.anchor-pane .rows .right-row {
-    -fx-border-width: 0 0 0 1;
-    -fx-border-color: #B9B9B9;
-}
-
-.check-box .box {
-    -fx-background-color: #FAFAFA;
-    -fx-border-width: 1;
-    -fx-border-color: #333333;
-    -fx-border-radius: 3;
-}
-
+/* Birthdate calendar */
 .date-picker-popup .month-year-pane .combo-box {
     -fx-background-color: transparent;
     -fx-border-color: #D1D5DB;
