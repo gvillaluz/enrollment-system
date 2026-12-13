@@ -17,7 +17,7 @@ Four files were deleted. Nothing loaded any of them, and no other file needed to
 
 - Automated: a clean build and all 71 tests passed, both before and after the deletion.
 - Search: no file outside `graphify-out/` refers to the deleted files.
-- In the running app (Manage Users, Requirements Checklist notes popup): **not checked yet**.
+- In the running app, checked by hand by the user: the Edit User window in Manage Users and the Requirements Checklist notes popup both opened and worked.
 
 ## Limits
 
