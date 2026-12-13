@@ -1,6 +1,6 @@
 # Shared style file, with the Enrolled students list moved onto it (2026-12-14)
 
-Ticket: #50 (part of #44). Plan approved. **Implemented and checked by automated tests. The user's check in the running app is still to be done.**
+Ticket: #50 (part of #44). Plan approved. **Implemented and checked by automated tests, including clicking through the list. The user's approval of the look in the running app is still to be done.**
 
 ## What was done
 
@@ -23,11 +23,19 @@ The second button is used by the failed-load message. The serious button and sta
 - The failed state was set by the test, not by stopping the database.
 - AI-slop check: by eye on the test's pictures against the impeccable rules (the skill's scripts are not installed). Passed.
 
+## Click-through (second temporary screen test, deleted)
+
+Run on the real list against the local database, for Grade 11 and 12. All passed.
+
+- With the app's database connection closed, the list showed the failed message; after reconnecting, the message's Refresh button brought the rows back. MySQL itself was not stopped.
+- The four row tooltips showed.
+- Edit, Enroll for 2nd semester and "Add student" opened and closed with X.
+- Archive and "Mark as dropped" asked first; Cancel was pressed. The student count and the row were unchanged afterwards.
+
 ## To check in the running app
 
 - Grade 11 and Grade 12 lists look right.
-- Edit, Archive, Mark as dropped, Enroll for 2nd semester and "Add student" open, and the tooltips show.
-- With MySQL stopped, Refresh shows the pop-up and the failed message; with it started again, the list comes back.
+- Not covered by the tests: the list inside the full window (sidebar and title bar), the failed-load pop-up, and a really stopped MySQL.
 
 ## Data contract
 
