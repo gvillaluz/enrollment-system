@@ -215,29 +215,34 @@
                                 private final FontIcon editIcon = new FontIcon("fas-edit");
                                 private final FontIcon archiveIcon = new FontIcon("fas-inbox");
                                 private final FontIcon dropIcon = new FontIcon("fas-user-minus");
+                                private final FontIcon secondSemIcon = new FontIcon("fas-calendar-plus");
 
                                 private final HBox editBox = new HBox(editIcon);
                                 private final HBox archiveBox = new HBox(archiveIcon);
                                 private final HBox dropBox = new HBox(dropIcon);
-                                private final HBox pane = new HBox(4, editBox, archiveBox, dropBox);
+                                private final HBox secondSemBox = new HBox(secondSemIcon);
+                                private final HBox pane = new HBox(4, editBox, archiveBox, dropBox, secondSemBox);
 
                                 private final Tooltip editTooltip = new Tooltip("Edit");
                                 private final Tooltip archiveTooltip = new Tooltip("Archive");
                                 private final Tooltip dropTooltip = new Tooltip("Mark as dropped");
+                                private final Tooltip secondSemTooltip = new Tooltip("Enroll for 2nd semester");
 
                                 {
                                     editBox.getStyleClass().add("action-button");
                                     archiveBox.getStyleClass().add("action-button");
                                     dropBox.getStyleClass().addAll("action-button", "drop");
+                                    secondSemBox.getStyleClass().add("action-button");
                                     pane.setAlignment(javafx.geometry.Pos.CENTER_RIGHT);
 
                                     Tooltip.install(editBox, editTooltip);
                                     Tooltip.install(archiveBox, archiveTooltip);
                                     Tooltip.install(dropBox, dropTooltip);
+                                    Tooltip.install(secondSemBox, secondSemTooltip);
 
                                     editBox.setOnMouseClicked(event -> {
                                         EnrollmentSummaryViewModel student = getTableView().getItems().get(getIndex());
-                                        handleEdit(student);
+                                        openFromRow(student, false);
                                     });
 
                                     archiveBox.setOnMouseClicked(event -> {
@@ -249,6 +254,11 @@
                                         EnrollmentSummaryViewModel student = getTableView().getItems().get(getIndex());
                                         handleMarkAsDropped(student);
                                     });
+
+                                    secondSemBox.setOnMouseClicked(event -> {
+                                        EnrollmentSummaryViewModel student = getTableView().getItems().get(getIndex());
+                                        openFromRow(student, true);
+                                    });
                                 }
 
                                 @Override
@@ -257,6 +267,9 @@
                                     if (empty) {
                                         setGraphic(null);
                                     } else {
+                                        // Hidden but still taking its space, so the other icons stay lined up
+                                        EnrollmentSummaryViewModel student = getTableView().getItems().get(getIndex());
+                                        secondSemBox.setVisible(student.termProperty().get() == Semester.FIRST);
                                         setGraphic(pane);
                                     }
                                 }
@@ -274,13 +287,13 @@
 
             rootScene.setCursor(Cursor.WAIT);
 
-            ViewNavigator.showModal(loadModal(null), rootWindow);
+            ViewNavigator.showModal(loadModal(null, false), rootWindow);
 
             rootScene.setCursor(Cursor.DEFAULT);
         }
 
-        private void handleEdit(EnrollmentSummaryViewModel student) {
-            System.out.println(student.lrnProperty().get());
+        // Opens the popup with a row's enrollment, to edit it or to enroll the student for the 2nd semester
+        private void openFromRow(EnrollmentSummaryViewModel student, boolean forSecondSemester) {
             Stage rootWindow = (Stage) enrollmentTable.getScene().getWindow();
             Scene rootScene = (Scene) enrollmentTable.getScene();
 
@@ -290,7 +303,7 @@
                     .thenAccept(dto ->  {
                         Platform.runLater(() -> {
                             rootScene.setCursor(Cursor.DEFAULT);
-                            ViewNavigator.showModal(loadModal(dto), rootWindow);
+                            ViewNavigator.showModal(loadModal(dto, forSecondSemester), rootWindow);
                         });
                     })
                     .exceptionally(ex -> {
@@ -393,7 +406,7 @@
             );
         }
 
-        private Parent loadModal(EnrollmentFormDTO dto) {
+        private Parent loadModal(EnrollmentFormDTO dto, boolean forSecondSemester) {
             try {
                 FXMLLoader loader = new FXMLLoader(App.class.getResource("/com/enrollmentsystem/views/dashboard/enrollment/EnrollmentForm.fxml"));
                 Parent content = loader.load();
@@ -404,8 +417,12 @@
 
                 EnrollmentFormController controller = loader.getController();
                 controller.setOnSaveSuccess(refreshTable);
-                controller.updateEnrollmentData(dto);
-                controller.applyEditMode();
+                if (forSecondSemester) {
+                    controller.fillForSecondSemester(dto);
+                } else {
+                    controller.updateEnrollmentData(dto);
+                    controller.applyEditMode();
+                }
                 controller.setGradeLevel(gradeLevel);
 
                 content.getStylesheets().add(

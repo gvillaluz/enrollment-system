@@ -168,6 +168,11 @@ public class EnrollmentFormController {
                     semesterGroup.getSelectedToggle().setSelected(false);
                 }
 
+                // The shortcut's semester is locked and can't be picked again, so it comes back
+                if (viewModel.isSecondSemesterShortcut) {
+                    viewModel.getAcademicInformationVM().semesterProperty().set(Semester.SECOND);
+                }
+
                 academicValidation.setErrorDecorationEnabled(false);
                 break;
             default:
@@ -178,7 +183,7 @@ public class EnrollmentFormController {
     public void setGradeLevel(int gradeLevel) {
         viewModel.setGradeLevel(gradeLevel);
 
-        if (!viewModel.isEditing) {
+        if (!viewModel.isEditing && !viewModel.isSecondSemesterShortcut) {
             titleLabel.setText("New student \u00B7 Grade " + gradeLevel);
         }
     }
@@ -191,12 +196,27 @@ public class EnrollmentFormController {
         viewModel.setEditData(dto);
 
         if (dto != null) {
-            String name = dto.getFirstName() + " " + dto.getLastName();
-            if (dto.getExtensionName() != null && !dto.getExtensionName().isBlank()) {
-                name = name + " " + dto.getExtensionName();
-            }
-            titleLabel.setText(name);
+            titleLabel.setText(fullName(dto));
         }
+    }
+
+    private String fullName(EnrollmentFormDTO dto) {
+        String name = dto.getFirstName() + " " + dto.getLastName();
+        if (dto.getExtensionName() != null && !dto.getExtensionName().isBlank()) {
+            name = name + " " + dto.getExtensionName();
+        }
+        return name;
+    }
+
+    public void fillForSecondSemester(EnrollmentFormDTO dto) {
+        viewModel.setSecondSemesterData(dto);
+        titleLabel.setText(fullName(dto) + " \u00B7 2nd semester");
+
+        // Another LRN would save these details over another student, and the semester is the point of the shortcut
+        lrnField.setDisable(true);
+        lrnHint.setVisible(false);
+        firstRadio.setDisable(true);
+        secondRadio.setDisable(true);
     }
 
     public void applyEditMode() {
@@ -212,7 +232,8 @@ public class EnrollmentFormController {
         lrnField.textProperty().addListener((obs, oldVal, newVal) -> {
             debounce.stop();
 
-            if (viewModel.isEditing) return;
+            // A form filled from an enrollment must not be replaced by the LRN lookup
+            if (viewModel.isEditing || viewModel.isSecondSemesterShortcut) return;
 
             if (newVal != null && newVal.length() == 12) {
                 debounce.setOnFinished(event -> {
@@ -380,9 +401,9 @@ public class EnrollmentFormController {
         });
 
         sectionDropdown.valueProperty().addListener((obs, oldSec, newSec) -> {
-            if (newSec != null) {
-                viewModel.getAcademicInformationVM().sectionIdProperty().set(newSec.getSectionId());
-            }
+            // Emptying the box must also drop the section to be saved, not keep the old one
+            int sectionId = (newSec == null) ? 0 : newSec.getSectionId();
+            viewModel.getAcademicInformationVM().sectionIdProperty().set(sectionId);
         });
 
         sectionDropdown.setButtonCell(new ListCell<SectionDTO>() {
@@ -490,7 +511,10 @@ public class EnrollmentFormController {
 
     private void setupEditModeAutoSelect() {
         viewModel.getTracks().addListener((javafx.collections.ListChangeListener<TrackDTO>) c -> {
-            if (viewModel.isEditing && !viewModel.getTracks().isEmpty()) {
+            // Edit and the 2nd semester shortcut both open with saved choices to show
+            boolean hasSavedChoices = viewModel.isEditing || viewModel.isSecondSemesterShortcut;
+
+            if (hasSavedChoices && !viewModel.getTracks().isEmpty()) {
                 Gender savedGender = viewModel.getLearnerInformationVM().sexProperty().get();
                 if (savedGender != null) {
                     sexDropdown.setValue(savedGender);
