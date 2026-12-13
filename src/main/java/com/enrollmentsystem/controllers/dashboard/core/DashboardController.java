@@ -1,5 +1,6 @@
 package com.enrollmentsystem.controllers.dashboard.core;
 
+import com.enrollmentsystem.utils.NotificationHelper;
 import com.enrollmentsystem.utils.Scroll;
 import com.enrollmentsystem.viewmodels.core.ComparisonStatViewModel;
 import com.enrollmentsystem.viewmodels.core.DashboardViewModel;
@@ -8,6 +9,7 @@ import com.enrollmentsystem.viewmodels.core.TrackBarsViewModel;
 import javafx.animation.Animation;
 import javafx.animation.Interpolator;
 import javafx.animation.RotateTransition;
+import javafx.application.Platform;
 import javafx.beans.value.ObservableBooleanValue;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
@@ -67,12 +69,28 @@ public class DashboardController {
         setupComparison();
         setupRefreshButton();
 
-        viewModel.loadData();
+        loadData();
     }
 
     @FXML
     public void onRefresh(ActionEvent event) {
-        viewModel.loadData();
+        loadData();
+    }
+
+    private void loadData() {
+        viewModel.loadData()
+                .exceptionally(error -> {
+                    Platform.runLater(() -> showLoadFailed());
+                    return null;
+                });
+    }
+
+    private void showLoadFailed() {
+        // No scene means the user has already moved to another page, so there is nothing to say.
+        if (refreshBtn.getScene() != null) {
+            NotificationHelper.showToast(refreshBtn.getScene().getWindow(),
+                    "Couldn't load the dashboard. Press Refresh to try again.", "error");
+        }
     }
 
     private void setupLabel() {

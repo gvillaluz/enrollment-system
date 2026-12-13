@@ -3,8 +3,12 @@ package com.enrollmentsystem.viewmodels.core;
 import com.enrollmentsystem.dtos.ComparisonDTO;
 import com.enrollmentsystem.dtos.DashboardDTO;
 import com.enrollmentsystem.dtos.StrandCountDTO;
+import com.enrollmentsystem.models.UserSession;
 import javafx.scene.chart.XYChart;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.testfx.framework.junit5.ApplicationExtension;
+import org.testfx.util.WaitForAsyncUtils;
 
 import java.util.List;
 
@@ -13,6 +17,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 // Feeds made-up numbers in and checks what the screen would show. No database.
+// ApplicationExtension starts JavaFX, which a load needs to report back to the screen.
+@ExtendWith(ApplicationExtension.class)
 class DashboardViewModelTest {
     private final DashboardViewModel viewModel = new DashboardViewModel();
 
@@ -152,6 +158,17 @@ class DashboardViewModelTest {
         viewModel.showData(active);
 
         assertFalse(viewModel.comparisonShownProperty().get());
+    }
+
+    @Test
+    void loadingEndsWhenTheLoadFails() {
+        // With nobody logged in, the service refuses the load.
+        UserSession.logout();
+
+        viewModel.loadData();
+        WaitForAsyncUtils.waitForFxEvents();
+
+        assertFalse(viewModel.loadingProperty().get());
     }
 
     // Arguments of StrandCountDTO: track, strand, then enrolled previous and active, dropped previous and active.

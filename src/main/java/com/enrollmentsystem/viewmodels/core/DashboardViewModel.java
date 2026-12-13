@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 public class DashboardViewModel {
     private final StringProperty schoolYear = new SimpleStringProperty();
@@ -95,9 +96,9 @@ public class DashboardViewModel {
     public ObservableList<PieChart.Data> getGrade11Data() { return grade11Data; }
     public ObservableList<PieChart.Data> getGrade12Data() { return grade12Data; }
 
-    public void loadData() {
+    public CompletableFuture<Void> loadData() {
         isLoading.set(true);
-        _service.getDashboardData()
+        return _service.getDashboardData()
                 .thenAccept(dashboardDTO -> {
                     Platform.runLater(() -> {
                         if (dashboardDTO != null) {
@@ -106,6 +107,11 @@ public class DashboardViewModel {
 
                         isLoading.set(false);
                     });
+                })
+                .whenComplete((result, error) -> {
+                    if (error != null) {
+                        Platform.runLater(() -> isLoading.set(false));
+                    }
                 });
     }
 
