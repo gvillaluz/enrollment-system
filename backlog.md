@@ -2,6 +2,11 @@
 
 Parked or deferred work. Each item needs its own plan and approval before it starts.
 
+## Enrolled students list
+
+- **The rest of the shared design (#77).** Edit button and "…" menu instead of the four row icons, "Showing 1–17 of 904" on the page bar, and gray placeholder rows while loading. Left out of #50.
+- **Table vanishes on an empty search from a later page (found in #50).** On page 2 or later, a search that matches nobody leaves a blank card with no message, until the search is changed. Older than #50. No ticket yet.
+
 ## Add Student
 
 - **Enroll for Grade 12 shortcut.** A row action that enrolls a Grade 11 student from the previous school year into Grade 12 of the active school year, already filled in, like the 2nd semester shortcut (#34). For now staff use "+ Add student": typing the LRN fills in the details (#33).

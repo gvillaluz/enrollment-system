@@ -10,47 +10,39 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.shape.Circle?>
 
-<AnchorPane styleClass="enrollment-page" xmlns="http://javafx.com/javafx/24.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.enrollmentsystem.controllers.dashboard.enrollment.EnrollmentController">
+<AnchorPane styleClass="screen" stylesheets="@../../../styles/shared/screen.css" xmlns="http://javafx.com/javafx/24.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.enrollmentsystem.controllers.dashboard.enrollment.EnrollmentController">
    <children>
       <VBox prefHeight="631.0" prefWidth="778.0" spacing="16.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
          <children>
-            <HBox alignment="CENTER_LEFT" spacing="12.0">
+            <VBox spacing="2.0">
                <children>
-                  <Label styleClass="page-title" text="Add Student" />
-                  <Label fx:id="gradeChip" graphicTextGap="8.0" styleClass="year-chip">
-                     <graphic>
-                        <Circle radius="4.0" styleClass="year-dot" />
-                     </graphic>
-                  </Label>
-                  <Region HBox.hgrow="ALWAYS" />
-                  <Button fx:id="refreshBtn" mnemonicParsing="false" onAction="#onRefresh" prefHeight="40.0" prefWidth="106.0" styleClass="refresh-btn" text="Refresh" />
+                  <Label fx:id="headingLabel" styleClass="page-title" />
+                  <Label fx:id="subtitleLabel" styleClass="soft-text" />
                </children>
-            </HBox>
-            <VBox styleClass="table-card" VBox.vgrow="ALWAYS">
+            </VBox>
+            <VBox styleClass="card" VBox.vgrow="ALWAYS">
                <children>
-                  <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="card-head">
+                  <HBox fx:id="toolbar" alignment="CENTER_LEFT" spacing="8.0" styleClass="toolbar">
                      <children>
-                        <Label styleClass="card-title" text="Enrolled students" />
-                        <Label fx:id="studentCountLabel" styleClass="soft-text" />
                         <Region HBox.hgrow="ALWAYS" />
-                        <HBox fx:id="searchbarContainer" alignment="CENTER" spacing="12.0" />
+                        <Button fx:id="refreshBtn" mnemonicParsing="false" onAction="#onRefresh" styleClass="quiet-btn" text="Refresh" />
+                        <Button fx:id="addStudentBtn" mnemonicParsing="false" onAction="#addStudent" styleClass="main-btn" text="Add student" />
                      </children>
                   </HBox>
                   <TableView fx:id="enrollmentTable" VBox.vgrow="ALWAYS">
                      <columns>
-                        <TableColumn fx:id="lrnCol" editable="false" minWidth="50.0" prefWidth="-1.0" sortable="false" styleClass="lrn-column" text="LRN" />
-                        <TableColumn fx:id="lastnameCol" editable="false" minWidth="50.0" prefWidth="-1.0" sortable="false" text="Last name" />
-                        <TableColumn fx:id="firstnameCol" editable="false" minWidth="50.0" prefWidth="-1.0" sortable="false" text="First name" />
-                        <TableColumn fx:id="middlenameCol" editable="false" minWidth="50.0" prefWidth="-1.0" sortable="false" text="Middle name" />
-                        <TableColumn fx:id="ayCol" editable="false" minWidth="30.0" prefWidth="-1.0" sortable="false" text="School year" />
-                        <TableColumn fx:id="gradeCol" editable="false" minWidth="30.0" prefWidth="-1.0" sortable="false" text="Grade" />
-                        <TableColumn fx:id="termCol" editable="false" minWidth="30.0" prefWidth="-1.0" sortable="false" text="Semester" />
-                        <TableColumn fx:id="trackCol" editable="false" minWidth="30.0" prefWidth="-1.0" sortable="false" text="Track" />
-                        <TableColumn fx:id="strandCol" editable="false" minWidth="30.0" prefWidth="-1.0" sortable="false" text="Strand" />
-                        <TableColumn fx:id="sectionCol" editable="false" minWidth="30.0" prefWidth="-1.0" sortable="false" text="Section" />
-                        <TableColumn fx:id="statusCol" editable="false" minWidth="30.0" prefWidth="-1.0" sortable="false" text="Status" />
+                        <TableColumn fx:id="lrnCol" editable="false" minWidth="104.0" prefWidth="110.0" sortable="false" styleClass="lrn-column" text="LRN" />
+                        <TableColumn fx:id="lastnameCol" editable="false" minWidth="84.0" prefWidth="130.0" sortable="false" text="Last name" />
+                        <TableColumn fx:id="firstnameCol" editable="false" minWidth="84.0" prefWidth="130.0" sortable="false" text="First name" />
+                        <TableColumn fx:id="middlenameCol" editable="false" minWidth="98.0" prefWidth="110.0" sortable="false" text="Middle name" />
+                        <TableColumn fx:id="ayCol" editable="false" minWidth="90.0" prefWidth="90.0" sortable="false" text="School year" />
+                        <TableColumn fx:id="gradeCol" editable="false" minWidth="58.0" prefWidth="58.0" sortable="false" text="Grade" />
+                        <TableColumn fx:id="termCol" editable="false" minWidth="74.0" prefWidth="74.0" sortable="false" text="Semester" />
+                        <TableColumn fx:id="trackCol" editable="false" minWidth="72.0" prefWidth="90.0" sortable="false" text="Track" />
+                        <TableColumn fx:id="strandCol" editable="false" minWidth="60.0" prefWidth="80.0" sortable="false" text="Strand" />
+                        <TableColumn fx:id="sectionCol" editable="false" minWidth="94.0" prefWidth="94.0" sortable="false" text="Section" />
+                        <TableColumn fx:id="statusCol" editable="false" minWidth="70.0" prefWidth="80.0" sortable="false" text="Status" />
                         <TableColumn fx:id="actionCol" editable="false" minWidth="148.0" prefWidth="148.0" sortable="false" styleClass="actions-column" text="Actions" />
                      </columns>
                      <columnResizePolicy>

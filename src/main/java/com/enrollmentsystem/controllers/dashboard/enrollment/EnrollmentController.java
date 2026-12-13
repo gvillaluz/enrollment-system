@@ -28,6 +28,7 @@
     import javafx.scene.image.ImageView;
     import javafx.scene.layout.HBox;
     import javafx.scene.layout.StackPane;
+    import javafx.scene.layout.VBox;
     import javafx.stage.Stage;
     import javafx.stage.Window;
     import javafx.util.Callback;
@@ -39,8 +40,8 @@
     import java.util.Objects;
 
     public class EnrollmentController {
-        @FXML private Label gradeChip, studentCountLabel;
-        @FXML private HBox searchbarContainer;
+        @FXML private Label headingLabel, subtitleLabel;
+        @FXML private HBox toolbar;
         @FXML private TableView<EnrollmentSummaryViewModel> enrollmentTable;
         @FXML private TableColumn<EnrollmentSummaryViewModel, String> lrnCol, lastnameCol, firstnameCol, middlenameCol, ayCol, trackCol, strandCol, sectionCol;
         @FXML private TableColumn<EnrollmentSummaryViewModel, Semester> termCol;
@@ -48,7 +49,7 @@
         @FXML private TableColumn<EnrollmentSummaryViewModel, EnrollmentStatus> statusCol;
         @FXML private TableColumn<EnrollmentSummaryViewModel, Void> actionCol;
 
-        @FXML private Button refreshBtn;
+        @FXML private Button refreshBtn, addStudentBtn;
 
         @FXML private Pagination pagination;
 
@@ -61,8 +62,8 @@
             this.gradeLevel = BaseController.getCurrentGradeLevel();
             System.out.println("Grade Level: " + gradeLevel);
 
-            gradeChip.textProperty().bind(viewModel.gradeAndYearProperty());
-            studentCountLabel.textProperty().bind(viewModel.studentCountProperty());
+            headingLabel.textProperty().bind(viewModel.headingProperty());
+            subtitleLabel.textProperty().bind(viewModel.subtitleProperty());
 
             setSearchBar();
             setTableColumns();
@@ -116,12 +117,8 @@
                 searchDebounce.playFromStart();
             });
 
-            Button addStudentBtn = new Button("+ Add student");
-            addStudentBtn.getStyleClass().add("addStudentBtn");
-
-            addStudentBtn.setOnAction(this::addStudent);
-
-            searchbarContainer.getChildren().addAll(searchField, addStudentBtn);
+            addStudentBtn.setGraphic(new FontIcon("fas-plus"));
+            toolbar.getChildren().add(0, searchField);
         }
 
         private void setTableColumns() {
@@ -167,38 +164,19 @@
             });
             sectionCol.setCellValueFactory(cell -> cell.getValue().sectionProperty());
             statusCol.setCellValueFactory(cell -> cell.getValue().statusProperty());
+            // This list shows only one status, so it is a plain word with no colour
             statusCol.setCellFactory(col -> new TableCell<>() {
-                private final Label badge = new Label();
-
-                {
-                    badge.getStyleClass().add("status-badge");
-                }
-
                 @Override
                 protected void updateItem(EnrollmentStatus status, boolean empty) {
                     super.updateItem(status, empty);
 
                     if (empty || status == null) {
-                        setGraphic(null);
+                        setText(null);
                     } else {
-                        badge.setText(status.getStatus());
-                        setGraphic(badge);
+                        setText(status.getStatus());
                     }
                 }
             });
-
-            lastnameCol.prefWidthProperty().bind(enrollmentTable.widthProperty().multiply(0.13));
-            firstnameCol.prefWidthProperty().bind(enrollmentTable.widthProperty().multiply(0.13));
-            middlenameCol.prefWidthProperty().bind(enrollmentTable.widthProperty().multiply(0.11));
-            lrnCol.prefWidthProperty().bind(enrollmentTable.widthProperty().multiply(0.10));
-            trackCol.prefWidthProperty().bind(enrollmentTable.widthProperty().multiply(0.09));
-            strandCol.prefWidthProperty().bind(enrollmentTable.widthProperty().multiply(0.09));
-            sectionCol.prefWidthProperty().bind(enrollmentTable.widthProperty().multiply(0.08));
-            statusCol.prefWidthProperty().bind(enrollmentTable.widthProperty().multiply(0.08));
-            ayCol.prefWidthProperty().bind(enrollmentTable.widthProperty().multiply(0.08));
-            gradeCol.prefWidthProperty().bind(enrollmentTable.widthProperty().multiply(0.06));
-            termCol.prefWidthProperty().bind(enrollmentTable.widthProperty().multiply(0.06));
-            actionCol.prefWidthProperty().bind(enrollmentTable.widthProperty().multiply(0.10));
 
             enrollmentTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
             enrollmentTable.setFocusTraversable(false);
@@ -280,6 +258,7 @@
             actionCol.setCellFactory(cellFactory);
         }
 
+        @FXML
         private void addStudent(ActionEvent event) {
             Button btn = (Button) event.getSource();
             Scene rootScene = btn.getScene();
@@ -452,13 +431,21 @@
             progressIndicator.setMaxSize(50, 50);
             progressIndicator.getStyleClass().add("progress-indicator");
 
+            Label emptyTitle = new Label();
+            emptyTitle.textProperty().bind(viewModel.emptyTitleProperty());
+            Label emptyText = new Label();
+            emptyText.textProperty().bind(viewModel.emptyTextProperty());
+            VBox emptyBox = stateBox("fas-users", emptyTitle, emptyText);
+
+            Button tryAgainBtn = new Button("Refresh", new FontIcon("fas-redo"));
+            tryAgainBtn.getStyleClass().add("second-btn");
+            tryAgainBtn.setOnAction(this::onRefresh);
+            VBox failedBox = stateBox("fas-exclamation-circle",
+                    new Label("Couldn't load the list."), new Label("Press Refresh to try again."));
+            failedBox.getStyleClass().add("failed");
+            failedBox.getChildren().add(tryAgainBtn);
+
             String failedMessage = "Couldn't load the list. Press Refresh to try again.";
-            Label emptyLabel = new Label();
-            emptyLabel.textProperty().bind(
-                    Bindings.when(viewModel.loadFailedProperty())
-                            .then(failedMessage)
-                            .otherwise("No records found.")
-            );
 
             viewModel.loadFailedProperty().addListener((obs, wasFailed, isNowFailed) -> {
                 // No scene means the user has already left this screen
@@ -470,18 +457,29 @@
             enrollmentTable.placeholderProperty().bind(
                     Bindings.when(viewModel.loadingProperty())
                             .then((Node) progressIndicator)
-                            .otherwise((Node) emptyLabel)
+                            .otherwise(Bindings.when(viewModel.loadFailedProperty())
+                                    .then((Node) failedBox)
+                                    .otherwise((Node) emptyBox))
             );
 
             pagination.disableProperty().bind(viewModel.loadingProperty());
         }
 
+        // The empty-list and failed-load messages: an icon, a bold line, then what to do
+        private VBox stateBox(String iconName, Label title, Label text) {
+            title.getStyleClass().add("state-title");
+            text.getStyleClass().add("state-text");
+
+            VBox box = new VBox(8, new FontIcon(iconName), title, text);
+            box.getStyleClass().add("state-box");
+            box.setAlignment(javafx.geometry.Pos.CENTER);
+            return box;
+        }
+
         private void setupRefreshButton() {
             FontIcon refreshIcon = new FontIcon("fas-redo");
-            refreshIcon.getStyleClass().add("refresh-icon");
 
             refreshBtn.setGraphic(refreshIcon);
-            refreshBtn.setGraphicTextGap(8);
 
             RotateTransition rotateTransition = new RotateTransition(Duration.seconds(2), refreshIcon);
             rotateTransition.setByAngle(360);

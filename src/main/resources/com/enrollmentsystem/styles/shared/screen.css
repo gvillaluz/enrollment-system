@@ -1,0 +1,274 @@
+/* The parts every screen shares, from DESIGN.md ("Tidy cards").
+   A screen loads this file from its FXML; its own style file keeps only what is special to it. */
+
+/* Page and its heading */
+.screen {
+    -fx-background-color: #F4F5F7;
+}
+
+.page-title {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #101828;
+}
+
+.soft-text {
+    -fx-font-size: 13px;
+    -fx-text-fill: #475467;
+}
+
+/* Card and its toolbar */
+.card {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 10;
+    -fx-border-color: #E4E7EC;
+    -fx-border-radius: 10;
+}
+
+.toolbar {
+    -fx-padding: 12 16 12 16;
+    -fx-border-color: transparent transparent #E4E7EC transparent;
+}
+
+.toolbar .searchbar {
+    -fx-pref-width: 280;
+    -fx-pref-height: 36;
+    -fx-font-size: 13px;
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 8;
+    -fx-border-color: #D0D5DD;
+    -fx-border-radius: 8;
+}
+
+.toolbar .searchbar:focused {
+    -fx-border-color: #C4520A;
+    -fx-border-width: 2;
+}
+
+/* Buttons: main, second, quiet (always with an icon) and serious */
+.main-btn,
+.second-btn,
+.quiet-btn,
+.serious-btn {
+    -fx-pref-height: 36;
+    -fx-padding: 0 14 0 14;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-border-color: transparent;
+    -fx-border-radius: 8;
+    -fx-graphic-text-gap: 8;
+    -fx-cursor: hand;
+}
+
+.main-btn {
+    -fx-background-color: #C4520A;
+    -fx-text-fill: #FFFFFF;
+}
+
+.main-btn .ikonli-font-icon,
+.serious-btn .ikonli-font-icon {
+    -fx-icon-color: #FFFFFF;
+}
+
+.main-btn:hover {
+    -fx-background-color: #B54708;
+}
+
+.second-btn {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #D0D5DD;
+    -fx-text-fill: #101828;
+}
+
+.second-btn .ikonli-font-icon {
+    -fx-icon-color: #101828;
+}
+
+.second-btn:hover {
+    -fx-background-color: #F2F4F7;
+}
+
+.quiet-btn {
+    -fx-background-color: transparent;
+    -fx-text-fill: #475467;
+}
+
+.quiet-btn .ikonli-font-icon {
+    -fx-icon-color: #475467;
+}
+
+.quiet-btn:hover {
+    -fx-background-color: #F2F4F7;
+}
+
+.serious-btn {
+    -fx-background-color: #B42318;
+    -fx-text-fill: #FFFFFF;
+}
+
+.main-btn:disabled,
+.second-btn:disabled,
+.quiet-btn:disabled,
+.serious-btn:disabled {
+    -fx-opacity: 1;
+    -fx-background-color: #F2F4F7;
+    -fx-border-color: #E4E7EC;
+    -fx-text-fill: #98A2B3;
+}
+
+/* Chosen with the keyboard: a dark outline */
+.main-btn:focus-visible,
+.second-btn:focus-visible,
+.quiet-btn:focus-visible,
+.serious-btn:focus-visible {
+    -fx-border-color: #101828;
+    -fx-border-width: 2;
+}
+
+/* Table: one thin line under the headings and under each row */
+.card .table-view {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+    -fx-border-color: transparent transparent #E4E7EC transparent;
+    -fx-font-size: 13px;
+}
+
+.card .table-view .column-header-background,
+.card .table-view .column-header-background .filler {
+    -fx-background-color: #FCFCFD;
+}
+
+.card .table-view .column-header {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent #E4E7EC transparent;
+    -fx-size: 38;
+}
+
+.card .table-view .column-header .label {
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 0 12 0 12;
+    -fx-font-size: 12px;
+    -fx-text-fill: #475467;
+}
+
+.card .table-view .column-header.actions-column .label {
+    -fx-alignment: CENTER_RIGHT;
+}
+
+.card .table-view .table-row-cell {
+    -fx-background-color: #FFFFFF;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent transparent #E4E7EC transparent;
+    -fx-cell-size: 42;
+}
+
+.card .table-view .table-row-cell:empty {
+    -fx-border-color: transparent;
+}
+
+.card .table-view .table-row-cell:hover {
+    -fx-background-color: #FAFAFB;
+}
+
+.card .table-view .table-cell {
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 0 12 0 12;
+    -fx-border-color: transparent;
+    -fx-text-fill: #101828;
+}
+
+/* Page buttons */
+.card .pagination .pagination-control {
+    -fx-padding: 10 16 10 16;
+}
+
+.card .pagination .pagination-control .button,
+.card .pagination .pagination-control .toggle-button {
+    -fx-min-width: 30;
+    -fx-min-height: 30;
+    -fx-pref-height: 30;
+    -fx-background-color: transparent;
+    -fx-background-radius: 6;
+    -fx-border-color: transparent;
+    -fx-border-radius: 6;
+    -fx-text-fill: #101828;
+}
+
+.card .pagination .pagination-control .button:hover,
+.card .pagination .pagination-control .toggle-button:hover {
+    -fx-background-color: #F2F4F7;
+}
+
+.card .pagination .pagination-control .toggle-button:selected {
+    -fx-background-color: #FFF6ED;
+    -fx-border-color: #EF7707;
+    -fx-text-fill: #B54708;
+    -fx-font-weight: bold;
+}
+
+/* Status: a small square and the word, only for lists that mix statuses.
+   Gray unless the label also has "good" or "bad". The square is a Region with "status-square". */
+.status-badge {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #475467;
+    -fx-graphic-text-gap: 6;
+}
+
+.status-badge .status-square {
+    -fx-min-width: 8;
+    -fx-min-height: 8;
+    -fx-max-width: 8;
+    -fx-max-height: 8;
+    -fx-background-color: #98A2B3;
+    -fx-background-radius: 2;
+}
+
+.status-badge.good {
+    -fx-text-fill: #067647;
+}
+
+.status-badge.good .status-square {
+    -fx-background-color: #067647;
+}
+
+.status-badge.bad {
+    -fx-text-fill: #B42318;
+}
+
+.status-badge.bad .status-square {
+    -fx-background-color: #B42318;
+}
+
+/* Empty list and failed load: an icon, a bold line, then what to do */
+/* ">" keeps this off the icon inside the Refresh button */
+.state-box > .ikonli-font-icon {
+    -fx-icon-color: #475467;
+    -fx-icon-size: 20px;
+}
+
+.state-box.failed > .ikonli-font-icon {
+    -fx-icon-color: #B42318;
+}
+
+/* The longer selectors win over the placeholder text colour in core/main.css */
+.table-view .placeholder .state-box .state-title {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #101828;
+}
+
+.table-view .placeholder .state-box .state-text {
+    -fx-font-size: 13px;
+    -fx-text-fill: #475467;
+}
+
+.tooltip {
+    -fx-background-color: #101828;
+    -fx-text-fill: #FFFFFF;
+    -fx-padding: 5 10 5 10;
+    -fx-background-radius: 6;
+    -fx-font-size: 12px;
+}

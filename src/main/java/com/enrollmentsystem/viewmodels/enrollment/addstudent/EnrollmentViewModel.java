@@ -17,8 +17,10 @@ public class EnrollmentViewModel {
     private final StringProperty searchValue = new SimpleStringProperty("");
     private final BooleanProperty isLoading = new SimpleBooleanProperty(true);
     private final BooleanProperty loadFailed = new SimpleBooleanProperty(false);
-    private final StringProperty gradeAndYear = new SimpleStringProperty("");
-    private final StringProperty studentCount = new SimpleStringProperty("");
+    private final StringProperty heading = new SimpleStringProperty("");
+    private final StringProperty subtitle = new SimpleStringProperty("");
+    private final StringProperty emptyTitle = new SimpleStringProperty("");
+    private final StringProperty emptyText = new SimpleStringProperty("");
 
     private int gradeLevel;
     private final int PAGE_LIMIT = 17;
@@ -29,15 +31,17 @@ public class EnrollmentViewModel {
 
     public void setGradeLevel(int gradeLevel) {
         this.gradeLevel = gradeLevel;
-        gradeAndYear.set("Grade " + gradeLevel);
+        heading.set("Grade " + gradeLevel + " · Enrolled students");
     }
 
     public IntegerProperty totalPagesProperty() { return totalPages; }
     public StringProperty searchValueProperty() { return searchValue; }
     public BooleanProperty loadingProperty() { return isLoading; }
     public BooleanProperty loadFailedProperty() { return loadFailed; }
-    public StringProperty gradeAndYearProperty() { return gradeAndYear; }
-    public StringProperty studentCountProperty() { return studentCount; }
+    public StringProperty headingProperty() { return heading; }
+    public StringProperty subtitleProperty() { return subtitle; }
+    public StringProperty emptyTitleProperty() { return emptyTitle; }
+    public StringProperty emptyTextProperty() { return emptyText; }
 
     public ObservableList<EnrollmentSummaryViewModel> getEnrollmentList() {
         return enrollmentList;
@@ -48,9 +52,10 @@ public class EnrollmentViewModel {
         loadFailed.set(false);
 
         int offset = pageIndex * PAGE_LIMIT;
+        String search = searchValue.get();
 
-        CompletableFuture<Integer> countTask = _service.countRows(gradeLevel, searchValue.get());
-        CompletableFuture<List<EnrollmentDTO>> enrollmentTask = _service.loadLatest20Enrollments(gradeLevel, searchValue.get(), offset);
+        CompletableFuture<Integer> countTask = _service.countRows(gradeLevel, search);
+        CompletableFuture<List<EnrollmentDTO>> enrollmentTask = _service.loadLatest20Enrollments(gradeLevel, search, offset);
 
         loadTotals();
 
@@ -59,6 +64,8 @@ public class EnrollmentViewModel {
             List<EnrollmentDTO> enrollmentDTOS = enrollmentTask.join();
 
             Platform.runLater(() -> {
+                // Set before the rows, and from the words this load searched for
+                showEmptyMessage(search);
                 enrollmentList.setAll(enrollmentDTOS.stream()
                         .map(EnrollmentSummaryViewModel::new)
                         .toList());
@@ -89,7 +96,7 @@ public class EnrollmentViewModel {
                 .thenAccept(totals -> Platform.runLater(() -> showTotals(totals)))
                 .exceptionally(ex -> {
                     // No count is better than an old one
-                    Platform.runLater(() -> studentCount.set(""));
+                    Platform.runLater(() -> subtitle.set(""));
                     return null;
                 });
     }
@@ -97,12 +104,20 @@ public class EnrollmentViewModel {
     private void showTotals(DashboardDTO totals) {
         int students = gradeLevel == 11 ? totals.getTotalGrade11() : totals.getTotalGrade12();
 
-        gradeAndYear.set("Grade " + gradeLevel + " · " + totals.getSchoolYear());
-
         if (students == 1) {
-            studentCount.set("1 student");
+            subtitle.set(totals.getSchoolYear() + " · 1 student");
         } else {
-            studentCount.set(students + " students");
+            subtitle.set(totals.getSchoolYear() + " · " + students + " students");
+        }
+    }
+
+    private void showEmptyMessage(String search) {
+        if (search.isEmpty()) {
+            emptyTitle.set("No students yet");
+            emptyText.set("Press Add student to add the first one.");
+        } else {
+            emptyTitle.set("No students match \"" + search + "\"");
+            emptyText.set("Check the spelling, or clear the search.");
         }
     }
 
