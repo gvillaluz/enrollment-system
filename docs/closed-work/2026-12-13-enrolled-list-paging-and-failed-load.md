@@ -1,6 +1,6 @@
 # Enrolled students list: page count and failed load (2026-12-13)
 
-Ticket: #48 (part of #44). Plan approved. **Implemented; automated checks passed. The checks in the running app are still to do.**
+Ticket: #48 (part of #44). Plan approved. **Done: automated checks passed, and the user did the checks in the running app.**
 
 ## What was done
 
@@ -19,10 +19,13 @@ Ticket: #48 (part of #44). Plan approved. **Implemented; automated checks passed
 
 A second temporary screen test opened the real list against the local database, read-only, after the review fixes. Both grades showed 54 pages (59 before). The last page held 3 rows for Grade 11 (904 students) and 14 for Grade 12 (915).
 
-## Still to check in the running app
+## Checked in the running app
 
-- The last page of Grade 11 and Grade 12 is not empty.
+The user reported these done on 2026-12-14, with no problems:
+
+- Page 54 of Grade 11 and Grade 12 has students.
 - With MySQL stopped in XAMPP, Refresh shows the pop-up and the message.
+- With MySQL started again, Refresh brings the list back.
 
 ## Limits
 
