@@ -387,7 +387,8 @@ public class EnrollmentRepository {
     public List<ClasslistRecordDTO> getClasslistRecords(Connection conn, int gradeLevel, int sectionId) throws SQLException {
         List<ClasslistRecordDTO> classlistRecordDTOS = new ArrayList<>();
 
-        String query = "SELECT " +
+        // DISTINCT: a student enrolled in both semesters has two rows that look the same here
+        String query = "SELECT DISTINCT " +
                         "e.student_lrn, e.grade_level, e.section_id, " +
                         "s.last_name, s.first_name, s.middle_name, s.sex AS gender, " +
                         "sec.name AS section_name " +

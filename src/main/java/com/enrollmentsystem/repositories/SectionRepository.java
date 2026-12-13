@@ -80,11 +80,12 @@ public class SectionRepository {
         }
     }
 
-    public boolean checkSectionsExists(Connection conn, int schoolYearId) throws SQLException {
+    public boolean checkSectionsExists(Connection conn, Integer schoolYearId) throws SQLException {
         String query = "SELECT COUNT(*) FROM sections WHERE school_year_id = ?";
 
         try (PreparedStatement statement = conn.prepareStatement(query)) {
-            statement.setInt(1, schoolYearId);
+            // setObject, because with no open school year the id is null and nothing matches
+            statement.setObject(1, schoolYearId);
 
             try (ResultSet rs = statement.executeQuery()) {
                 return rs.next() && rs.getInt(1) > 0;

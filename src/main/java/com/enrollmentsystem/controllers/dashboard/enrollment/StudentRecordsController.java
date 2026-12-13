@@ -5,6 +5,7 @@ import com.enrollmentsystem.dtos.StrandDTO;
 import com.enrollmentsystem.dtos.TrackDTO;
 import com.enrollmentsystem.enums.Gender;
 import com.enrollmentsystem.enums.Semester;
+import com.enrollmentsystem.utils.NotificationHelper;
 import com.enrollmentsystem.viewmodels.enrollment.student.RecordViewModel;
 import com.enrollmentsystem.viewmodels.enrollment.student.StudentRecordViewModel;
 import javafx.animation.Animation;
@@ -328,7 +329,20 @@ public class StudentRecordsController {
         progressIndicator.setMaxSize(50, 50);
         progressIndicator.getStyleClass().add("progress-indicator");
 
-        Label emptyLabel = new Label("No records found.");
+        String failedMessage = "Couldn't load the list. Press Refresh to try again.";
+        Label emptyLabel = new Label();
+        emptyLabel.textProperty().bind(
+                Bindings.when(viewModel.loadFailedProperty())
+                        .then(failedMessage)
+                        .otherwise("No records found.")
+        );
+
+        viewModel.loadFailedProperty().addListener((obs, wasFailed, isNowFailed) -> {
+            // No scene means the user has already left this screen
+            if (isNowFailed && recordsTable.getScene() != null) {
+                NotificationHelper.showToast(recordsTable.getScene().getWindow(), failedMessage, "error");
+            }
+        });
 
         recordsTable.placeholderProperty().bind(
                 Bindings.when(viewModel.loadingProperty())
