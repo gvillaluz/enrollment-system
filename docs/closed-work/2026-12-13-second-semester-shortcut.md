@@ -1,6 +1,6 @@
 # Add Student: "Enroll for 2nd semester" shortcut (2026-12-13)
 
-Ticket: #34 (parent #27). Plan approved. **Status: implemented; successful save checked in the app, refusal message not yet confirmed.**
+Ticket: #34 (parent #27). Plan approved. **Status: done.**
 
 ## Database
 
@@ -41,12 +41,11 @@ Save check, done by the user on a made-up Grade 12 student; rows read before and
 - One 2nd semester enrollment was added (enrollments 2003 → 2004), with the same track and strand and the section picked in the popup.
 - The 1st semester enrollment is still 1st, Enrolled, with no section.
 - The activity log has one "Update" (the student) and one "Add" (the enrollment).
-- The user reported the repeat try done. There is still only one 2nd semester enrollment. The message and the popup staying open are not yet confirmed.
+- The repeat was refused with the #29 message and the popup stayed open (seen by the user). There is still only one 2nd semester enrollment.
 
 ## Limits and found while reading (not changed)
 
 - For a student already on record, the previous-school fields are not saved (also noted for #33).
-- `EnrollmentController` prints the student's LRN to the console when Edit is clicked. The new shortcut does not.
 - A saved section that is not in the list for its strand and grade shows as "Select section" but is still saved. Affects Edit too.
 - Student details and requirement ticks belong to the student, not to one semester, so changing them in this popup also changes what the 1st semester enrollment shows.
 
@@ -56,7 +55,7 @@ AI-slop check (impeccable): the new icon comes from the same icon set, size and 
 
 ## Code review
 
-Standards: the console print of the LRN on Edit is against the "no student data in logs" rule (older line, left for the user to decide). The new flag was renamed to `isSecondSemesterShortcut`. Spec: nothing missing in the code and no extra behaviour.
+Standards: the console print of the LRN on Edit broke the "no student data in logs" rule; the line was removed (approved). The new flag was renamed to `isSecondSemesterShortcut`. Spec: nothing missing in the code and no extra behaviour.
 
 ## Data contract
 

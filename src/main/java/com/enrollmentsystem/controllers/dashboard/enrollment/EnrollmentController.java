@@ -242,7 +242,6 @@
 
                                     editBox.setOnMouseClicked(event -> {
                                         EnrollmentSummaryViewModel student = getTableView().getItems().get(getIndex());
-                                        System.out.println(student.lrnProperty().get());
                                         openFromRow(student, false);
                                     });
 
