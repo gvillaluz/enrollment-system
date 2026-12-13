@@ -16,7 +16,7 @@ public class RequirementRepository {
     public Integer getRequirementRowCount(Connection conn, int schoolYearId, String searchValue) throws SQLException {
         String query = "SELECT COUNT(DISTINCT e.student_lrn) FROM enrollments e " +
                 "LEFT JOIN student s ON e.student_lrn = s.student_lrn " +
-                "WHERE e.school_year_id = ? ";
+                "WHERE e.enrollment_status = 'Enrolled' AND e.school_year_id = ? ";
 
         if (searchValue != null) {
             query += "AND (s.student_lrn LIKE ? OR LOWER(s.last_name) LIKE LOWER(?) OR LOWER(s.first_name) LIKE (?))";

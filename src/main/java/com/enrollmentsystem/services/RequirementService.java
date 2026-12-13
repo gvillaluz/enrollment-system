@@ -92,14 +92,17 @@ public class RequirementService extends BaseService {
             try (Connection conn = DatabaseConnection.getConnection()) {
                 int rowsAffected = _requirementRepo.updateRequirement(conn, lrn, refId, isSubmitted);
 
-                if (rowsAffected > 0)
-                    logActivity(
-                            conn,
-                            lrn,
-                            AuditAction.UPDATE,
-                            AuditModule.REQUIREMENTS,
-                            "Updated student requirement: " + lrn
-                    );
+                // The student has no row for this requirement, so nothing was saved
+                if (rowsAffected == 0)
+                    throw new RuntimeException("Failed to update requirement.");
+
+                logActivity(
+                        conn,
+                        lrn,
+                        AuditAction.UPDATE,
+                        AuditModule.REQUIREMENTS,
+                        "Updated student requirement: " + lrn
+                );
 
                 return null;
             } catch (SQLException e) {
