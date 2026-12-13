@@ -17,7 +17,7 @@ public class EnrollmentRepository {
     public Integer getRowsCount(Connection conn, int gradeLevel, int schoolYearId, String searchValue) throws SQLException {
         String query = "SELECT COUNT(e.enrollment_id) FROM enrollments e " +
                         "LEFT JOIN student s ON e.student_lrn = s.student_lrn " +
-                        "WHERE e.grade_level = ? AND e.school_year_id = ? ";
+                        "WHERE e.enrollment_status = 'Enrolled' AND e.grade_level = ? AND e.school_year_id = ? ";
 
         if (searchValue != null) {
             query += "AND (s.student_lrn LIKE ? OR LOWER(s.last_name) LIKE LOWER(?) OR LOWER(s.first_name) LIKE (?))";
