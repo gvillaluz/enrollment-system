@@ -35,6 +35,7 @@ public class StudentRecordViewModel {
     private final StringProperty sectionName = new SimpleStringProperty();
 
     private final BooleanProperty isLoading = new SimpleBooleanProperty(true);
+    private final BooleanProperty loadFailed = new SimpleBooleanProperty(false);
     private final IntegerProperty totalPages = new SimpleIntegerProperty(1);
 
     public StudentRecordViewModel() { initializeDropDowns(); }
@@ -66,6 +67,7 @@ public class StudentRecordViewModel {
     public StringProperty sectionNameProperty() { return sectionName; }
 
     public BooleanProperty loadingProperty() { return isLoading; }
+    public BooleanProperty loadFailedProperty() { return loadFailed; }
     public IntegerProperty totalPagesProperty() { return totalPages; }
 
     public ObservableList<RecordViewModel> getRecords() { return records; }
@@ -81,6 +83,7 @@ public class StudentRecordViewModel {
 
     public void loadStudentRecords(int pageIndex) {
         isLoading.set(true);
+        loadFailed.set(false);
 
         int offset = pageIndex * PAGE_LIMIT;
 
@@ -117,18 +120,26 @@ public class StudentRecordViewModel {
             List<StudentRecordDTO> records = listTask.join();
 
             Platform.runLater(() -> {
-                int pages = (int) Math.ceil((double) totalRows / PAGE_LIMIT);
-                totalPages.set(Math.max(pages, 1));
-
                 this.records.setAll(records.stream()
                         .map(RecordViewModel::new)
                         .toList());
 
+                // An older load may have failed while this one was running
+                loadFailed.set(false);
                 isLoading.set(false);
+
+                // Last, because losing the current page starts a new load at once
+                int pages = (int) Math.ceil((double) totalRows / PAGE_LIMIT);
+                totalPages.set(Math.max(pages, 1));
             });
         })
         .exceptionally(ex -> {
-            Platform.runLater(() -> isLoading.set(false));
+            Platform.runLater(() -> {
+                // The table only shows its message when it has no rows
+                records.clear();
+                loadFailed.set(true);
+                isLoading.set(false);
+            });
             System.out.println(ex.getMessage());
             return null;
         });

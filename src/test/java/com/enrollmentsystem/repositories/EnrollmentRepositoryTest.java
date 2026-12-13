@@ -1,5 +1,6 @@
 package com.enrollmentsystem.repositories;
 
+import com.enrollmentsystem.dtos.ClasslistRecordDTO;
 import com.enrollmentsystem.dtos.EnrollmentFormDTO;
 import com.enrollmentsystem.enums.EnrollmentStatus;
 import com.enrollmentsystem.enums.Semester;
@@ -17,6 +18,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Properties;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -184,6 +186,25 @@ class EnrollmentRepositoryTest {
         // Searching is counted the same way
         assertEquals(2, repository.getRowsCount(conn, 11, schoolYearId, "Dela Prueba"));
         assertEquals(2, repository.getLatest20(conn, 11, schoolYearId, "Dela Prueba", 0).size());
+    }
+
+    // A section keeps its students for the whole school year, so both semesters point at it.
+    @Test
+    void theClasslistListsAStudentEnrolledInBothSemestersOnce() throws SQLException {
+        int sectionId = insertRow("INSERT INTO sections (name, school_year_id, shs_strand_id, room_assignment) VALUES ('TSTS 11-A', " + schoolYearId + ", " + strandId + ", 'TBA')");
+        insertRow("INSERT INTO student (student_lrn, last_name, first_name, middle_name, birthdate, age, sex) VALUES ('TEST-0000000002', 'Ejemplo', 'Maria', 'Reyes', '1974-08-12', 16, 'Female')");
+        insertSectionEnrollment("TEST-0000000001", "1st", sectionId);
+        insertSectionEnrollment("TEST-0000000001", "2nd", sectionId);
+        insertSectionEnrollment("TEST-0000000002", "1st", sectionId);
+
+        List<ClasslistRecordDTO> classlist = new EnrollmentRepository().getClasslistRecords(conn, 11, sectionId);
+
+        assertEquals(2, classlist.size());
+    }
+
+    private void insertSectionEnrollment(String lrn, String semester, int sectionId) throws SQLException {
+        insertRow("INSERT INTO enrollments (student_lrn, section_id, sem_term, shs_track_id, shs_strand_id, school_year_id, grade_level, enrollment_status, date_enrolled, user_id) " +
+                "VALUES ('" + lrn + "', " + sectionId + ", '" + semester + "', " + trackId + ", " + strandId + ", " + schoolYearId + ", 11, 'Enrolled', '1990-06-01', " + userId + ")");
     }
 
     private void insertGrade12Enrollment(String status) throws SQLException {

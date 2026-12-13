@@ -29,6 +29,7 @@ public class ClasslistGeneratorController {
     @FXML private ComboBox<Integer> gradeLevelDropdown;
     @FXML private ComboBox<SectionDTO> sectionDropdown;
     @FXML private Button exportBtn, refreshBtn;
+    @FXML private Label noSectionsLabel;
 
     @FXML private TableView<ClasslistRecordViewModel> classlistTable;
     @FXML private TableColumn<ClasslistRecordViewModel, String> lrnCol, lastNameCol, firstNameCol, middleNameCol, sectionCol;
@@ -44,6 +45,9 @@ public class ClasslistGeneratorController {
         setupTable();
         setupLoadingState();
         setupRefreshButton();
+
+        noSectionsLabel.visibleProperty().bind(viewModel.noSectionsProperty());
+        noSectionsLabel.managedProperty().bind(viewModel.noSectionsProperty());
 
         exportBtn.disableProperty().bind(
                 Bindings.isEmpty(viewModel.getClasslist())
@@ -63,21 +67,14 @@ public class ClasslistGeneratorController {
 
         viewModel.loadClasslist()
                 .thenAccept(success -> {
-                    Platform.runLater(() -> {
-                        if (success) {
-                            NotificationHelper.showToast(
-                                    currentStage,
-                                    "Classlist loaded successfully!",
-                                    "success"
-                            );
-                        } else {
-                            NotificationHelper.showToast(
-                                    currentStage,
-                                    "Failed to load classlist.",
-                                    "error"
-                            );
-                        }
-                    });
+                    // A failed load already shows its own message
+                    if (success) {
+                        Platform.runLater(() -> NotificationHelper.showToast(
+                                currentStage,
+                                "Classlist loaded successfully!",
+                                "success"
+                        ));
+                    }
                 })
                 .exceptionally(ex -> {
                     Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
@@ -142,11 +139,11 @@ public class ClasslistGeneratorController {
 
     @FXML
     public void onRefresh(ActionEvent event) {
-        viewModel.loadClasslist();
+        viewModel.refresh();
     }
 
     public void setupDropdown() {
-        gradeLevelDropdown.disableProperty().bind(viewModel.sectionExistsProperty().not());
+        gradeLevelDropdown.disableProperty().bind(Bindings.isEmpty(viewModel.getSections()));
         sectionDropdown.setDisable(true);
 
         gradeLevelDropdown.setItems(FXCollections.observableArrayList(11, 12));
@@ -244,8 +241,21 @@ public class ClasslistGeneratorController {
         progressIndicator.setMaxSize(50, 50);
         progressIndicator.getStyleClass().add("progress-indicator");
 
-        Label emptyLabel = new Label("No records found.");
+        String failedMessage = "Couldn't load the list. Press Refresh to try again.";
+        Label emptyLabel = new Label();
+        emptyLabel.textProperty().bind(
+                Bindings.when(viewModel.loadFailedProperty())
+                        .then(failedMessage)
+                        .otherwise("No records found.")
+        );
         emptyLabel.getStyleClass().add("place-holder");
+
+        viewModel.loadFailedProperty().addListener((obs, wasFailed, isNowFailed) -> {
+            // No scene means the user has already left this screen
+            if (isNowFailed && classlistTable.getScene() != null) {
+                NotificationHelper.showToast(classlistTable.getScene().getWindow(), failedMessage, "error");
+            }
+        });
 
         classlistTable.placeholderProperty().bind(
                 Bindings.when(viewModel.loadingProperty())

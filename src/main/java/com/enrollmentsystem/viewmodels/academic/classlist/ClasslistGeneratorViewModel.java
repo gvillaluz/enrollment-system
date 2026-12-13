@@ -20,7 +20,8 @@ public class ClasslistGeneratorViewModel {
     private final IntegerProperty sectionId = new SimpleIntegerProperty();
     private final StringProperty sectionName = new SimpleStringProperty();
     private final BooleanProperty isLoading = new SimpleBooleanProperty(false);
-    private final BooleanProperty isSectionExists = new SimpleBooleanProperty();
+    private final BooleanProperty loadFailed = new SimpleBooleanProperty(false);
+    private final BooleanProperty noSections = new SimpleBooleanProperty(false);
     private final StringProperty schoolYear = new SimpleStringProperty();
 
     private final ObservableList<ClasslistRecordViewModel> classlist = FXCollections.observableArrayList();
@@ -30,44 +31,61 @@ public class ClasslistGeneratorViewModel {
     private final SectionService _secService = AppContext.getSectionService();
 
     public ClasslistGeneratorViewModel() {
-        sectionExists();
-        getSchoolYear();
+        loadSections();
     }
 
     public IntegerProperty gradeLevelProperty() { return gradeLevel; }
     public IntegerProperty sectionIdProperty() { return sectionId; }
     public StringProperty sectionNameProperty() { return sectionName; }
     public BooleanProperty loadingProperty() { return isLoading; }
-    public BooleanProperty sectionExistsProperty() { return isSectionExists; }
+    public BooleanProperty loadFailedProperty() { return loadFailed; }
+    public BooleanProperty noSectionsProperty() { return noSections; }
     public StringProperty schoolYearProperty() { return schoolYear; }
 
     public ObservableList<ClasslistRecordViewModel> getClasslist() { return classlist; }
     public ObservableList<SectionDTO> getSections() { return sections; }
 
-    private void sectionExists() {
-        _service.checkSectionsExists()
-                .thenAccept(exists -> {
-                    isSectionExists.set(exists);
-                    if (exists) {
-                        loadSections();
-                    }
-                });
+    public void refresh() {
+        // With no sections on screen, they failed to load or an Admin may have made them since
+        if (sections.isEmpty()) {
+            loadSections();
+        } else {
+            loadClasslist();
+        }
     }
 
-    private void getSchoolYear() {
+    private void loadSections() {
+        isLoading.set(true);
+        loadFailed.set(false);
+
+        // Only the export uses it. If the database is down, the section check below reports it
         _service.getActiveSchoolYear()
                 .thenAccept(this.schoolYear::set);
+
+        _service.checkSectionsExists()
+                .thenCompose(exists -> {
+                    if (exists) {
+                        return _secService.getAllSections();
+                    }
+                    return CompletableFuture.completedFuture(List.<SectionDTO>of());
+                })
+                .thenAccept(sectionDTOS -> Platform.runLater(() -> {
+                    sections.setAll(sectionDTOS);
+                    noSections.set(sectionDTOS.isEmpty());
+                    isLoading.set(false);
+                }))
+                .exceptionally(ex -> {
+                    Platform.runLater(this::showLoadFailed);
+                    return null;
+                });
     }
 
-    public void loadSections() {
-        _secService.getAllSections()
-                .thenAccept(sectionDTOS -> {
-                    if (!sectionDTOS.isEmpty()) {
-                        Platform.runLater(() -> {
-                            sections.setAll(sectionDTOS);
-                        });
-                    }
-                });
+    private void showLoadFailed() {
+        // The table only shows its message when it has no rows
+        classlist.clear();
+        noSections.set(false);
+        loadFailed.set(true);
+        isLoading.set(false);
     }
 
     public CompletableFuture<Boolean> loadClasslist() {
@@ -75,6 +93,7 @@ public class ClasslistGeneratorViewModel {
             return CompletableFuture.failedFuture(new IllegalArgumentException("Fields must not be empty."));
 
         isLoading.set(true);
+        loadFailed.set(false);
 
         return _service.getClasslistRecords(gradeLevel.get(), sectionId.get())
                 .thenApply(classlistRecordDTOS -> {
@@ -83,13 +102,15 @@ public class ClasslistGeneratorViewModel {
                                 .map(ClasslistRecordViewModel::new)
                                 .toList());
 
+                        // An older load may have failed while this one was running
+                        loadFailed.set(false);
                         isLoading.set(false);
                     });
 
                     return true;
                 })
                 .exceptionally(ex -> {
-                    Platform.runLater(() -> isLoading.set(false));
+                    Platform.runLater(this::showLoadFailed);
                     return false;
                 });
     }
@@ -98,6 +119,11 @@ public class ClasslistGeneratorViewModel {
         gradeLevel.set(0);
         sectionId.set(0);
         classlist.clear();
+
+        // Keep the failed message while the sections still haven't loaded
+        if (!sections.isEmpty()) {
+            loadFailed.set(false);
+        }
     }
 
     public CompletableFuture<Boolean> exportClasslist(File file) {
