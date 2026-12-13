@@ -25,9 +25,9 @@ No screen needed editing: the 56 calls in 15 files already say which type they a
 - `NotificationHelperTest` shows the three kinds of pop-up on a test window, with no database. Each of its tests was seen to fail on its own check.
 - The success and error boxes were photographed from a test window with the app's stylesheet.
 
-## Not yet checked
+## Checked in the running app
 
-In the running app (to be done by the user):
+Done by the user on 2026-12-13:
 
 - A success message after saving.
 - An error message with MySQL stopped in XAMPP.
