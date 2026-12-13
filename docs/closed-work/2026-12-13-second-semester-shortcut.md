@@ -1,6 +1,6 @@
 # Add Student: "Enroll for 2nd semester" shortcut (2026-12-13)
 
-Ticket: #34 (parent #27). Plan approved. **Status: implemented; saving not yet checked in the app.**
+Ticket: #34 (parent #27). Plan approved. **Status: implemented; successful save checked in the app, refusal message not yet confirmed.**
 
 ## Database
 
@@ -36,7 +36,12 @@ A temporary TestFX screen test (deleted, `target/` cleaned) ran against the loca
 - Popup from a Grade 11 row: title, locked LRN and semester, sex, track, strand and section filled in, still so after 4 seconds; Next reached step 3 with a Save button.
 - Look: the new icon matches the other three. At an 1100 wide test window some narrow columns are cut off, as they already were before; the wider minimum makes this slightly more so. Above about 1480 table width the column is sized by its share as before.
 
-Not checked (needs a save): a 2nd semester enrollment is added, the 1st is unchanged, a second try is refused and the popup stays open, a changed section is saved.
+Save check, done by the user on a made-up Grade 12 student; rows read before and after:
+
+- One 2nd semester enrollment was added (enrollments 2003 → 2004), with the same track and strand and the section picked in the popup.
+- The 1st semester enrollment is still 1st, Enrolled, with no section.
+- The activity log has one "Update" (the student) and one "Add" (the enrollment).
+- The user reported the repeat try done. There is still only one 2nd semester enrollment. The message and the popup staying open are not yet confirmed.
 
 ## Limits and found while reading (not changed)
 
@@ -51,7 +56,7 @@ AI-slop check (impeccable): the new icon comes from the same icon set, size and 
 
 ## Code review
 
-Standards: the console print of the LRN on Edit is against the "no student data in logs" rule (older line, left for the user to decide). The new flag was renamed to `isSecondSemesterShortcut`. Spec: nothing missing in the code and no extra behaviour; the save checks above are still open.
+Standards: the console print of the LRN on Edit is against the "no student data in logs" rule (older line, left for the user to decide). The new flag was renamed to `isSecondSemesterShortcut`. Spec: nothing missing in the code and no extra behaviour.
 
 ## Data contract
 
