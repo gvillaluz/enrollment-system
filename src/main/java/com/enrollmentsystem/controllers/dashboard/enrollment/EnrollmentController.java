@@ -431,6 +431,10 @@
             progressIndicator.setMaxSize(50, 50);
             progressIndicator.getStyleClass().add("progress-indicator");
 
+            String failedTitle = "Couldn't load the list.";
+            String failedHelp = "Press Refresh to try again.";
+            String failedMessage = failedTitle + " " + failedHelp;
+
             Label emptyTitle = new Label();
             emptyTitle.textProperty().bind(viewModel.emptyTitleProperty());
             Label emptyText = new Label();
@@ -441,11 +445,9 @@
             tryAgainBtn.getStyleClass().add("second-btn");
             tryAgainBtn.setOnAction(this::onRefresh);
             VBox failedBox = stateBox("fas-exclamation-circle",
-                    new Label("Couldn't load the list."), new Label("Press Refresh to try again."));
+                    new Label(failedTitle), new Label(failedHelp));
             failedBox.getStyleClass().add("failed");
             failedBox.getChildren().add(tryAgainBtn);
-
-            String failedMessage = "Couldn't load the list. Press Refresh to try again.";
 
             viewModel.loadFailedProperty().addListener((obs, wasFailed, isNowFailed) -> {
                 // No scene means the user has already left this screen
