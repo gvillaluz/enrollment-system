@@ -5,6 +5,7 @@ import com.enrollmentsystem.dtos.EnrollmentFormDTO;
 import com.enrollmentsystem.dtos.SectionDTO;
 import com.enrollmentsystem.dtos.StrandDTO;
 import com.enrollmentsystem.dtos.TrackDTO;
+import com.enrollmentsystem.enums.Semester;
 import com.enrollmentsystem.mappers.AcademicMapper;
 import com.enrollmentsystem.mappers.RequirementMapper;
 import com.enrollmentsystem.mappers.StudentMapper;
@@ -42,6 +43,7 @@ public class EnrollmentFormViewModel {
 
     public int gradeLevel;
     public boolean isEditing;
+    public boolean isSecondSemesterShortcut;
     private Runnable onSaveSuccess;
     private final EnrollmentService _service = AppContext.getEnrollmentService();
 
@@ -133,6 +135,14 @@ public class EnrollmentFormViewModel {
             requirementMap.values().forEach(vm -> vm.submittedProperty().set(false));
             isEditing = false;
         }
+    }
+
+    // A new enrollment filled in from the 1st semester one, so it is not an edit
+    public void setSecondSemesterData(EnrollmentFormDTO dto) {
+        // Set before the LRN is filled in, so the LRN auto-fill does not empty the form
+        isSecondSemesterShortcut = true;
+        dto.setSemester(Semester.SECOND);
+        fillForm(dto);
     }
 
     private void fillForm(EnrollmentFormDTO dto) {
