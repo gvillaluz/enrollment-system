@@ -2,6 +2,10 @@
 
 Parked or deferred work. Each item needs its own plan and approval before it starts.
 
+## Add Student
+
+- **Enroll for Grade 12 shortcut.** A row action that enrolls a Grade 11 student from the previous school year into Grade 12 of the active school year, already filled in, like the 2nd semester shortcut (#34). For now staff use "+ Add student": typing the LRN fills in the details (#33).
+
 ## Dashboard
 
 - **Semester-to-semester comparison.** Compare the active school year's 1st semester with the previous school year's 1st semester, so a comparison made in the middle of the year is fair. For now the dashboard only labels which semesters the active year's numbers cover.
