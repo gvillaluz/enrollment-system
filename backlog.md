@@ -17,3 +17,7 @@ Parked or deferred work. Each item needs its own plan and approval before it sta
 ## Student popup
 
 - **Edit loading screen (from #30).** Open the Edit popup at once with "Loading student…" and locked fields, fill it in when the student arrives, and close it with the usual red error message if loading fails. Skipped on 2026-12-13: with the database on the same computer, fetching a student took 10–40 ms. Build it if the database moves to another computer or Edit starts to feel slow.
+
+## Pop-up messages
+
+- **White pop-up box (from #46).** `DESIGN.md` says pop-up messages are white and 340 px wide, with normal-weight text and a small close icon. Today the success and error boxes are still solid green and red, and the close icon on the plain information box is hard to see. No ticket found for this.
