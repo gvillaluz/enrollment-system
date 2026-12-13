@@ -72,6 +72,8 @@ public class ClasslistGeneratorViewModel {
                 .thenAccept(sectionDTOS -> Platform.runLater(() -> {
                     sections.setAll(sectionDTOS);
                     noSections.set(sectionDTOS.isEmpty());
+                    // An older load may have failed while this one was running
+                    loadFailed.set(false);
                     isLoading.set(false);
                 }))
                 .exceptionally(ex -> {
