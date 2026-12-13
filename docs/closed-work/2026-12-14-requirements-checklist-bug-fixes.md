@@ -1,6 +1,6 @@
 # Requirements Checklist bug fixes (2026-12-14)
 
-Ticket: #53 (part of #44). Plan approved. **Implemented and automated checks passed. The checks in the running app are not done yet.**
+Ticket: #53 (part of #44). Plan approved. **Implemented and automated checks passed. In the running app, checks 1 to 4 passed; the checks with MySQL stopped are still to do.**
 
 ## What was done
 
@@ -19,14 +19,23 @@ Ticket: #53 (part of #44). Plan approved. **Implemented and automated checks pas
 - impeccable's AI-slop check on a picture of the failed-load screen: passed (one plain sentence).
 - Code review (standards and spec): fixed a tick that could disagree with the database after mixed results from quick clicks, a pop-up check that an older pop-up could satisfy, and a repeated block of code.
 
-## To check in the running app
+## Checked in the running app (2026-12-14)
 
-1. Requirements Checklist: the last page has students.
-2. Tick and untick a box, press Refresh, and see that the last choice stayed.
-3. Open a student's notes. Add, edit, resolve and undo a note. Try to add a note that is only spaces.
-4. Close the notes window and see that the badge on that row is right.
-5. Stop MySQL in XAMPP. Then: tick a box, save a note in an open notes window, click a notes icon, and press Refresh. Each should show its red message (after about 5 seconds).
-6. Start MySQL again and press Refresh.
+Done with Orca's screen control, signed in with a local test account, on the made-up student "Testcheck Ticket":
+
+- Page 140 is the last page and holds 11 students, matching the database (1,818 enrolled).
+- Ticked and unticked boxes stayed as chosen after Refresh, and the database matched.
+- A note was added, edited, resolved and undone, and the database matched each step.
+- A spaces-only note was not saved and showed "Type a note before saving."
+- After the notes window closed, the row's badge showed 1.
+
+The check left one test note (id 57) on that student, because the app cannot delete notes. It is still unresolved and BEEF is still ticked; both need putting back. The check also added Audit Trail entries.
+
+## Still to check
+
+1. Open the test student's notes, then stop MySQL in XAMPP. Save a note, resolve a note, close the window, tick a box, click the notes icon and press Refresh. Each should show its red message (after about 5 seconds).
+2. Start MySQL again and press Refresh. The list should come back.
+3. Put the test student back: resolve the note and untick BEEF.
 
 ## Limits
 
@@ -48,5 +57,6 @@ No tables or columns changed.
 
 ## Found, not fixed
 
+- Searching while on page 2 or later makes the table disappear until the search is cleared. The code before this ticket does the same. Parked in `backlog.md`.
 - The notes box has no length limit, but the database column holds 255 characters (read in the code, not tried).
 - Unused code already in the checklist: `RequirementRepository.searchRequirementsByStudentName` and `RequirementsSummaryViewModel.onChangeCheckbox`.
