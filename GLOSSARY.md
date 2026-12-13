@@ -61,3 +61,9 @@ _Avoid_: Dropouts (in code names)
 **Dropout rate**:
 The dropped student count out of everyone who started the school year (enrolled student count plus dropped student count), as a percentage.
 _Avoid_: Drop rate, attrition
+
+### Sections
+
+**Section**:
+A named group of students in one strand, with a room, for a whole school year. A student enrolled in both semesters stays in the same section and is counted once.
+_Avoid_: Class, block

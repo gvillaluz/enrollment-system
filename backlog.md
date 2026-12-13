@@ -21,3 +21,7 @@ Parked or deferred work. Each item needs its own plan and approval before it sta
 ## Pop-up messages
 
 - **White pop-up box (from #46).** `DESIGN.md` says pop-up messages are white and 340 px wide, with normal-weight text and a small close icon. Today the success and error boxes are still solid green and red, and the close icon on the plain information box is hard to see. No ticket found for this.
+
+## Manage Users
+
+- **Database rule for unique usernames (from #44).** The app will refuse a username that is already taken, but the database itself still allows two. A database rule would block it fully. It is a structure change, so the user makes it in the local database separately and then refreshes `docs/schema.sql`.
