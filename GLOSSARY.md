@@ -18,11 +18,29 @@ _Avoid_: Current year, open year
 The school year that started one year before the active school year.
 _Avoid_: Last year, prior year
 
+**Semester**:
+One of the two halves of a school year: the 1st semester and the 2nd semester.
+_Avoid_: Term, Sem
+
+### Students
+
+**Student**:
+A person the school enrolls. The word used everywhere except where DepEd form wording appears.
+_Avoid_: Learner (outside DepEd form wording), pupil, enrollee
+
+**Learner**:
+DepEd's word for a student, kept only where staff copy DepEd form wording: the LRN (Learner Reference Number), "Learner information" and "Returning learner (Balik-Aral)".
+_Avoid_: Learner anywhere else; use Student
+
 ### Enrollment
 
 **Enrollment**:
 One student's record of being enrolled in a grade level, track and strand for one semester of a school year.
 _Avoid_: Registration, admission
+
+**Duplicate enrollment**:
+Two enrollments of the same student for the same semester of the same school year, whatever their status (Enrolled, Dropped or Archived).
+_Avoid_: Double enrollment, re-enrollment
 
 **Enrolled student count**:
 The number of different students with an enrollment in a school year, each counted once, no matter how many semesters they are enrolled in. A student with a dropped enrollment in that school year is not counted. A student who is simply not enrolled again for the 2nd semester still counts as enrolled.

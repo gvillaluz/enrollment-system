@@ -1,0 +1,1892 @@
+{
+  ".github/workflows/compile.yml": {
+    "mtime": 1797129566.4426167,
+    "seen": 1797129591.3438668,
+    "ast_hash": "687c7b5b0f72159c4cd5a7761948985b",
+    "semantic_hash": ""
+  },
+  "mvnw": {
+    "mtime": 1797129566.4665523,
+    "seen": 1797129591.3438668,
+    "ast_hash": "16d8f11ed126757ad1cdf6cab5b7c006",
+    "semantic_hash": ""
+  },
+  "pom.xml": {
+    "mtime": 1797129566.4665523,
+    "seen": 1797129591.3438668,
+    "ast_hash": "b8ab2c15d750bd28b249d57789b1ea51",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/App.java": {
+    "mtime": 1797129566.47461,
+    "seen": 1797129591.3438668,
+    "ast_hash": "e8bd3ab35986e14d5fc349e3b3bad997",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/config/AppConfig.java": {
+    "mtime": 1797129566.47461,
+    "seen": 1797129591.3438668,
+    "ast_hash": "6889d698f0af4bc44a68868a8e39f3a9",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/config/AppContext.java": {
+    "mtime": 1797129566.47461,
+    "seen": 1797129591.3438668,
+    "ast_hash": "9172fbceb28973681c28191de6971538",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/controllers/base/BaseController.java": {
+    "mtime": 1797129566.47461,
+    "seen": 1797129591.3438668,
+    "ast_hash": "eba6c6e3d3fcbee0f5e4ea6f69e4e198",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/controllers/dashboard/academic/ClasslistGeneratorController.java": {
+    "mtime": 1797129566.47461,
+    "seen": 1797129591.3438668,
+    "ast_hash": "7e00b9dd3ef3c5d4ef44c33a330d7294",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/controllers/dashboard/academic/SYActivationModalController.java": {
+    "mtime": 1797129566.47461,
+    "seen": 1797129591.3438668,
+    "ast_hash": "434195eb52b5e7b818159e06012e25b5",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/controllers/dashboard/academic/SYFormController.java": {
+    "mtime": 1797129566.47461,
+    "seen": 1797129591.3438668,
+    "ast_hash": "d6a08b50dce1b304e934a7e9f85e8a8e",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/controllers/dashboard/academic/SYModuleController.java": {
+    "mtime": 1797129566.47461,
+    "seen": 1797129591.3438668,
+    "ast_hash": "74dbfd3e3f8b232b150d8c0fe104b453",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/controllers/dashboard/academic/SectionFormController.java": {
+    "mtime": 1797129566.47461,
+    "seen": 1797129591.3438668,
+    "ast_hash": "006fc92f88515f4667e52c7f35c110ea",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/controllers/dashboard/academic/SectionManagementController.java": {
+    "mtime": 1797129566.47461,
+    "seen": 1797129591.3438668,
+    "ast_hash": "252579853675ee6ed8b10ea08a13f8d5",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/controllers/dashboard/academic/StrandFormController.java": {
+    "mtime": 1797129566.47461,
+    "seen": 1797129591.3438668,
+    "ast_hash": "95f3876c2546d81ca87261d25eb8ce47",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/controllers/dashboard/academic/StrandManagementController.java": {
+    "mtime": 1797129566.4830375,
+    "seen": 1797129591.3438668,
+    "ast_hash": "e0a6e95f3b645efbad05196673348b67",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/controllers/dashboard/academic/TrackFormController.java": {
+    "mtime": 1797129566.4830375,
+    "seen": 1797129591.3438668,
+    "ast_hash": "5e28788aba810cbd1faf13cfd4412680",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/controllers/dashboard/academic/TrackManagementController.java": {
+    "mtime": 1797129566.4830375,
+    "seen": 1797129591.3438668,
+    "ast_hash": "275b0d8d8e200c48d5d1171787e2f972",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/controllers/dashboard/admin/ArchiveController.java": {
+    "mtime": 1797129566.4830375,
+    "seen": 1797129591.3438668,
+    "ast_hash": "7ac8b2fd3fe98fa41402361e34ad68f8",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/controllers/dashboard/admin/AuditController.java": {
+    "mtime": 1797129566.4830375,
+    "seen": 1797129591.3438668,
+    "ast_hash": "70341af27d7424b846aa44d1b7e018e1",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/controllers/dashboard/admin/UserFormController.java": {
+    "mtime": 1797129566.4830375,
+    "seen": 1797129591.3438668,
+    "ast_hash": "3731fd35592e50b6164b43523cf38de2",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/controllers/dashboard/admin/UserManagementController.java": {
+    "mtime": 1797129566.4830375,
+    "seen": 1797129591.3438668,
+    "ast_hash": "e6cee90758bf1ef8a1f3e8f03d1c9812",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/controllers/dashboard/core/DashboardController.java": {
+    "mtime": 1797129566.4877608,
+    "seen": 1797129591.3438668,
+    "ast_hash": "874a8730c93eeb6ff9ddcdf9763ffffd",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/controllers/dashboard/core/MainController.java": {
+    "mtime": 1797129566.4877608,
+    "seen": 1797129591.3438668,
+    "ast_hash": "0b505f65f9a8bab34ffa105b9f3b3ee8",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/controllers/dashboard/enrollment/BatchSectioningController.java": {
+    "mtime": 1797129566.4877608,
+    "seen": 1797129591.3438668,
+    "ast_hash": "de4bb9770bcdd61df6fdcd540faf749d",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/controllers/dashboard/enrollment/EnrollmentController.java": {
+    "mtime": 1797129566.4903805,
+    "seen": 1797129591.3438668,
+    "ast_hash": "d6f6995cc0930f2fd1ac18b5868db06d",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/controllers/dashboard/enrollment/EnrollmentFormController.java": {
+    "mtime": 1797129566.4903805,
+    "seen": 1797129591.3438668,
+    "ast_hash": "a044f11b259734cf20b69cc88b30470b",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/controllers/dashboard/enrollment/NoteItemController.java": {
+    "mtime": 1797129566.4903805,
+    "seen": 1797129591.3438668,
+    "ast_hash": "78ab994c87b05fbaa0d84721660bc439",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/controllers/dashboard/enrollment/NoteListCell.java": {
+    "mtime": 1797129566.4903805,
+    "seen": 1797129591.3438668,
+    "ast_hash": "25addb413f83eb210ee594ccfc091bd9",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/controllers/dashboard/enrollment/ReRunBatchController.java": {
+    "mtime": 1797129566.4903805,
+    "seen": 1797129591.3438668,
+    "ast_hash": "d054b38f3fec42cd809751dc147190b9",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/controllers/dashboard/enrollment/RequirementNoteController.java": {
+    "mtime": 1797129566.4903805,
+    "seen": 1797129591.3438668,
+    "ast_hash": "1a072185d72cbd3330084cd738f67efc",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/controllers/dashboard/enrollment/RequirementsController.java": {
+    "mtime": 1797129566.4903805,
+    "seen": 1797129591.3438668,
+    "ast_hash": "ff55ae4d63e0015aab509781c1500a8f",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/controllers/dashboard/enrollment/StudentRecordsController.java": {
+    "mtime": 1797129566.4903805,
+    "seen": 1797129591.3438668,
+    "ast_hash": "7a14c7fb05bffca873bd99f78ebda939",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/controllers/login/ChangeDefaultController.java": {
+    "mtime": 1797129566.4903805,
+    "seen": 1797129591.3438668,
+    "ast_hash": "075422648ff58ee3f3b84a7d5d32acb3",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/controllers/login/LoginController.java": {
+    "mtime": 1797129566.4903805,
+    "seen": 1797129591.3438668,
+    "ast_hash": "df3157e36fe87a842fbf5907cfec4eea",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/controllers/shared/ConfirmationModalController.java": {
+    "mtime": 1797129566.4994915,
+    "seen": 1797129591.3438668,
+    "ast_hash": "90e82fb40f8ba5bc60a86dfef35b4fb2",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/dtos/ArchiveDTO.java": {
+    "mtime": 1797129566.4994915,
+    "seen": 1797129591.3438668,
+    "ast_hash": "8bf12469fab1d7584f6631b8015509fc",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/dtos/AuditDTO.java": {
+    "mtime": 1797129566.4994915,
+    "seen": 1797129591.3438668,
+    "ast_hash": "95fc2d7f196bcd0cfefe6e1d48f3ad60",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/dtos/BatchAuditDTO.java": {
+    "mtime": 1797129566.4994915,
+    "seen": 1797129591.3438668,
+    "ast_hash": "4606ae270db869bab065a7ea50310bdc",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/dtos/BatchRecordDTO.java": {
+    "mtime": 1797129566.4994915,
+    "seen": 1797129591.3438668,
+    "ast_hash": "99dd7299e83af737a513bcd623e6667d",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/dtos/ClasslistRecordDTO.java": {
+    "mtime": 1797129566.4994915,
+    "seen": 1797129591.3438668,
+    "ast_hash": "2ffeea629a521a825ac0040a74e433fb",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/dtos/ComparisonDTO.java": {
+    "mtime": 1797129566.4994915,
+    "seen": 1797129591.3438668,
+    "ast_hash": "d9caf85158855c17adec1be141c85adb",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/dtos/DashboardDTO.java": {
+    "mtime": 1797129566.4994915,
+    "seen": 1797129591.3438668,
+    "ast_hash": "02a437061a0e9636db18d1798affd4ed",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/dtos/EnrollmentDTO.java": {
+    "mtime": 1797129566.4994915,
+    "seen": 1797129591.3438668,
+    "ast_hash": "a21f0d8b8790d1b801478a881ccccd99",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/dtos/EnrollmentFormDTO.java": {
+    "mtime": 1797129566.4994915,
+    "seen": 1797129591.3438668,
+    "ast_hash": "5608403a24e668f8c1c5b86b52333cab",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/dtos/EnrollmentSummaryDTO.java": {
+    "mtime": 1797129566.4994915,
+    "seen": 1797129591.3438668,
+    "ast_hash": "342267986fad878389dbbc46af36a521",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/dtos/LoginDTO.java": {
+    "mtime": 1797129566.506063,
+    "seen": 1797129591.3438668,
+    "ast_hash": "58fcef0dc63e3196366f57dfe3963aa5",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/dtos/RequirementNoteDTO.java": {
+    "mtime": 1797129566.506063,
+    "seen": 1797129591.3438668,
+    "ast_hash": "d8a5a4a6c3beb326f45f7946130f2721",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/dtos/RequirementSummaryDTO.java": {
+    "mtime": 1797129566.506063,
+    "seen": 1797129591.3438668,
+    "ast_hash": "b5003ff455d7e6a6b588586dde3b4b36",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/dtos/SchoolYearDTO.java": {
+    "mtime": 1797129566.5080745,
+    "seen": 1797129591.3438668,
+    "ast_hash": "0de86ac8fce0b1d449961d9eaa763eb8",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/dtos/SectionDTO.java": {
+    "mtime": 1797129566.5080745,
+    "seen": 1797129591.3438668,
+    "ast_hash": "40efb2cd2da2b36e5e2c7565e6502cb5",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/dtos/StrandCountDTO.java": {
+    "mtime": 1797129566.5080745,
+    "seen": 1797129591.3438668,
+    "ast_hash": "ee2810b79723a47604a0714da42d64a0",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/dtos/StrandDTO.java": {
+    "mtime": 1797129566.5080745,
+    "seen": 1797129591.3438668,
+    "ast_hash": "edd7dea3457d7bb00e7edff75723873f",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/dtos/StudentRecordDTO.java": {
+    "mtime": 1797129566.5080745,
+    "seen": 1797129591.3438668,
+    "ast_hash": "faa79ad881dac7b7534c2f26f02c04b8",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/dtos/StudentRequirementDTO.java": {
+    "mtime": 1797129566.5080745,
+    "seen": 1797129591.3438668,
+    "ast_hash": "db85292a5675baadeb54557504f9a5a9",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/dtos/TrackDTO.java": {
+    "mtime": 1797129566.5080745,
+    "seen": 1797129591.3438668,
+    "ast_hash": "681d0ef3bcc9e92da4c474bfa1380e69",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/dtos/UserDTO.java": {
+    "mtime": 1797129566.5080745,
+    "seen": 1797129591.3438668,
+    "ast_hash": "a8d09f4d316769fa6b37c75b44bed344",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/enums/AuditAction.java": {
+    "mtime": 1797129566.5080745,
+    "seen": 1797129591.3438668,
+    "ast_hash": "f52d7495b2bfaf7b5c1c0d240234f517",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/enums/AuditModule.java": {
+    "mtime": 1797129566.5080745,
+    "seen": 1797129591.3438668,
+    "ast_hash": "1802cf497aa0463ff675fecaac8e21be",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/enums/EnrollmentStatus.java": {
+    "mtime": 1797129566.5080745,
+    "seen": 1797129591.3438668,
+    "ast_hash": "674279c431e5e633107c79dd9b93e64e",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/enums/Gender.java": {
+    "mtime": 1797129566.5080745,
+    "seen": 1797129591.3438668,
+    "ast_hash": "7166f661fbe9a1d4ef1274de6700a868",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/enums/Role.java": {
+    "mtime": 1797129566.5080745,
+    "seen": 1797129591.3438668,
+    "ast_hash": "981a92059b22830e5cf5b7d291403283",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/enums/SchoolYearStatus.java": {
+    "mtime": 1797129566.5080745,
+    "seen": 1797129591.3438668,
+    "ast_hash": "6a513af81681cd79a5e5d14a43eab36c",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/enums/Semester.java": {
+    "mtime": 1797129566.5080745,
+    "seen": 1797129591.3438668,
+    "ast_hash": "98b61097677fc430064972849ff15431",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/enums/UserStatus.java": {
+    "mtime": 1797129566.515689,
+    "seen": 1797129591.3438668,
+    "ast_hash": "b732b520e06ecdf9ca19bcc307d0052a",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/mappers/AcademicMapper.java": {
+    "mtime": 1797129566.515689,
+    "seen": 1797129591.3438668,
+    "ast_hash": "5e9a8e943ab332289e86b6e7894ffde2",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/mappers/AuditLogBuilder.java": {
+    "mtime": 1797129566.515689,
+    "seen": 1797129591.3438668,
+    "ast_hash": "c030fd00704187cbdad8cec838121176",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/mappers/AuditMapper.java": {
+    "mtime": 1797129566.515689,
+    "seen": 1797129591.3438668,
+    "ast_hash": "8c7447152dd07e35dead964496b48a61",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/mappers/EnrollmentMapper.java": {
+    "mtime": 1797129566.5177143,
+    "seen": 1797129591.3438668,
+    "ast_hash": "1c8a5a8bcd8141e3e7f6a11212e23d7a",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/mappers/RequirementMapper.java": {
+    "mtime": 1797129566.5177143,
+    "seen": 1797129591.3438668,
+    "ast_hash": "9046550ccbc89329ec9f9b69e6480939",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/mappers/SchoolYearMapper.java": {
+    "mtime": 1797129566.5177143,
+    "seen": 1797129591.3438668,
+    "ast_hash": "99a0fbfbe8909a1457140b279ab87b5c",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/mappers/SectionMapper.java": {
+    "mtime": 1797129566.5197208,
+    "seen": 1797129591.3438668,
+    "ast_hash": "11714e3a935db820ad1ddf746169cee8",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/mappers/StrandMapper.java": {
+    "mtime": 1797129566.5197208,
+    "seen": 1797129591.3438668,
+    "ast_hash": "7fa1a9b1f5e3092950d9799231ba523f",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/mappers/StudentMapper.java": {
+    "mtime": 1797129566.5197208,
+    "seen": 1797129591.3438668,
+    "ast_hash": "c6748e35982e745ab1df6a9aee1b5d2d",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/mappers/TrackMapper.java": {
+    "mtime": 1797129566.5197208,
+    "seen": 1797129591.3438668,
+    "ast_hash": "49ee7211d672f5b0c5a62fdcd29972b0",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/mappers/UserMapper.java": {
+    "mtime": 1797129566.5197208,
+    "seen": 1797129591.3438668,
+    "ast_hash": "d9fabb27f723549ea481cb9df0dc9f69",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/models/AcademicInformation.java": {
+    "mtime": 1797129566.5217283,
+    "seen": 1797129591.3438668,
+    "ast_hash": "c965788a8edc5092324bb12ca8761bec",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/models/AuditLog.java": {
+    "mtime": 1797129566.5217283,
+    "seen": 1797129591.3438668,
+    "ast_hash": "7c6e37211b8b89c48946e7370ba41e9c",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/models/Enrollment.java": {
+    "mtime": 1797129566.5217283,
+    "seen": 1797129591.3438668,
+    "ast_hash": "f8874fffe505df01c95bd2706602911e",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/models/RequirementNote.java": {
+    "mtime": 1797129566.5217283,
+    "seen": 1797129591.3438668,
+    "ast_hash": "a75c39a4f122e891c310d6d055fd8bba",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/models/SchoolYear.java": {
+    "mtime": 1797129566.5217283,
+    "seen": 1797129591.3438668,
+    "ast_hash": "8897369d053d41a7ae223c0b8d06b142",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/models/Section.java": {
+    "mtime": 1797129566.5247495,
+    "seen": 1797129591.3438668,
+    "ast_hash": "8cb950e4f834c5a7016065d3ece044f2",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/models/Strand.java": {
+    "mtime": 1797129566.5247495,
+    "seen": 1797129591.3438668,
+    "ast_hash": "94b3bacd31b94c6410217d150d332dec",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/models/Student.java": {
+    "mtime": 1797129566.5247495,
+    "seen": 1797129591.3438668,
+    "ast_hash": "eeaeb66b60f452889f15c076d312bfda",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/models/StudentRequirement.java": {
+    "mtime": 1797129566.5247495,
+    "seen": 1797129591.3438668,
+    "ast_hash": "321fb5a1eb42c5edfff14ff1d7c3968e",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/models/Track.java": {
+    "mtime": 1797129566.5247495,
+    "seen": 1797129591.3438668,
+    "ast_hash": "3f0cf0f13abc331050703b790cbdfea6",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/models/User.java": {
+    "mtime": 1797129566.5247495,
+    "seen": 1797129591.3438668,
+    "ast_hash": "e3ad93ea348601c57f750d768b7862a8",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/models/UserSession.java": {
+    "mtime": 1797129566.5247495,
+    "seen": 1797129591.3438668,
+    "ast_hash": "1195f09267bad8f4a64cc8bbbca49104",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/repositories/AcademicRepository.java": {
+    "mtime": 1797129566.5247495,
+    "seen": 1797129591.3438668,
+    "ast_hash": "25805224295f1acc2f4071ed2b94c013",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/repositories/ArchiveRepository.java": {
+    "mtime": 1797129566.5247495,
+    "seen": 1797129591.3438668,
+    "ast_hash": "3c92d5e87867c68bf6cbfb0c3cf8a40f",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/repositories/AuditRepository.java": {
+    "mtime": 1797129566.5247495,
+    "seen": 1797129591.3438668,
+    "ast_hash": "a582a6c7a3e13ddb8f7e2fcbc8078c8a",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/repositories/BatchSectioningRepository.java": {
+    "mtime": 1797129566.5247495,
+    "seen": 1797129591.3438668,
+    "ast_hash": "1577c21a19c1e725b1c0b0b91217abce",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/repositories/DashboardRepository.java": {
+    "mtime": 1797129566.5247495,
+    "seen": 1797129591.3438668,
+    "ast_hash": "7dc87c0e374214e70327c2875ccd5deb",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/repositories/EnrollmentRepository.java": {
+    "mtime": 1797129566.5247495,
+    "seen": 1797129591.3438668,
+    "ast_hash": "25558c0ba58a4da11fc3c9f729bc71d1",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/repositories/RequirementRepository.java": {
+    "mtime": 1797129566.5321589,
+    "seen": 1797129591.3438668,
+    "ast_hash": "6df0410549e5b555076ccc419d7464bf",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/repositories/SchoolYearRepository.java": {
+    "mtime": 1797129566.5321589,
+    "seen": 1797129591.3438668,
+    "ast_hash": "50c2a0e20b2309df6529a718dc343d6b",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/repositories/SectionRepository.java": {
+    "mtime": 1797129566.5321589,
+    "seen": 1797129591.3438668,
+    "ast_hash": "6cecc8a0ef1d4776462ae3b22f824722",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/repositories/StrandRepository.java": {
+    "mtime": 1797129566.5321589,
+    "seen": 1797129591.3438668,
+    "ast_hash": "6f77891855e8189baf7dc6861c3d465a",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/repositories/StudentRepository.java": {
+    "mtime": 1797129566.5321589,
+    "seen": 1797129591.3438668,
+    "ast_hash": "5ecf35e212a91a508815004db5002364",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/repositories/TrackRepository.java": {
+    "mtime": 1797129566.5321589,
+    "seen": 1797129591.3438668,
+    "ast_hash": "f21c4cd7e14e0ca016bc9e36ffb3fe32",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/repositories/UserRepository.java": {
+    "mtime": 1797129566.5321589,
+    "seen": 1797129591.3438668,
+    "ast_hash": "15620dd60234f63a702dad2027a6e188",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/services/ArchiveService.java": {
+    "mtime": 1797129566.5321589,
+    "seen": 1797129591.3438668,
+    "ast_hash": "8da9bc8355bcade034712d74addc8edc",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/services/AuditService.java": {
+    "mtime": 1797129566.5375452,
+    "seen": 1797129591.3438668,
+    "ast_hash": "46730cc4310446de1c17a9cb008ba5c1",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/services/AuthService.java": {
+    "mtime": 1797129566.5375452,
+    "seen": 1797129591.3438668,
+    "ast_hash": "0e109ea71b7609a5a38b6d15ca75dfb0",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/services/BaseService.java": {
+    "mtime": 1797129566.5375452,
+    "seen": 1797129591.3438668,
+    "ast_hash": "e940614f061d44ffbae2aa164626d93d",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/services/BatchSectioningService.java": {
+    "mtime": 1797129566.5375452,
+    "seen": 1797129591.3438668,
+    "ast_hash": "93331a3943d877787932f4ed2154c63f",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/services/ClasslistService.java": {
+    "mtime": 1797129566.5375452,
+    "seen": 1797129591.3438668,
+    "ast_hash": "d0af725e84fe623cdb43477d4a9f1137",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/services/DashboardService.java": {
+    "mtime": 1797129566.5375452,
+    "seen": 1797129591.3438668,
+    "ast_hash": "8f1b0304495ac060ea9b6e2b9079bb6a",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/services/EnrollmentService.java": {
+    "mtime": 1797129566.5375452,
+    "seen": 1797129591.3438668,
+    "ast_hash": "c8b5eeae97b32d85f2604100bfc3f18b",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/services/RequirementService.java": {
+    "mtime": 1797129566.5375452,
+    "seen": 1797129591.3438668,
+    "ast_hash": "e65216d6cb66aade544c6853d2c7bbd7",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/services/SchoolYearService.java": {
+    "mtime": 1797129566.5375452,
+    "seen": 1797129591.3438668,
+    "ast_hash": "6ce88bcf32ef70b068d5ea96ee9c0107",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/services/SectionService.java": {
+    "mtime": 1797129566.5375452,
+    "seen": 1797129591.3438668,
+    "ast_hash": "820ab2274a31cecd3f9f1d0536c1ad6e",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/services/StrandService.java": {
+    "mtime": 1797129566.5375452,
+    "seen": 1797129591.3438668,
+    "ast_hash": "efc242d09923c381cceb8f8ef880e871",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/services/StudentService.java": {
+    "mtime": 1797129566.5375452,
+    "seen": 1797129591.3438668,
+    "ast_hash": "13e093962d6dd36804f79021da4150d2",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/services/TrackService.java": {
+    "mtime": 1797129566.5375452,
+    "seen": 1797129591.3438668,
+    "ast_hash": "11af6669f7a8413bb2171be56ae831df",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/services/UserService.java": {
+    "mtime": 1797129566.5375452,
+    "seen": 1797129591.3438668,
+    "ast_hash": "c46b8998a85dfd726beb9e41a1ec35eb",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/utils/DatabaseConnection.java": {
+    "mtime": 1797129566.5375452,
+    "seen": 1797129591.3438668,
+    "ast_hash": "9e1f8b807d16f03faf5fe5f5889a4fa1",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/utils/DateFormatter.java": {
+    "mtime": 1797129566.5375452,
+    "seen": 1797129591.3438668,
+    "ast_hash": "709769e6046a938812db3d59e6972868",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/utils/ExcelHelper.java": {
+    "mtime": 1797129566.5375452,
+    "seen": 1797129591.3438668,
+    "ast_hash": "3151a1ab582a4bd9baf56de297971233",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/utils/ModernDatePickerSkin.java": {
+    "mtime": 1797129566.5486689,
+    "seen": 1797129591.3438668,
+    "ast_hash": "d02df2bb1a355b4739bb2f64419faf74",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/utils/NotificationHelper.java": {
+    "mtime": 1797129566.5486689,
+    "seen": 1797129591.3438668,
+    "ast_hash": "00efc99911839265ce00ba2e88f441c5",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/utils/PasswordHasher.java": {
+    "mtime": 1797129566.5486689,
+    "seen": 1797129591.3438668,
+    "ast_hash": "c44951a5303f1c042ccae10e48cd6317",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/utils/Scroll.java": {
+    "mtime": 1797129566.5486689,
+    "seen": 1797129591.3438668,
+    "ast_hash": "c2099fd43dde4966152a7e19719e29d4",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/utils/StringFormatter.java": {
+    "mtime": 1797129566.5486689,
+    "seen": 1797129591.3438668,
+    "ast_hash": "3f2657cadf667f0f265697c91a98d82e",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/utils/ValidationHelper.java": {
+    "mtime": 1797129566.5486689,
+    "seen": 1797129591.3438668,
+    "ast_hash": "5aa0a1348b77d535f9c33a625b9b8644",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/utils/ViewNavigator.java": {
+    "mtime": 1797129566.5486689,
+    "seen": 1797129591.3438668,
+    "ast_hash": "750ee7b79215f7fec2dbb15e07a41f28",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/utils/filters/ArchiveFilter.java": {
+    "mtime": 1797129566.5486689,
+    "seen": 1797129591.3438668,
+    "ast_hash": "5c4e172acfbbfa73b671335f653f9510",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/utils/filters/AuditFilter.java": {
+    "mtime": 1797129566.5536437,
+    "seen": 1797129591.3438668,
+    "ast_hash": "716c8cdd76be9130918d9a7590b04a9d",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/utils/filters/ModalConfig.java": {
+    "mtime": 1797129566.5536437,
+    "seen": 1797129591.3438668,
+    "ast_hash": "fd2d4cc12070d28de65bd04d25ac6fa0",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/utils/filters/StudentFilter.java": {
+    "mtime": 1797129566.5536437,
+    "seen": 1797129591.3438668,
+    "ast_hash": "f16638d4d6304f6934f85af0ca7d095b",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/viewmodels/academic/classlist/ClasslistGeneratorViewModel.java": {
+    "mtime": 1797129566.5536437,
+    "seen": 1797129591.3438668,
+    "ast_hash": "d897a00fadbf171c2beaabc061643efe",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/viewmodels/academic/classlist/ClasslistRecordViewModel.java": {
+    "mtime": 1797129566.5536437,
+    "seen": 1797129591.3438668,
+    "ast_hash": "8b0d93cb0bf9e462d547371996448a49",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/viewmodels/academic/schoolyear/SchoolYearFormViewModel.java": {
+    "mtime": 1797129566.5536437,
+    "seen": 1797129591.3438668,
+    "ast_hash": "5efb814721fcf5b09878d3c7eb1b58a4",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/viewmodels/academic/schoolyear/SchoolYearModuleViewModel.java": {
+    "mtime": 1797129566.5536437,
+    "seen": 1797129591.3438668,
+    "ast_hash": "089d26043c58b6a9dd77cef461b38ca4",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/viewmodels/academic/schoolyear/SchoolYearViewModel.java": {
+    "mtime": 1797129566.5536437,
+    "seen": 1797129591.3438668,
+    "ast_hash": "91712ef4b98d657d8e5f81660fc4c7d8",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/viewmodels/academic/section/SectionFormViewModel.java": {
+    "mtime": 1797129566.5536437,
+    "seen": 1797129591.3438668,
+    "ast_hash": "5a5e66a919ff776318bf89123a37511d",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/viewmodels/academic/section/SectionManagementViewModel.java": {
+    "mtime": 1797129566.5536437,
+    "seen": 1797129591.3438668,
+    "ast_hash": "bac0842127c82183ed279bb513a8a98b",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/viewmodels/academic/section/SectionViewModel.java": {
+    "mtime": 1797129566.5536437,
+    "seen": 1797129591.3438668,
+    "ast_hash": "0bf7b6c02c4ed16bda2a5125fe448fba",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/viewmodels/academic/strand/StrandFormViewModel.java": {
+    "mtime": 1797129566.5536437,
+    "seen": 1797129591.3438668,
+    "ast_hash": "9e71505d2b8d07516a92532009e31780",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/viewmodels/academic/strand/StrandManagementViewModel.java": {
+    "mtime": 1797129566.5536437,
+    "seen": 1797129591.3438668,
+    "ast_hash": "e2f115038fb345fb2a95dccac6b05261",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/viewmodels/academic/strand/StrandViewModel.java": {
+    "mtime": 1797129566.5536437,
+    "seen": 1797129591.3438668,
+    "ast_hash": "53b1cd3ad3a07bfd3db02617789c16f8",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/viewmodels/academic/track/TrackFormViewModel.java": {
+    "mtime": 1797129566.5536437,
+    "seen": 1797129591.3438668,
+    "ast_hash": "1dad8d0f235bc68b83e2232a3b331f7c",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/viewmodels/academic/track/TrackManagementViewModel.java": {
+    "mtime": 1797129566.5649617,
+    "seen": 1797129591.3438668,
+    "ast_hash": "ddc65bd9cc27d9c8fdee0a4965b66c11",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/viewmodels/academic/track/TrackViewModel.java": {
+    "mtime": 1797129566.5649617,
+    "seen": 1797129591.3438668,
+    "ast_hash": "977675b7d35cf6f7cb6b25454504afde",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/viewmodels/admin/archive/ArchiveRecordsViewModel.java": {
+    "mtime": 1797129566.566527,
+    "seen": 1797129591.3438668,
+    "ast_hash": "9e2223632428239974a953f31e4cf4af",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/viewmodels/admin/archive/ArchiveViewModel.java": {
+    "mtime": 1797129566.566527,
+    "seen": 1797129591.3438668,
+    "ast_hash": "2c23b8c7874527072061be86ee4556a2",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/viewmodels/admin/audit/AuditTrailViewModel.java": {
+    "mtime": 1797129566.566527,
+    "seen": 1797129591.3438668,
+    "ast_hash": "eb8216d9b37827211f9c9d5e7e0f8b7a",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/viewmodels/admin/audit/AuditViewModel.java": {
+    "mtime": 1797129566.5693114,
+    "seen": 1797129591.3438668,
+    "ast_hash": "7bac614723973eeade5e19f54ae031b9",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/viewmodels/admin/user/UserFormViewModel.java": {
+    "mtime": 1797129566.5693114,
+    "seen": 1797129591.3438668,
+    "ast_hash": "4f2bdef57967d501b96127796623b6fc",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/viewmodels/admin/user/UserManagementViewModel.java": {
+    "mtime": 1797129566.5693114,
+    "seen": 1797129591.3438668,
+    "ast_hash": "f2a11d6055282043af42e9e928aa8255",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/viewmodels/admin/user/UserViewModel.java": {
+    "mtime": 1797129566.571468,
+    "seen": 1797129591.3438668,
+    "ast_hash": "5d9a8517218e5b01916ea5266599295d",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/viewmodels/core/ComparisonStatViewModel.java": {
+    "mtime": 1797129566.571468,
+    "seen": 1797129591.3438668,
+    "ast_hash": "e21c2fb1181a6377ed9255f093292e70",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/viewmodels/core/DashboardViewModel.java": {
+    "mtime": 1797129566.571468,
+    "seen": 1797129591.3438668,
+    "ast_hash": "e01539e2627e6d5e9d2d4c57a565e076",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/viewmodels/core/MainViewModel.java": {
+    "mtime": 1797129566.571468,
+    "seen": 1797129591.3438668,
+    "ast_hash": "07dfd6119699b2df7662136cd2009d53",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/viewmodels/core/StrandBarViewModel.java": {
+    "mtime": 1797129566.571468,
+    "seen": 1797129591.3438668,
+    "ast_hash": "fc7ca6cdac947c24ceab0fee6e42bcf5",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/viewmodels/core/TrackBarsViewModel.java": {
+    "mtime": 1797129566.571468,
+    "seen": 1797129591.3438668,
+    "ast_hash": "12fba0a07b3c0db4a2ff6819112c094d",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/viewmodels/enrollment/addstudent/AcademicInformationViewModel.java": {
+    "mtime": 1797129566.571468,
+    "seen": 1797129591.3438668,
+    "ast_hash": "48b58a2aa91a8a5a788e95989b430dcd",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/viewmodels/enrollment/addstudent/EnrollmentFormViewModel.java": {
+    "mtime": 1797129566.571468,
+    "seen": 1797129591.3438668,
+    "ast_hash": "3f6a8c9ae5e9d7ab73c7a65427c281d3",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/viewmodels/enrollment/addstudent/EnrollmentSummaryViewModel.java": {
+    "mtime": 1797129566.571468,
+    "seen": 1797129591.3438668,
+    "ast_hash": "b88f01dca0a431fbab03692189f790e0",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/viewmodels/enrollment/addstudent/EnrollmentViewModel.java": {
+    "mtime": 1797129566.571468,
+    "seen": 1797129591.3438668,
+    "ast_hash": "49b9b093a623d320978ed8f90f66f082",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/viewmodels/enrollment/addstudent/LearnerInformationViewModel.java": {
+    "mtime": 1797129566.571468,
+    "seen": 1797129591.3438668,
+    "ast_hash": "4a7d479f52c742a47e2f8c918c96bacb",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/viewmodels/enrollment/batchsectioning/BatchSectioningViewModel.java": {
+    "mtime": 1797129566.571468,
+    "seen": 1797129591.3438668,
+    "ast_hash": "2173d5788cd1ffefe93f6d2882c5e043",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/viewmodels/enrollment/requirements/NoteViewModel.java": {
+    "mtime": 1797129566.5814102,
+    "seen": 1797129591.3438668,
+    "ast_hash": "4fc1369b1f6aff4ebca0067105a50ded",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/viewmodels/enrollment/requirements/RequirementNoteViewModel.java": {
+    "mtime": 1797129566.5814102,
+    "seen": 1797129591.3438668,
+    "ast_hash": "35da7daf2bd00565bd809622923f5ff2",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/viewmodels/enrollment/requirements/RequirementsChecklistViewModel.java": {
+    "mtime": 1797129566.5814102,
+    "seen": 1797129591.3438668,
+    "ast_hash": "726b692abbe8f4836f93b7e0dde608a2",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/viewmodels/enrollment/requirements/RequirementsSummaryViewModel.java": {
+    "mtime": 1797129566.5814102,
+    "seen": 1797129591.3438668,
+    "ast_hash": "80855c6008d727949e638970f6772141",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/viewmodels/enrollment/requirements/StudentRequirementViewModel.java": {
+    "mtime": 1797129566.5814102,
+    "seen": 1797129591.3438668,
+    "ast_hash": "a56dc6b86cad1dc2346c26e8ae4ade8f",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/viewmodels/enrollment/student/RecordViewModel.java": {
+    "mtime": 1797129566.5814102,
+    "seen": 1797129591.3438668,
+    "ast_hash": "07535b1b7f52266f15ff8fc8b5d1b5f1",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/viewmodels/enrollment/student/StudentRecordViewModel.java": {
+    "mtime": 1797129566.5850341,
+    "seen": 1797129591.3438668,
+    "ast_hash": "df333ec60bdba4ec813db7f7871bf17c",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/viewmodels/enrollment/student/StudentViewModel.java": {
+    "mtime": 1797129566.5850341,
+    "seen": 1797129591.3438668,
+    "ast_hash": "e49e27c2462544002386395ddb7a720a",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/viewmodels/login/ChangeDefaultViewModel.java": {
+    "mtime": 1797129566.5850341,
+    "seen": 1797129591.3438668,
+    "ast_hash": "6344d83d99dddb1332836d4d2c71d422",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/enrollmentsystem/viewmodels/login/LoginViewModel.java": {
+    "mtime": 1797129566.5850341,
+    "seen": 1797129591.3438668,
+    "ast_hash": "c74f47664482403bcc0e79a126816624",
+    "semantic_hash": ""
+  },
+  "src/main/java/module-info.java": {
+    "mtime": 1797129566.5850341,
+    "seen": 1797129591.3438668,
+    "ast_hash": "317e7904254d5bc6d2545fdd09885867",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/styles/academic/classlistgenerator.css": {
+    "mtime": 1797129566.6038468,
+    "seen": 1797129591.3438668,
+    "ast_hash": "5cd588594cba63584bd815334d5f6ab1",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/styles/academic/managesections.css": {
+    "mtime": 1797129566.6038468,
+    "seen": 1797129591.3438668,
+    "ast_hash": "df1ef1349344ab9ebf08ebb1ca3fce61",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/styles/academic/managestrands.css": {
+    "mtime": 1797129566.605855,
+    "seen": 1797129591.3438668,
+    "ast_hash": "9f610ab1366d907f5ee208f4ca0f2bb6",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/styles/academic/managetracks.css": {
+    "mtime": 1797129566.605855,
+    "seen": 1797129591.3438668,
+    "ast_hash": "00b00515d4e727f33a442e768d75bd7b",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/styles/academic/schoolyearmodule.css": {
+    "mtime": 1797129566.605855,
+    "seen": 1797129591.3438668,
+    "ast_hash": "c11a109751081b288edce07d7c737c95",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/styles/admin/archivedrecords.css": {
+    "mtime": 1797129566.6078658,
+    "seen": 1797129591.3438668,
+    "ast_hash": "99fe0795dd8f82de93270b78dbcce819",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/styles/admin/audittrail.css": {
+    "mtime": 1797129566.6078658,
+    "seen": 1797129591.3438668,
+    "ast_hash": "81705c846961980dae5872da9bc78efd",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/styles/admin/manageusers.css": {
+    "mtime": 1797129566.6078658,
+    "seen": 1797129591.3438668,
+    "ast_hash": "ee128addcf1e366c1216babbf7239977",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/styles/core/dashboard.css": {
+    "mtime": 1797129566.609878,
+    "seen": 1797129591.3438668,
+    "ast_hash": "250a52f41753ea636caee943e349dcc3",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/styles/core/main.css": {
+    "mtime": 1797129566.609878,
+    "seen": 1797129591.3438668,
+    "ast_hash": "1a8cc41683c90a164b18116427e6b4f7",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/styles/enrollment/enrollment.css": {
+    "mtime": 1797129566.609878,
+    "seen": 1797129591.3438668,
+    "ast_hash": "4c75c13fe6f25de55004d90300496cc2",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/styles/enrollment/enrollmentform.css": {
+    "mtime": 1797129566.609878,
+    "seen": 1797129591.3438668,
+    "ast_hash": "ad5c726feeabda14e389893337f485d0",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/styles/enrollment/noteitem.css": {
+    "mtime": 1797129566.609878,
+    "seen": 1797129591.3438668,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/styles/enrollment/requirementnote.css": {
+    "mtime": 1797129566.609878,
+    "seen": 1797129591.3438668,
+    "ast_hash": "a6085f31b72302adaab47536c8dcfcb7",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/styles/enrollment/requirementschecklist.css": {
+    "mtime": 1797129566.609878,
+    "seen": 1797129591.3438668,
+    "ast_hash": "d0042d9a53015e3e642a02b0f8761bae",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/styles/enrollment/runbatchsectioning.css": {
+    "mtime": 1797129566.6140978,
+    "seen": 1797129591.3438668,
+    "ast_hash": "6fbab25976155f599e961b3dcf07d0dd",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/styles/enrollment/studentrecords.css": {
+    "mtime": 1797129566.6140978,
+    "seen": 1797129591.3438668,
+    "ast_hash": "631bc8d028cbea2ad8136a448c8859c2",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/styles/login/login.css": {
+    "mtime": 1797129566.6140978,
+    "seen": 1797129591.3438668,
+    "ast_hash": "671abf071ff115acac5d430b1d7bb447",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/styles/shared/confirm-modal.css": {
+    "mtime": 1797129566.6165328,
+    "seen": 1797129591.3438668,
+    "ast_hash": "c92faa74af580f3d3a5eb61916900337",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/styles/shared/form.css": {
+    "mtime": 1797129566.6165328,
+    "seen": 1797129591.3438668,
+    "ast_hash": "2d635cfd237e140e913f9e79b3ae33d7",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/styles/shared/modal.css": {
+    "mtime": 1797129566.6165328,
+    "seen": 1797129591.3438668,
+    "ast_hash": "eebd5389017e9dc014c6b3b8095d6179",
+    "semantic_hash": ""
+  },
+  "src/test/java/com/enrollmentsystem/controllers/login/LoginScreenTest.java": {
+    "mtime": 1797129566.641775,
+    "seen": 1797129591.3438668,
+    "ast_hash": "468bf281ea57497c70f1130a9f9fe57d",
+    "semantic_hash": ""
+  },
+  "src/test/java/com/enrollmentsystem/mappers/EnrollmentMapperTest.java": {
+    "mtime": 1797129566.641775,
+    "seen": 1797129591.3438668,
+    "ast_hash": "931da51227026dce6ff9e10b89eb32bf",
+    "semantic_hash": ""
+  },
+  "src/test/java/com/enrollmentsystem/repositories/ArchiveRepositoryTest.java": {
+    "mtime": 1797129566.6437972,
+    "seen": 1797129591.3438668,
+    "ast_hash": "3e2b2bb731a1c4b0b1ebd91beebd2dc9",
+    "semantic_hash": ""
+  },
+  "src/test/java/com/enrollmentsystem/repositories/DashboardRepositoryTest.java": {
+    "mtime": 1797129566.6437972,
+    "seen": 1797129591.3438668,
+    "ast_hash": "b4062e37c0b4eb553261242b92c31e7a",
+    "semantic_hash": ""
+  },
+  "src/test/java/com/enrollmentsystem/repositories/EnrollmentRepositoryTest.java": {
+    "mtime": 1797129566.6437972,
+    "seen": 1797129591.3438668,
+    "ast_hash": "599fb4c64be0e3ec4af25437b9dec745",
+    "semantic_hash": ""
+  },
+  "src/test/java/com/enrollmentsystem/viewmodels/core/DashboardViewModelTest.java": {
+    "mtime": 1797129566.6480534,
+    "seen": 1797129591.3438668,
+    "ast_hash": "32b19cc865daccb40d843689e6d83d51",
+    "semantic_hash": ""
+  },
+  ".claude/skills/app-check/SKILL.md": {
+    "mtime": 1797129566.3857188,
+    "seen": 1797129591.3438668,
+    "ast_hash": "1fe485bcd91cf21af9aad8f41a821038",
+    "semantic_hash": ""
+  },
+  ".claude/skills/concurrency-review/SKILL.md": {
+    "mtime": 1797129566.3920355,
+    "seen": 1797129591.3438668,
+    "ast_hash": "c218ae57d7a5e6acfcf91cf4d0c43530",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/NOTICE.md": {
+    "mtime": 1797129566.3920355,
+    "seen": 1797129591.3438668,
+    "ast_hash": "241487998922615f86d06c7c66f8b6ec",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/SKILL.md": {
+    "mtime": 1797129566.3946495,
+    "seen": 1797129591.3438668,
+    "ast_hash": "8798841a691ce0e08502e97223d892da",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/adapt.md": {
+    "mtime": 1797129566.3957102,
+    "seen": 1797129591.3438668,
+    "ast_hash": "2c3ae79cad76fd84a569674e63be1073",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/adapt.native.md": {
+    "mtime": 1797129566.3957102,
+    "seen": 1797129591.3438668,
+    "ast_hash": "e0dbfc9a2bc5f263154a07ad90586e09",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/android.md": {
+    "mtime": 1797129566.3957102,
+    "seen": 1797129591.3438668,
+    "ast_hash": "23f1706399d0efe4093f98c8df19edb8",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/animate.md": {
+    "mtime": 1797129566.3957102,
+    "seen": 1797129591.3438668,
+    "ast_hash": "0b7851d90b579c2f1de03ed71d6f75ee",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/audit.md": {
+    "mtime": 1797129566.3957102,
+    "seen": 1797129591.3438668,
+    "ast_hash": "5e60427ad7b6a655841f3ab1ec59a2a6",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/audit.native.md": {
+    "mtime": 1797129566.3957102,
+    "seen": 1797129591.3438668,
+    "ast_hash": "f5062d40bd6d3f39b97313c4e5bc44c2",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/bolder.md": {
+    "mtime": 1797129566.3957102,
+    "seen": 1797129591.3438668,
+    "ast_hash": "1ee9b966e6b32bbdda96916799eb0510",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/clarify.md": {
+    "mtime": 1797129566.3957102,
+    "seen": 1797129591.3438668,
+    "ast_hash": "3763b3dbb5e5d9f00b4d82f00664e3b4",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/colorize.md": {
+    "mtime": 1797129566.4010563,
+    "seen": 1797129591.3438668,
+    "ast_hash": "8ce0379650affa0d86fcd85c5b10379a",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/component-review.md": {
+    "mtime": 1797129566.4010563,
+    "seen": 1797129591.3438668,
+    "ast_hash": "8976259275a4ad618cf6ca0211f80c2b",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/craft-floor.md": {
+    "mtime": 1797129566.4010563,
+    "seen": 1797129591.3438668,
+    "ast_hash": "9a4abe4de933378e0b892bc6a2f1582f",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/craft.md": {
+    "mtime": 1797129566.4010563,
+    "seen": 1797129591.3438668,
+    "ast_hash": "d27896066a5b2752e31873c3772e2803",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/critique-rubric.md": {
+    "mtime": 1797129566.4010563,
+    "seen": 1797129591.3438668,
+    "ast_hash": "532880edadfdb78bcab2e67fdf6eb113",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/critique.md": {
+    "mtime": 1797129566.4010563,
+    "seen": 1797129591.3438668,
+    "ast_hash": "18ef82b73fbaee848c04052fbba389b2",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/degraded/asset-producer.md": {
+    "mtime": 1797129566.4010563,
+    "seen": 1797129591.3438668,
+    "ast_hash": "331f480d22481f5ee4b215602ac963d5",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/degraded/documenter.md": {
+    "mtime": 1797129566.4010563,
+    "seen": 1797129591.3438668,
+    "ast_hash": "cfeda6738b453216b34ea79f336deed4",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/degraded/finish-reviewer.md": {
+    "mtime": 1797129566.4010563,
+    "seen": 1797129591.3438668,
+    "ast_hash": "9b55aa3b0d29139ce7696fa85ceb4ff0",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/degraded/manual-edit-applier.md": {
+    "mtime": 1797129566.4010563,
+    "seen": 1797129591.3438668,
+    "ast_hash": "8f5abf098ebf689cc632a124113728c0",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/degraded/motion-reviewer.md": {
+    "mtime": 1797129566.4010563,
+    "seen": 1797129591.3438668,
+    "ast_hash": "656a7319d4221a9457eef09b9f9d3165",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/delight.md": {
+    "mtime": 1797129566.4010563,
+    "seen": 1797129591.3438668,
+    "ast_hash": "a32b99a19de5c15fa3df42f6f01396d5",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/distill.md": {
+    "mtime": 1797129566.4010563,
+    "seen": 1797129591.3438668,
+    "ast_hash": "80f161166fe08ddca9101f05ef51a949",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/doctor.md": {
+    "mtime": 1797129566.4104,
+    "seen": 1797129591.3438668,
+    "ast_hash": "d1bf649ce0671dec8025d28b37b988ff",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/document.md": {
+    "mtime": 1797129566.4104,
+    "seen": 1797129591.3438668,
+    "ast_hash": "2e142e8855f9e64b72d47bbaa2c94623",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/extract.md": {
+    "mtime": 1797129566.4124243,
+    "seen": 1797129591.3438668,
+    "ast_hash": "ada29fe12b5e8f56409c63993b2e47b0",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/generate.md": {
+    "mtime": 1797129566.4124243,
+    "seen": 1797129591.3438668,
+    "ast_hash": "6cfafdbe790c04aedabb491513659011",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/harden.md": {
+    "mtime": 1797129566.4124243,
+    "seen": 1797129591.3438668,
+    "ast_hash": "523bd21a4a6de343fa4da833a716174c",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/hooks.md": {
+    "mtime": 1797129566.4124243,
+    "seen": 1797129591.3438668,
+    "ast_hash": "0ed21a18c683d25d4125a6ceea3f578c",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/init.md": {
+    "mtime": 1797129566.4160478,
+    "seen": 1797129591.3438668,
+    "ast_hash": "60092fcd2849f8320c3123a789c49380",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/ios.md": {
+    "mtime": 1797129566.4160478,
+    "seen": 1797129591.3438668,
+    "ast_hash": "91ad1ec9152100168db6ec1079c0ad6b",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/layout.md": {
+    "mtime": 1797129566.4175634,
+    "seen": 1797129591.3438668,
+    "ast_hash": "69b841300c38897eae3e89d1bf7b1caf",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/live-setup.md": {
+    "mtime": 1797129566.4175634,
+    "seen": 1797129591.3438668,
+    "ast_hash": "a16064f8721f03da9311d1fcbd555055",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/live.md": {
+    "mtime": 1797129566.4175634,
+    "seen": 1797129591.3438668,
+    "ast_hash": "b36c04d599315563e365b43f464e4267",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/mode-operate.md": {
+    "mtime": 1797129566.4175634,
+    "seen": 1797129591.3438668,
+    "ast_hash": "a45e62e783aba3f0e096975c87b90635",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/mode-persuade.md": {
+    "mtime": 1797129566.4175634,
+    "seen": 1797129591.3438668,
+    "ast_hash": "7edde066e47e10064df70747ecd4a3d7",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/mode-read.md": {
+    "mtime": 1797129566.4175634,
+    "seen": 1797129591.3438668,
+    "ast_hash": "f79c4fea9de2c26da6d3bc7d78bc98dd",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/new-work-comp.md": {
+    "mtime": 1797129566.4175634,
+    "seen": 1797129591.3438668,
+    "ast_hash": "71cbfc504c359c158883470e3d024a8f",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/new-work-world.md": {
+    "mtime": 1797129566.4175634,
+    "seen": 1797129591.3438668,
+    "ast_hash": "d7a5c3d3679e633d3f782457d8a088ce",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/new-work.md": {
+    "mtime": 1797129566.4246278,
+    "seen": 1797129591.3438668,
+    "ast_hash": "c8aeb90cc8c90f64ef66e2c79f81a572",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/onboard.md": {
+    "mtime": 1797129566.4246278,
+    "seen": 1797129591.3438668,
+    "ast_hash": "3ca89b53d789e0491ca658b62fe45059",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/operate.md": {
+    "mtime": 1797129566.4246278,
+    "seen": 1797129591.3438668,
+    "ast_hash": "1acabd5185e1b6f92a5aa1a204e89706",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/optimize.md": {
+    "mtime": 1797129566.4264526,
+    "seen": 1797129591.3438668,
+    "ast_hash": "af1a701231da16fb6354a78ee46d9fd7",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/overdrive.md": {
+    "mtime": 1797129566.4264526,
+    "seen": 1797129591.3438668,
+    "ast_hash": "4e6557c0a25940e1a71668b9d7dffc0e",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/polish.md": {
+    "mtime": 1797129566.4264526,
+    "seen": 1797129591.3438668,
+    "ast_hash": "3eb7f94415f791fe46c3987ed68ae01c",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/quieter.md": {
+    "mtime": 1797129566.428472,
+    "seen": 1797129591.3438668,
+    "ast_hash": "11c8bc46140e26f113ee42269edaf284",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/region-map.md": {
+    "mtime": 1797129566.428472,
+    "seen": 1797129591.3438668,
+    "ast_hash": "b6b5ec48ee28838fb9464a907da57ab6",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/routing.md": {
+    "mtime": 1797129566.428472,
+    "seen": 1797129591.3438668,
+    "ast_hash": "1a3ff41812aa65472eb671b99cc6d73d",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/shape.md": {
+    "mtime": 1797129566.428472,
+    "seen": 1797129591.3438668,
+    "ast_hash": "0fa2643835e619db2acbc31b371e06cf",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/typeset.md": {
+    "mtime": 1797129566.4304805,
+    "seen": 1797129591.3438668,
+    "ast_hash": "5c8a297c599a2a80979c973c4e288e24",
+    "semantic_hash": ""
+  },
+  ".claude/skills/impeccable/reference/visualize.md": {
+    "mtime": 1797129566.4304805,
+    "seen": 1797129591.3438668,
+    "ast_hash": "d69bbaa398628536ca1d22231e8f470c",
+    "semantic_hash": ""
+  },
+  ".claude/skills/java-code-review/SKILL.md": {
+    "mtime": 1797129566.4338124,
+    "seen": 1797129591.3438668,
+    "ast_hash": "83f156a1648accb8d0e46f403670acd7",
+    "semantic_hash": ""
+  },
+  ".claude/skills/javafx-animation-canvas-render-loop/SKILL.md": {
+    "mtime": 1797129566.4338124,
+    "seen": 1797129591.3438668,
+    "ast_hash": "c1b9a49fe99d3518171e706ed1131062",
+    "semantic_hash": ""
+  },
+  ".claude/skills/javafx-concurrency-services/SKILL.md": {
+    "mtime": 1797129566.4358208,
+    "seen": 1797129591.3438668,
+    "ast_hash": "8ad21506854a8997ce3f6a9194772dc0",
+    "semantic_hash": ""
+  },
+  ".claude/skills/javafx-fxml-controls-css/SKILL.md": {
+    "mtime": 1797129566.4358208,
+    "seen": 1797129591.3438668,
+    "ast_hash": "6c2991d96c6c6abc9c6eac974e063d1f",
+    "semantic_hash": ""
+  },
+  ".claude/skills/javafx-ui-layout-navigation/SKILL.md": {
+    "mtime": 1797129566.4378285,
+    "seen": 1797129591.3438668,
+    "ast_hash": "5e75d7c9f7de926c2b59ad7ac3d80fcb",
+    "semantic_hash": ""
+  },
+  ".claude/skills/maven-dependency-audit/SKILL.md": {
+    "mtime": 1797129566.4378285,
+    "seen": 1797129591.3438668,
+    "ast_hash": "45293dd23d0efba00ba5d3f2c142b2ad",
+    "semantic_hash": ""
+  },
+  ".claude/skills/security-audit/SKILL.md": {
+    "mtime": 1797129566.4378285,
+    "seen": 1797129591.3438668,
+    "ast_hash": "c9bd4b2be3d88ba796801a8e4de66b17",
+    "semantic_hash": ""
+  },
+  ".claude/skills/test-quality/SKILL.md": {
+    "mtime": 1797129566.4426167,
+    "seen": 1797129591.3438668,
+    "ast_hash": "369f1080bf5df43c5c7be83afb596423",
+    "semantic_hash": ""
+  },
+  "CLAUDE.md": {
+    "mtime": 1797129566.4502244,
+    "seen": 1797129591.3438668,
+    "ast_hash": "e4c972be2dd83e8eb59673c6d5e5caac",
+    "semantic_hash": ""
+  },
+  "GLOSSARY.md": {
+    "mtime": 1797129566.4502244,
+    "seen": 1797129591.3438668,
+    "ast_hash": "dd94c57acbc832f47c0ea94da8551504",
+    "semantic_hash": ""
+  },
+  "backlog.md": {
+    "mtime": 1797129566.4502244,
+    "seen": 1797129591.3438668,
+    "ast_hash": "a857c602dc76ab1ca5106791d4145cd3",
+    "semantic_hash": ""
+  },
+  "docs/agents/delegation.md": {
+    "mtime": 1797129566.4502244,
+    "seen": 1797129591.3438668,
+    "ast_hash": "e95b6b23b7f134d7893b03405bedc780",
+    "semantic_hash": ""
+  },
+  "docs/agents/domain.md": {
+    "mtime": 1797129566.4502244,
+    "seen": 1797129591.3438668,
+    "ast_hash": "b20c849deb2944f6fa5365c51f9cd134",
+    "semantic_hash": ""
+  },
+  "docs/agents/issue-tracker.md": {
+    "mtime": 1797129566.4502244,
+    "seen": 1797129591.3438668,
+    "ast_hash": "c7311b7eb3995eeb8cfaddd158b9c128",
+    "semantic_hash": ""
+  },
+  "docs/agents/triage-labels.md": {
+    "mtime": 1797129566.4502244,
+    "seen": 1797129591.3438668,
+    "ast_hash": "d7e50dac17098ccade780750b97517a1",
+    "semantic_hash": ""
+  },
+  "docs/closed-work/2026-12-11-dashboard-page-fade-in.md": {
+    "mtime": 1797129566.4502244,
+    "seen": 1797129591.3438668,
+    "ast_hash": "95b34be3052c6ec53493fb553b991f5a",
+    "semantic_hash": ""
+  },
+  "docs/closed-work/2026-12-11-install-agent-skills.md": {
+    "mtime": 1797129566.4502244,
+    "seen": 1797129591.3438668,
+    "ast_hash": "a8b38c2b4074ea173c929025be3e0328",
+    "semantic_hash": ""
+  },
+  "docs/closed-work/2026-12-11-remove-startup-wait.md": {
+    "mtime": 1797129566.4584804,
+    "seen": 1797129591.3438668,
+    "ast_hash": "e03b3c916350cf0c15179e1e98aff05e",
+    "semantic_hash": ""
+  },
+  "docs/closed-work/2026-12-12-admin-comparison.md": {
+    "mtime": 1797129566.4584804,
+    "seen": 1797129591.3438668,
+    "ast_hash": "273f640dcac911e92af6468746e4b89f",
+    "semantic_hash": ""
+  },
+  "docs/closed-work/2026-12-12-admin-strand-charts.md": {
+    "mtime": 1797129566.4584804,
+    "seen": 1797129591.3438668,
+    "ast_hash": "d040e0ca4f8a8f8fe77a700bf31998f9",
+    "semantic_hash": ""
+  },
+  "docs/closed-work/2026-12-12-archived-status-name.md": {
+    "mtime": 1797129566.4584804,
+    "seen": 1797129591.3438668,
+    "ast_hash": "c84c2233f96d2356a656dcfec9b5c1b1",
+    "semantic_hash": ""
+  },
+  "docs/closed-work/2026-12-12-arrow-turn-button-press.md": {
+    "mtime": 1797129566.4584804,
+    "seen": 1797129591.3438668,
+    "ast_hash": "6887017f35b7cb7f338ee11c9b62c2d8",
+    "semantic_hash": ""
+  },
+  "docs/closed-work/2026-12-12-dashboard-overview.md": {
+    "mtime": 1797129566.4584804,
+    "seen": 1797129591.3438668,
+    "ast_hash": "6b4fcbec2c1e196f999ff0e3b347380e",
+    "semantic_hash": ""
+  },
+  "docs/closed-work/2026-12-12-database-connection-pool.md": {
+    "mtime": 1797129566.4584804,
+    "seen": 1797129591.3438668,
+    "ast_hash": "0ce4b2a578d5e445528ce94a4bc3f6be",
+    "semantic_hash": ""
+  },
+  "docs/closed-work/2026-12-12-dropout-conversion-steps.md": {
+    "mtime": 1797129566.4584804,
+    "seen": 1797129591.3438668,
+    "ast_hash": "f123907f0da6ab97ae1c0235d6633567",
+    "semantic_hash": ""
+  },
+  "docs/closed-work/2026-12-12-dropped-status.md": {
+    "mtime": 1797129566.4584804,
+    "seen": 1797129591.3438668,
+    "ast_hash": "9dc9b96b4d843180a4f6d49d110a7b7d",
+    "semantic_hash": ""
+  },
+  "docs/closed-work/2026-12-12-junit5-test-runner.md": {
+    "mtime": 1797129566.4584804,
+    "seen": 1797129591.3438668,
+    "ast_hash": "28d62c775501a21627cf0708e77d5381",
+    "semantic_hash": ""
+  },
+  "docs/closed-work/2026-12-12-login-fade-dashboard.md": {
+    "mtime": 1797129566.4584804,
+    "seen": 1797129591.3438668,
+    "ast_hash": "72355c23520dbeb48a0830305fc16f2e",
+    "semantic_hash": ""
+  },
+  "docs/closed-work/2026-12-12-popup-fade-grow.md": {
+    "mtime": 1797129566.4584804,
+    "seen": 1797129591.3438668,
+    "ast_hash": "8fd78e895fe094f37a9fe7fa7a73d851",
+    "semantic_hash": ""
+  },
+  "docs/closed-work/2026-12-13-duplicate-check-on-edit.md": {
+    "mtime": 1797129566.4584804,
+    "seen": 1797129591.3438668,
+    "ast_hash": "fb0e6b161e5f3866cf9ab4c8252fdce1",
+    "semantic_hash": ""
+  },
+  "docs/closed-work/2026-12-13-edit-with-no-section.md": {
+    "mtime": 1797129566.4584804,
+    "seen": 1797129591.3438668,
+    "ast_hash": "0cce99f164cc14d134af73fb423c1705",
+    "semantic_hash": ""
+  },
+  "docs/closed-work/2026-12-13-enrolled-list-new-look.md": {
+    "mtime": 1797129566.4665523,
+    "seen": 1797129591.3438668,
+    "ast_hash": "f749dfd21e36bdd23bc7fc153971e076",
+    "semantic_hash": ""
+  },
+  "docs/closed-work/2026-12-13-faster-popup.md": {
+    "mtime": 1797129566.4665523,
+    "seen": 1797129591.3438668,
+    "ast_hash": "75e1b15a2df9972cee592e116b299d0e",
+    "semantic_hash": ""
+  },
+  "docs/closed-work/2026-12-13-popup-warning-marks.md": {
+    "mtime": 1797129566.4665523,
+    "seen": 1797129591.3438668,
+    "ast_hash": "3848409501a5c47ab13b5e619eafd86a",
+    "semantic_hash": ""
+  },
+  "docs/closed-work/2026-12-13-testfx-trial.md": {
+    "mtime": 1797129566.4665523,
+    "seen": 1797129591.3438668,
+    "ast_hash": "dcdc36a2e0fefc6b239ce3fe28eb24da",
+    "semantic_hash": ""
+  },
+  "docs/dropout-conversion.md": {
+    "mtime": 1797129566.4665523,
+    "seen": 1797129591.3438668,
+    "ast_hash": "08545370b22ffa0fd04e8cd22a97e565",
+    "semantic_hash": ""
+  },
+  "docs/prototypes/admin-dashboard-prototype.html": {
+    "mtime": 1797129566.4665523,
+    "seen": 1797129591.3438668,
+    "ast_hash": "c9e32ce2948fb2df5c1febc1f13e5414",
+    "semantic_hash": ""
+  },
+  "docs/worktrees.md": {
+    "mtime": 1797129566.4665523,
+    "seen": 1797129591.3438668,
+    "ast_hash": "06196a95434333bb6a71f032df820087",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/assets/ACSHS-splash-screen.png": {
+    "mtime": 1797129566.5888112,
+    "seen": 1797129591.3438668,
+    "ast_hash": "399723d94ad3bf08f803c59f23f1badb",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/assets/icons/add-icon.png": {
+    "mtime": 1797129566.5888112,
+    "seen": 1797129591.3438668,
+    "ast_hash": "348f61913bf1d9bd644200025dfe5d76",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/assets/icons/add-student-icon.png": {
+    "mtime": 1797129566.5888112,
+    "seen": 1797129591.3438668,
+    "ast_hash": "49e86dde4e42ba38d4840c7e833bfcc7",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/assets/icons/archive-icon.png": {
+    "mtime": 1797129566.5888112,
+    "seen": 1797129591.3438668,
+    "ast_hash": "5d1d01170bdf36c492001bd109a494fa",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/assets/icons/audit-icon.png": {
+    "mtime": 1797129566.5888112,
+    "seen": 1797129591.3438668,
+    "ast_hash": "bba0b1ee1e79fbab1c2fa8ae93821851",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/assets/icons/blue-user-icon.png": {
+    "mtime": 1797129566.5888112,
+    "seen": 1797129591.3438668,
+    "ast_hash": "755aa633de681ab8eacc45f8ac35a995",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/assets/icons/classlist-generator-icon.png": {
+    "mtime": 1797129566.5944564,
+    "seen": 1797129591.3438668,
+    "ast_hash": "6c3dc545bb9ec2fd70d96dbc184fe608",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/assets/icons/close-window.png": {
+    "mtime": 1797129566.5944564,
+    "seen": 1797129591.3438668,
+    "ast_hash": "5e9afc2818f36d036e5f2b5e212de74e",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/assets/icons/dashboard-icon.png": {
+    "mtime": 1797129566.5944564,
+    "seen": 1797129591.3438668,
+    "ast_hash": "1f4889063fab45e1432b6a3b75ee5c48",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/assets/icons/delivered-icon.png": {
+    "mtime": 1797129566.5944564,
+    "seen": 1797129591.3438668,
+    "ast_hash": "1b2bef24fc6ef84744c49070c594e583",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/assets/icons/down-icon.png": {
+    "mtime": 1797129566.5944564,
+    "seen": 1797129591.3438668,
+    "ast_hash": "08ff60c96b082ed0bcbdb3a8e7ad591d",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/assets/icons/exit-btn-icon.png": {
+    "mtime": 1797129566.5944564,
+    "seen": 1797129591.3438668,
+    "ast_hash": "66b6f521cb1d772d9c7a163f1e700b8a",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/assets/icons/exit-icon.png": {
+    "mtime": 1797129566.5944564,
+    "seen": 1797129591.3438668,
+    "ast_hash": "3eab887179819b8de2bb1baad2a12cba",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/assets/icons/logout-icon.png": {
+    "mtime": 1797129566.5976152,
+    "seen": 1797129591.3438668,
+    "ast_hash": "38729c884831191ee57d9816fd5b653e",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/assets/icons/manage-icon.png": {
+    "mtime": 1797129566.5976152,
+    "seen": 1797129591.3438668,
+    "ast_hash": "35a354cbd3975b99adeefefa191e2dcb",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/assets/icons/requirements-checklist-icon.png": {
+    "mtime": 1797129566.5976152,
+    "seen": 1797129591.3438668,
+    "ast_hash": "35522a865d7310c7636ea03147d2bbca",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/assets/icons/run-batch-icon.png": {
+    "mtime": 1797129566.5976152,
+    "seen": 1797129591.3438668,
+    "ast_hash": "3b55f273050e7f8eec4bbdcd0e6a2220",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/assets/icons/run-icon.png": {
+    "mtime": 1797129566.5976152,
+    "seen": 1797129591.3438668,
+    "ast_hash": "9faef7b56dcd8c7a38909e63720f0c20",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/assets/icons/search-icon.png": {
+    "mtime": 1797129566.5976152,
+    "seen": 1797129591.3438668,
+    "ast_hash": "85b518d885fc78dec7901dd0468ada2c",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/assets/icons/side-icon.png": {
+    "mtime": 1797129566.5976152,
+    "seen": 1797129591.3438668,
+    "ast_hash": "ba6d18e89ce9e01a4ad3a62906189473",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/assets/icons/student-records-icon.png": {
+    "mtime": 1797129566.600786,
+    "seen": 1797129591.3438668,
+    "ast_hash": "2d67618f34584710b841c17d5554ec95",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/assets/icons/success-icon.png": {
+    "mtime": 1797129566.600786,
+    "seen": 1797129591.3438668,
+    "ast_hash": "15fbf904cbd6eedf953f9b25cb9f3b09",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/assets/icons/sy-icon.png": {
+    "mtime": 1797129566.600786,
+    "seen": 1797129591.3438668,
+    "ast_hash": "0c55a183b05cc523fe9202c825c88c13",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/assets/icons/user-icon.png": {
+    "mtime": 1797129566.600786,
+    "seen": 1797129591.3438668,
+    "ast_hash": "56beb4d58c87ffffe842a47eed843857",
+    "semantic_hash": ""
+  },
+  "src/main/resources/com/enrollmentsystem/assets/logos/school-logo.png": {
+    "mtime": 1797129566.600786,
+    "seen": 1797129591.3438668,
+    "ast_hash": "df52b46e02ec87b7aeb880a1fe1e3162",
+    "semantic_hash": ""
+  }
+}
