@@ -1,6 +1,6 @@
 # Student Records and Classlist Generator bug fixes (2026-12-14)
 
-Ticket: #54 (part of #44). Plan approved. **Implemented and checked by automated tests; the user's checks in the running app are still to be done.**
+Ticket: #54 (part of #44). Plan approved. **Done: automated checks and live checks in the running app passed.**
 
 ## What was done
 
@@ -20,10 +20,14 @@ Ticket: #54 (part of #44). Plan approved. **Implemented and checked by automated
 - impeccable's AI-slop check on pictures of the new states: passed (one plain sentence each). The "No sections yet" picture was made by setting that state by hand.
 - Code review (standards and spec): one fault fixed. A successful section load now clears the failed flag, so an older attempt that failed cannot leave its message on screen.
 
-## To check in the running app
+## Checked in the running app
 
-- With MySQL stopped in XAMPP, press Refresh on both screens: pop-up and message. Start MySQL and press Refresh: the screen recovers.
-- Optional: add a new school year (it opens with no sections), look at the Classlist Generator, then reopen the current year.
+Checked on 2026-12-14 against the local XAMPP database (read-only; no records changed):
+
+- Student Records opened normally (114 pages) and Classlist Generator loaded a Grade 11 section (`AWHC 11-1`) with no student listed twice.
+- With MySQL stopped in XAMPP, pressing Refresh on both screens cleared the old rows, showed the error pop-up and "Couldn't load the list. Press Refresh to try again." in the table, stopped the spinner and unlocked the controls. Opening Classlist Generator while MySQL was stopped left Grade Level disabled without falsely showing the "No sections yet" line.
+- With MySQL started again in XAMPP, pressing Refresh recovered both screens: Classlist Generator reloaded sections and re-enabled Grade Level, and Student Records reloaded all 114 pages.
+- The optional "add a new school year" check was skipped so no extra school year was added to the local database (the "no sections" lookup and message were verified by automated tests and the temporary screen check above).
 
 ## Limits
 
