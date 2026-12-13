@@ -1,6 +1,6 @@
 # Add Student: new look for the student popup (2026-12-13)
 
-Ticket: #32 (parent #27). Plan approved, with the two fixes below added by the user. **Implemented; the in-app check is still to be done.**
+Ticket: #32 (parent #27). Plan approved, with the two fixes below added by the user. **Implemented and checked with TestFX on the real list screen, at the user's request. Not looked at in the running app (see Limits).**
 
 ## What was done
 
@@ -26,10 +26,37 @@ Ticket: #32 (parent #27). Plan approved, with the two fixes below added by the u
 
 Pictures of each step were taken with a temporary screen test (made-up student, then deleted) and checked for impeccable's generic-design signs. The faint hint text in empty fields was darkened.
 
+## Check on the real list screen (TestFX, no window)
+
+A temporary test drove the Enrolled students list against the local XAMPP `enrollment_db` (S.Y. of the active school year), signed in as staff account 8, with a made-up student (LRN 999900000032). It was deleted afterwards.
+
+| Checked | Seen |
+|---|---|
+| Add, Grade 11 | Title "New student · Grade 11", age filled from birthdate, saved, popup closed; one Enrolled 1st semester row with section |
+| Edit | Title is the student's name; LRN locked, hint hidden; track, strand, section and semester filled in |
+| "Clear this step" on Edit | LRN kept, last name emptied |
+| Edit, save | Popup closed; Audit Trail row "Updated enrollment". **The requirement ticked during Edit was not saved** (see below) |
+| Grade 12 | Title "New student · Grade 12" |
+| Archive | Status Archived |
+
+The made-up student stays in the local database, archived. The check added Audit Trail rows 372 to 375 under staff account 8.
+
+Opening times in milliseconds, click to first drawn layout, software drawing with no window. They compare old and new only; they are not the times staff will see.
+
+| | First | Later Add | Later Edit |
+|---|---|---|---|
+| New popup | 1386 | 337, 282, 469 | 344, 153, 125 (first 481) |
+| Old popup (`main`) | 1623 | 558, 551, 422 | 241, 231, 237 (first 502) |
+
+## Found, not fixed
+
+- **Requirement ticks changed in the popup are not saved** when the student already exists (Edit, and Add for a returning student). The popup never passes each requirement's saved row number to the save, so the update matches nothing. The same code is on `main`. The Requirements Checklist screen saves ticks another way.
+- On Add, typing an existing LRN switches the popup to editing that enrollment (ticket #33).
+
 ## Limits
 
 - White text on the app's orange (the Next and Save button) is below the usual readability contrast. It is the app's approved colour, also used by "+ Add student".
-- One add, one edit and the opening time were not yet checked in the running app.
+- The running app was not used: the dimmed background, the pop-in movement, the success messages and the half-second opening goal were not seen or timed there.
 
 ## Data contract
 
