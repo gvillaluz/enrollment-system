@@ -12,6 +12,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
+import javafx.scene.control.RadioButton;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.AfterEach;
@@ -51,8 +52,8 @@ class EnrollmentFormScreenTest {
         UserSession.logout();
     }
 
-    // Opens the popup the way Edit does, with a made-up student
-    private void openAsEdit(FxRobot robot) {
+    // A made-up student with a 1st semester enrollment
+    private EnrollmentFormDTO madeUpStudent() {
         EnrollmentFormDTO student = new EnrollmentFormDTO();
         student.setLrn("999900000032");
         student.setFirstName("Ana");
@@ -63,10 +64,26 @@ class EnrollmentFormScreenTest {
         student.setSex(Gender.FEMALE);
         student.setSemester(Semester.FIRST);
         student.setSectionId(0); // 0 is "no section", as the database gives it
+        return student;
+    }
+
+    // Opens the popup the way Edit does
+    private void openAsEdit(FxRobot robot) {
+        EnrollmentFormDTO student = madeUpStudent();
 
         robot.interact(() -> {
             controller.updateEnrollmentData(student);
             controller.applyEditMode();
+            controller.setGradeLevel(11);
+        });
+    }
+
+    // Opens the popup the way the "Enroll for 2nd semester" icon does
+    private void openForSecondSemester(FxRobot robot) {
+        EnrollmentFormDTO student = madeUpStudent();
+
+        robot.interact(() -> {
+            controller.fillForSecondSemester(student);
             controller.setGradeLevel(11);
         });
     }
@@ -163,5 +180,35 @@ class EnrollmentFormScreenTest {
 
         assertEquals("999900000032", textOf(robot, "#lrnField"), "The locked LRN can't be typed back, so it must stay");
         assertEquals("", textOf(robot, "#lastnameField"), "The rest of the step is emptied");
+    }
+
+    @Test
+    void titleNamesTheStudentAndTheSecondSemester(FxRobot robot) {
+        openForSecondSemester(robot);
+
+        assertEquals("Ana Reyes Jr. \u00B7 2nd semester", titleOf(robot));
+    }
+
+    @Test
+    void secondSemesterIsChosenAndLocked(FxRobot robot) {
+        openForSecondSemester(robot);
+
+        assertTrue(robot.lookup("#secondRadio").queryAs(RadioButton.class).isSelected(), "2nd semester is chosen");
+        assertTrue(robot.lookup("#firstRadio").query().isDisabled(), "1st semester can't be picked");
+        assertTrue(robot.lookup("#secondRadio").query().isDisabled(), "2nd semester can't be changed");
+        assertTrue(robot.lookup("#lrnField").query().isDisabled(), "The LRN can't be changed to another student's");
+    }
+
+    @Test
+    void clearThisStepKeepsTheSecondSemester(FxRobot robot) {
+        openForSecondSemester(robot);
+        robot.clickOn("#nextBtn");
+        robot.clickOn("#lastSchoolNameField").write("Sample High School");
+
+        robot.clickOn("#clearBtn");
+
+        assertEquals("", textOf(robot, "#lastSchoolNameField"), "The step on screen is emptied");
+        assertTrue(robot.lookup("#secondRadio").queryAs(RadioButton.class).isSelected(),
+                "The locked semester can't be picked again, so it must stay");
     }
 }
