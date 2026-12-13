@@ -41,11 +41,11 @@ Not checked in the app (needs a save, which a screen test must not do): Save add
   - Previous-school fields (last grade level, last school) are never saved on Edit (same cause), and on Add for a known student they are not saved at all.
   - A student with no enrollment rows: typing their LRN fails quietly in the background instead of showing an empty form.
   - Changing a known LRN to an unknown one leaves the first student's details in the form.
-- Open edge case from the code review (not fixed; needs a change in `EnrollmentFormController.java`, outside the approved files): if staff pick a track, strand and section first and then type a known LRN with the same track and strand, the section stays shown on screen, but the form has cleared it, so Save would store no section.
+- Edge case from the code review, fixed after approval in `EnrollmentFormController.java`: if staff picked a track, strand and section first and then typed a known LRN with the same track and strand, the section stayed shown on screen while the form had cleared it, so Save would store no section. The section dropdown now empties whenever the form clears the section. Checked by build and the full test suite only (60 pass); not yet tried in the app.
 
 ## Code review
 
-Standards: no rule broken. The test now checks that a row was found before comparing ids (so an empty result fails on a check, not a crash), and one code comment was reworded. Spec: Add always creates a new enrollment and Edit is unchanged. It also found the section edge case above.
+Standards: no rule broken. The test now checks that a row was found before comparing ids (so an empty result fails on a check, not a crash), and one code comment was reworded. Spec: Add always creates a new enrollment and Edit is unchanged. It also found the section edge case above, now fixed.
 
 ## Data contract
 
