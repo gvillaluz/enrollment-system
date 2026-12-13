@@ -15,6 +15,9 @@ Ticket: #48 (part of #44). Plan approved. **Implemented; automated checks passed
 - New test `thePageCountMatchesTheEnrolledList` (local `enrollment_db`, made-up rows rolled back). Before the fix it failed on its own check: expected 2, got 4.
 - A temporary screen test opened the list with no database connection: the message, one pop-up, unlocked page buttons and a still Refresh icon. After connecting, a search that matches nobody showed "No records found.". It was deleted afterwards.
 - impeccable's AI-slop check on a picture of the failed state: passed (one plain sentence).
+- Code review (standards and spec): two faults fixed. A successful load now clears the failed flag, and the page count is set last, so losing the last page does not flash "No records found.". A temporary test confirmed that JavaFX starts the new load at once; the reordering itself was not run on a real shrinking list.
+
+A second temporary screen test opened the real list against the local database, read-only, after the review fixes. Both grades showed 54 pages (59 before). The last page held 3 rows for Grade 11 (904 students) and 14 for Grade 12 (915).
 
 ## Still to check in the running app
 
@@ -24,6 +27,8 @@ Ticket: #48 (part of #44). Plan approved. **Implemented; automated checks passed
 ## Limits
 
 - No automated test for the failed load: the spec (#44) says to check it in the running app.
+- With no open school year the list also shows this message, because the app already treats that as a failed load.
+- If two loads overlap and the older one fails after the newer one worked, the message replaces the newer rows. Refresh brings them back.
 - The message is plain text. The icon, bold first line and extra Refresh button in `DESIGN.md` come with the shared style (#50).
 
 ## Data contract
@@ -33,3 +38,4 @@ No tables or columns changed. `EnrollmentRepository.getRowsCount` keeps its inpu
 ## Found, not fixed
 
 - In a 1280-wide test window, without the sidebar, the "School year" and "Semester" headings are cut off.
+- After saving a student from page 2 or later, the list loads page 1's rows but the page buttons can stay on the old page (read in the code, not run).

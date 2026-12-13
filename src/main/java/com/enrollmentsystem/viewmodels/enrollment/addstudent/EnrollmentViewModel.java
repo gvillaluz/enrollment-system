@@ -59,14 +59,17 @@ public class EnrollmentViewModel {
             List<EnrollmentDTO> enrollmentDTOS = enrollmentTask.join();
 
             Platform.runLater(() -> {
-                int pages = (int) Math.ceil((double) totalRows / PAGE_LIMIT);
-                totalPages.set(Math.max(pages, 1));
-
                 enrollmentList.setAll(enrollmentDTOS.stream()
                         .map(EnrollmentSummaryViewModel::new)
                         .toList());
 
+                // An older load may have failed while this one was running
+                loadFailed.set(false);
                 isLoading.set(false);
+
+                // Last, because losing the current page starts a new load at once
+                int pages = (int) Math.ceil((double) totalRows / PAGE_LIMIT);
+                totalPages.set(Math.max(pages, 1));
             });
         })
         .exceptionally(ex -> {
