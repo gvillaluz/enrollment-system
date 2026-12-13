@@ -452,7 +452,20 @@
             progressIndicator.setMaxSize(50, 50);
             progressIndicator.getStyleClass().add("progress-indicator");
 
-            Label emptyLabel = new Label("No records found.");
+            String failedMessage = "Couldn't load the list. Press Refresh to try again.";
+            Label emptyLabel = new Label();
+            emptyLabel.textProperty().bind(
+                    Bindings.when(viewModel.loadFailedProperty())
+                            .then(failedMessage)
+                            .otherwise("No records found.")
+            );
+
+            viewModel.loadFailedProperty().addListener((obs, wasFailed, isNowFailed) -> {
+                // No scene means the user has already left this screen
+                if (isNowFailed && enrollmentTable.getScene() != null) {
+                    NotificationHelper.showToast(enrollmentTable.getScene().getWindow(), failedMessage, "error");
+                }
+            });
 
             enrollmentTable.placeholderProperty().bind(
                     Bindings.when(viewModel.loadingProperty())

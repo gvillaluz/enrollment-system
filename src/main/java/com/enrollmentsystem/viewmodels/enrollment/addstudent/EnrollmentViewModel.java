@@ -16,6 +16,7 @@ public class EnrollmentViewModel {
     private final IntegerProperty totalPages = new SimpleIntegerProperty(1);
     private final StringProperty searchValue = new SimpleStringProperty("");
     private final BooleanProperty isLoading = new SimpleBooleanProperty(true);
+    private final BooleanProperty loadFailed = new SimpleBooleanProperty(false);
     private final StringProperty gradeAndYear = new SimpleStringProperty("");
     private final StringProperty studentCount = new SimpleStringProperty("");
 
@@ -34,6 +35,7 @@ public class EnrollmentViewModel {
     public IntegerProperty totalPagesProperty() { return totalPages; }
     public StringProperty searchValueProperty() { return searchValue; }
     public BooleanProperty loadingProperty() { return isLoading; }
+    public BooleanProperty loadFailedProperty() { return loadFailed; }
     public StringProperty gradeAndYearProperty() { return gradeAndYear; }
     public StringProperty studentCountProperty() { return studentCount; }
 
@@ -43,6 +45,7 @@ public class EnrollmentViewModel {
 
     public void loadData(int pageIndex) {
         isLoading.set(true);
+        loadFailed.set(false);
 
         int offset = pageIndex * PAGE_LIMIT;
 
@@ -67,7 +70,12 @@ public class EnrollmentViewModel {
             });
         })
         .exceptionally(ex -> {
-            Platform.runLater(() -> isLoading.set(false));
+            Platform.runLater(() -> {
+                // The table only shows its message when it has no rows
+                enrollmentList.clear();
+                loadFailed.set(true);
+                isLoading.set(false);
+            });
             return null;
         });
     }

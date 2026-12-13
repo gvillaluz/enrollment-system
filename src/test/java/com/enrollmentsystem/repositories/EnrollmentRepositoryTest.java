@@ -164,6 +164,33 @@ class EnrollmentRepositoryTest {
         assertEquals(mostRecent, found.getEnrollmentId());
     }
 
+    // The list shows only Enrolled rows, so the page count must count only those.
+    @Test
+    void thePageCountMatchesTheEnrolledList() throws SQLException {
+        insertEnrollment("1st", "Enrolled");
+        insertEnrollment("2nd", "Enrolled");
+        insertEnrollment("1st", "Dropped");
+        insertEnrollment("1st", "Archived");
+        insertGrade12Enrollment("Enrolled");
+        insertGrade12Enrollment("Dropped");
+
+        EnrollmentRepository repository = new EnrollmentRepository();
+
+        assertEquals(2, repository.getRowsCount(conn, 11, schoolYearId, null));
+        assertEquals(2, repository.getLatest20(conn, 11, schoolYearId, null, 0).size());
+        assertEquals(1, repository.getRowsCount(conn, 12, schoolYearId, null));
+        assertEquals(1, repository.getLatest20(conn, 12, schoolYearId, null, 0).size());
+
+        // Searching is counted the same way
+        assertEquals(2, repository.getRowsCount(conn, 11, schoolYearId, "Dela Prueba"));
+        assertEquals(2, repository.getLatest20(conn, 11, schoolYearId, "Dela Prueba", 0).size());
+    }
+
+    private void insertGrade12Enrollment(String status) throws SQLException {
+        insertRow("INSERT INTO enrollments (student_lrn, sem_term, shs_track_id, shs_strand_id, school_year_id, grade_level, enrollment_status, date_enrolled, user_id) " +
+                "VALUES ('TEST-0000000001', '1st', " + trackId + ", " + strandId + ", " + schoolYearId + ", 12, '" + status + "', '1990-06-01', " + userId + ")");
+    }
+
     private boolean isAlreadyEnrolled(Semester semester, int yearId, int excludedEnrollmentId) throws SQLException {
         return new EnrollmentRepository().checkEnrollmentExists(conn, "TEST-0000000001", semester, yearId, excludedEnrollmentId);
     }
