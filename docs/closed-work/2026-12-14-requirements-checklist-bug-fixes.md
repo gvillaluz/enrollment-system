@@ -1,6 +1,6 @@
 # Requirements Checklist bug fixes (2026-12-14)
 
-Ticket: #53 (part of #44). Plan approved. **Implemented and automated checks passed. In the running app, checks 1 to 4 passed; the checks with MySQL stopped are still to do.**
+Ticket: #53 (part of #44). Plan approved. **Implemented and automated checks passed. The checks in the running app were run, including with MySQL stopped. One item falls short: the messages inside the notes window are not in the red style.**
 
 ## What was done
 
@@ -29,13 +29,22 @@ Done with Orca's screen control, signed in with a local test account, on the mad
 - A spaces-only note was not saved and showed "Type a note before saving."
 - After the notes window closed, the row's badge showed 1.
 
-The check left one test note (id 57) on that student, because the app cannot delete notes. It is still unresolved and BEEF is still ticked; both need putting back. The check also added Audit Trail entries.
+With MySQL stopped in XAMPP:
 
-## Still to check
+- Adding a note showed "Couldn't save the note. Try again." and kept the typed text.
+- Resolving a note showed "Couldn't resolve the note. Try again."
+- Ticking a box showed "Couldn't save the tick. Try again." and the box unticked itself.
+- Opening the notes showed "Couldn't load the notes. Try again."
+- Refresh showed the red pop-up and "Couldn't load the list. Press Refresh to try again." in the table, and the spinner stopped.
+- After MySQL was started again, Refresh brought the list back.
 
-1. Open the test student's notes, then stop MySQL in XAMPP. Save a note, resolve a note, close the window, tick a box, click the notes icon and press Refresh. Each should show its red message (after about 5 seconds).
-2. Start MySQL again and press Refresh. The list should come back.
-3. Put the test student back: resolve the note and untick BEEF.
+The test student was put back afterwards: all boxes unticked, confirmed in the database. The test note (id 57) stays, marked resolved, because the app cannot delete notes. The check added Audit Trail entries 391 to 401.
+
+Not tried with MySQL stopped: undoing a resolved note and saving an edited note. The page buttons could not be checked, because the search left only one page.
+
+## Falls short
+
+The two pop-ups inside the notes window are plain grey boxes with a red icon, not red banners. The ticket asks for a red message. The notes window does not load the style sheet that makes pop-ups red. A small fix has been proposed and is waiting for approval.
 
 ## Limits
 
