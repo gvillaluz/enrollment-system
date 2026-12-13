@@ -188,12 +188,13 @@ public class RequirementRepository {
     public void updateStudentRequirements(Connection conn, List<StudentRequirement> requirements) throws SQLException {
         String query = "UPDATE student_requirements " +
                         "SET is_submitted = ? " +
-                        "WHERE student_requirement_id = ?";
+                        "WHERE student_lrn = ? AND requirement_ref_id = ?";
 
         try (PreparedStatement statement = conn.prepareStatement(query)) {
             for (StudentRequirement req : requirements) {
                 statement.setBoolean(1, req.isSubmitted());
-                statement.setInt(2, req.getStudentRequirementId());
+                statement.setString(2, req.getStudentLrn());
+                statement.setInt(3, req.getRequirementReferenceId());
 
                 statement.addBatch();
             }
