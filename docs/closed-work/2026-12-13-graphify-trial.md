@@ -5,7 +5,7 @@ No ticket: the user wanted to see whether a code map saves tokens, and chose to 
 ## What was done
 
 - Installed graphify 0.9.129 on this computer only, in `C:\Users\Admin\.venvs\graphify`. It is not a project dependency.
-- Built a map of the code in the `enrollment-system-graphify` worktree with `graphify update .`, which uses no AI model. The map (`graphify-out/`) is not committed.
+- Built a map of the code in the `enrollment-system-graphify` worktree with `graphify update .`, which uses no AI model. The map (`graphify-out/`: `graph.json`, `graph.html`, `GRAPH_REPORT.md`, `manifest.json`, about 10 MB) is committed. Its cache and local settings files are ignored by git.
 - No setup step was run: no `/graphify` command, no "always on" hook and no `CLAUDE.md` change.
 
 ## Evidence
@@ -22,8 +22,8 @@ One question, "what uses EnrollmentService?", in characters of text to read:
 
 - One question only, so the saving is not settled.
 - The map leaves out screen files (`.fxml`), styles and the `.sql` file.
-- The map does not update itself: rebuild it before using it.
+- The map does not update itself: run `graphify update .` before using it, and commit the result if it should be shared.
 
 ## Remove
 
-Delete the `enrollment-system-graphify` worktree and `C:\Users\Admin\.venvs\graphify`.
+Delete the `graphify-out/` folder, its two lines in `.gitignore`, and `C:\Users\Admin\.venvs\graphify`.
