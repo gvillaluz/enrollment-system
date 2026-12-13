@@ -1,5 +1,6 @@
 package com.enrollmentsystem.repositories;
 
+import com.enrollmentsystem.dtos.EnrollmentFormDTO;
 import com.enrollmentsystem.enums.EnrollmentStatus;
 import com.enrollmentsystem.enums.Semester;
 import com.enrollmentsystem.models.Enrollment;
@@ -21,6 +22,7 @@ import java.util.Properties;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -146,14 +148,35 @@ class EnrollmentRepositoryTest {
         }
     }
 
+    @Test
+    void theLookupByLrnGivesTheMostRecentEnrollment() throws SQLException {
+        int laterYearId = insertRow("INSERT INTO school_year (start_year, end_year, status) VALUES (1991, 1992, 'Inactive')");
+
+        // Added out of order, so neither the first nor the last row added is the most recent one.
+        insertEnrollment(schoolYearId, "1st", "Enrolled");
+        int mostRecent = insertEnrollment(laterYearId, "2nd", "Enrolled");
+        insertEnrollment(laterYearId, "1st", "Enrolled");
+        insertEnrollment(schoolYearId, "2nd", "Enrolled");
+
+        EnrollmentFormDTO found = new EnrollmentRepository().getEnrollmentDataByLRN(conn, "TEST-0000000001");
+
+        assertNotNull(found);
+        assertEquals(mostRecent, found.getEnrollmentId());
+    }
+
     private boolean isAlreadyEnrolled(Semester semester, int yearId, int excludedEnrollmentId) throws SQLException {
         return new EnrollmentRepository().checkEnrollmentExists(conn, "TEST-0000000001", semester, yearId, excludedEnrollmentId);
     }
 
     // Adds one enrollment for the test student and returns its id.
     private int insertEnrollment(String semester, String status) throws SQLException {
+        return insertEnrollment(schoolYearId, semester, status);
+    }
+
+    // Adds one enrollment for the test student in the given school year and returns its id.
+    private int insertEnrollment(int yearId, String semester, String status) throws SQLException {
         return insertRow("INSERT INTO enrollments (student_lrn, sem_term, shs_track_id, shs_strand_id, school_year_id, grade_level, enrollment_status, date_enrolled, user_id) " +
-                "VALUES ('TEST-0000000001', '" + semester + "', " + trackId + ", " + strandId + ", " + schoolYearId + ", 11, '" + status + "', '1990-06-01', " + userId + ")");
+                "VALUES ('TEST-0000000001', '" + semester + "', " + trackId + ", " + strandId + ", " + yearId + ", 11, '" + status + "', '1990-06-01', " + userId + ")");
     }
 
     private String statusOf(int enrollmentId) throws SQLException {

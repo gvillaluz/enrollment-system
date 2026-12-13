@@ -350,6 +350,9 @@ public class EnrollmentFormController {
                         .filter(s -> s.getSectionId() == newId.intValue())
                         .findFirst()
                         .ifPresent(s -> sectionDropdown.setValue(s));
+            } else if (newId.intValue() == 0) {
+                // The form's section was cleared (a known LRN on Add), so clear the dropdown too.
+                sectionDropdown.setValue(null);
             }
         });
 

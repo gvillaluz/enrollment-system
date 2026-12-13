@@ -127,23 +127,27 @@ public class EnrollmentFormViewModel {
         if (dto != null) {
             // Set before the LRN is filled in, so the LRN auto-fill does not replace the clicked enrollment.
             isEditing = true;
-            learnerInformationVM.updateFromDTO(dto);
-            academicInformationVM.updateFromDTO(dto);
             enrollmentId.set(dto.getEnrollmentId());
-
-            requirementMap.values().forEach(vm -> vm.submittedProperty().set(false));
-
-            if (dto.getRequirementDTOS() != null) {
-                for (var reqDto : dto.getRequirementDTOS()) {
-                    var existingVM = requirementMap.get(reqDto.getRequirementRefId());
-                    if (existingVM != null) {
-                        existingVM.submittedProperty().set(reqDto.isSubmitted());
-                    }
-                }
-            }
+            fillForm(dto);
         } else {
             requirementMap.values().forEach(vm -> vm.submittedProperty().set(false));
             isEditing = false;
+        }
+    }
+
+    private void fillForm(EnrollmentFormDTO dto) {
+        learnerInformationVM.updateFromDTO(dto);
+        academicInformationVM.updateFromDTO(dto);
+
+        requirementMap.values().forEach(vm -> vm.submittedProperty().set(false));
+
+        if (dto.getRequirementDTOS() != null) {
+            for (var reqDto : dto.getRequirementDTOS()) {
+                var existingVM = requirementMap.get(reqDto.getRequirementRefId());
+                if (existingVM != null) {
+                    existingVM.submittedProperty().set(reqDto.isSubmitted());
+                }
+            }
         }
     }
 
@@ -156,7 +160,11 @@ public class EnrollmentFormViewModel {
                 .thenAccept(dto -> {
                     Platform.runLater(() -> {
                         if (dto != null) {
-                            setEditData(dto);
+                            // Keep the form in Add mode: staff choose the semester again, and an old section belongs to an old school year.
+                            dto.setSemester(null);
+                            dto.setSectionId(0);
+                            dto.setSectionName(null);
+                            fillForm(dto);
                         }
                     });
                 });
