@@ -18,15 +18,11 @@ import javafx.css.PseudoClass;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 import javafx.util.Duration;
 import javafx.util.StringConverter;
-import org.controlsfx.validation.Severity;
-import org.controlsfx.validation.ValidationSupport;
-import org.controlsfx.validation.Validator;
 
 public class EnrollmentFormController {
     @FXML private VBox learnerStep, academicStep, requirementStep;
@@ -34,7 +30,8 @@ public class EnrollmentFormController {
 
     @FXML private TextField lrnField, lastnameField, firstnameField, middlenameField, extensionField, ageField, lastGradeLvlField, lastSyField, lastSchoolNameField, lastSchoolIdField;
     @FXML private DatePicker dateField;
-    @FXML private Label semErrorLabel;
+    @FXML private Label lrnError, lastnameError, firstnameError, dateError, ageError, sexError;
+    @FXML private Label semErrorLabel, trackError, strandError;
 
     @FXML private ComboBox<TrackDTO> trackDropdown;
     @FXML private ComboBox<StrandDTO> strandDropdown;
@@ -43,15 +40,12 @@ public class EnrollmentFormController {
     @FXML private ComboBox<Gender> sexDropdown;
     @FXML private ToggleGroup semesterGroup;
     @FXML private RadioButton firstRadio, secondRadio;
-    @FXML private HBox radioContainer;
 
     @FXML private CheckBox beefCheck, sf9Check, psaCheck, goodMoralCheck, affidavitCheck, form5Check, alsCheck;
 
     @FXML private Button backBtn, clearBtn, nextBtn;
 
     private final EnrollmentFormViewModel viewModel = new EnrollmentFormViewModel();
-    private final ValidationSupport learnerValidation = new ValidationSupport();
-    private final ValidationSupport academicValidation = new ValidationSupport();
     private int currentStep;
 
     @FXML
@@ -73,21 +67,11 @@ public class EnrollmentFormController {
     @FXML
     private void nextStep(ActionEvent event) {
         if (currentStep == 1) {
-            learnerValidation.redecorate();
-            learnerValidation.setErrorDecorationEnabled(true);
-
-            if (!learnerValidation.isInvalid()) {
+            if (validateStepOne()) {
                 showStep(2);
             }
         } else if (currentStep == 2) {
-            academicValidation.redecorate();
-            academicValidation.setErrorDecorationEnabled(true);
-
-            boolean isSemEmpty = viewModel.getAcademicInformationVM().isSemEmpty();
-
-            semErrorLabel.setVisible(isSemEmpty);
-
-            if (!academicValidation.isInvalid() && !isSemEmpty) {
+            if (validateStepTwo()) {
                 showStep(3);
             }
         } else {
@@ -144,7 +128,7 @@ public class EnrollmentFormController {
                 if (lrnField.isDisabled()) {
                     lrnField.setText(lrn);
                 }
-                learnerValidation.setErrorDecorationEnabled(false);
+                clearStepOneErrors();
                 sexDropdown.setPromptText("Select one");
                 break;
             case 2:
@@ -173,7 +157,7 @@ public class EnrollmentFormController {
                     viewModel.getAcademicInformationVM().semesterProperty().set(Semester.SECOND);
                 }
 
-                academicValidation.setErrorDecorationEnabled(false);
+                clearStepTwoErrors();
                 break;
             default:
                 viewModel.clearRequirements();
@@ -214,7 +198,7 @@ public class EnrollmentFormController {
 
         // Another LRN would save these details over another student, and the semester is the point of the shortcut
         lrnField.setDisable(true);
-        lrnHint.setVisible(false);
+        updateLrnHintVisibility();
         firstRadio.setDisable(true);
         secondRadio.setDisable(true);
     }
@@ -222,7 +206,7 @@ public class EnrollmentFormController {
     public void applyEditMode() {
         Platform.runLater(() -> {
             lrnField.setDisable(viewModel.isEditing);
-            lrnHint.setVisible(!viewModel.isEditing);
+            updateLrnHintVisibility();
         });
     }
 
@@ -265,21 +249,171 @@ public class EnrollmentFormController {
         lastSchoolNameField.textProperty().bindBidirectional(viewModel.getAcademicInformationVM().lastSchoolAttendedProperty());
         lastSchoolIdField.textProperty().bindBidirectional(viewModel.getAcademicInformationVM().lastSchoolIdProperty());
 
-        learnerValidation.registerValidator(lrnField, Validator.combine(
-                Validator.createEmptyValidator("This field is required."),
-                Validator.createRegexValidator("LRN must be 12 digits", "\\d{12}", Severity.ERROR)
-        ));
-        learnerValidation.registerValidator(lastnameField, Validator.createEmptyValidator("Last name is required."));
-        learnerValidation.registerValidator(firstnameField, Validator.createEmptyValidator("First name is required."));
-        learnerValidation.registerValidator(dateField, Validator.createEmptyValidator("Birthdate is required."));
-        learnerValidation.registerValidator(ageField, Validator.combine(
-                Validator.createRegexValidator("Age must be a digit.", "\\d+", Severity.ERROR),
-                Validator.createEmptyValidator("Age is required.")
-        ));
-        learnerValidation.registerValidator(sexDropdown, Validator.createEmptyValidator("Sex is required."));
+        lrnField.textProperty().addListener((obs, oldVal, newVal) -> {
+            if (newVal != null && newVal.matches("\\d{12}")) {
+                clearFieldError(lrnField, lrnError);
+                updateLrnHintVisibility();
+            }
+        });
+        lastnameField.textProperty().addListener((obs, oldVal, newVal) -> {
+            if (newVal != null && !newVal.isBlank()) {
+                clearFieldError(lastnameField, lastnameError);
+            }
+        });
+        firstnameField.textProperty().addListener((obs, oldVal, newVal) -> {
+            if (newVal != null && !newVal.isBlank()) {
+                clearFieldError(firstnameField, firstnameError);
+            }
+        });
+        dateField.valueProperty().addListener((obs, oldVal, newVal) -> {
+            if (newVal != null) {
+                clearFieldError(dateField, dateError);
+            }
+        });
+        viewModel.getLearnerInformationVM().ageProperty().addListener((obs, oldVal, newVal) -> {
+            if (newVal != null && newVal > 0) {
+                clearFieldError(ageField, ageError);
+            }
+        });
+        ageField.textProperty().addListener((obs, oldVal, newVal) -> {
+            if (isPositiveAge(newVal)) {
+                clearFieldError(ageField, ageError);
+            }
+        });
+        sexDropdown.valueProperty().addListener((obs, oldVal, newVal) -> {
+            if (newVal != null) {
+                clearFieldError(sexDropdown, sexError);
+            }
+        });
+    }
 
-        learnerValidation.setErrorDecorationEnabled(false);
-        learnerValidation.initInitialDecoration();
+    private boolean validateStepOne() {
+        boolean valid = true;
+
+        String lrn = lrnField.getText();
+        if (lrn == null || lrn.isBlank()) {
+            showFieldError(lrnField, lrnError, "Enter the student's 12-digit LRN.");
+            valid = false;
+        } else if (!lrn.matches("\\d{12}")) {
+            showFieldError(lrnField, lrnError, "Enter a 12-digit LRN using numbers only.");
+            valid = false;
+        } else {
+            clearFieldError(lrnField, lrnError);
+        }
+        updateLrnHintVisibility();
+
+        String lastName = lastnameField.getText();
+        if (lastName == null || lastName.isBlank()) {
+            showFieldError(lastnameField, lastnameError, "Enter the student's last name.");
+            valid = false;
+        } else {
+            clearFieldError(lastnameField, lastnameError);
+        }
+
+        String firstName = firstnameField.getText();
+        if (firstName == null || firstName.isBlank()) {
+            showFieldError(firstnameField, firstnameError, "Enter the student's first name.");
+            valid = false;
+        } else {
+            clearFieldError(firstnameField, firstnameError);
+        }
+
+        if (dateField.getValue() == null) {
+            showFieldError(dateField, dateError, "Pick or enter the student's birthdate.");
+            valid = false;
+        } else {
+            clearFieldError(dateField, dateError);
+        }
+
+        Integer age = viewModel.getLearnerInformationVM().ageProperty().get();
+        if (age == null || age <= 0) {
+            showFieldError(ageField, ageError, "Enter the student's age.");
+            valid = false;
+        } else {
+            clearFieldError(ageField, ageError);
+        }
+
+        if (sexDropdown.getValue() == null) {
+            showFieldError(sexDropdown, sexError, "Select the student's sex.");
+            valid = false;
+        } else {
+            clearFieldError(sexDropdown, sexError);
+        }
+
+        return valid;
+    }
+
+    private boolean validateStepTwo() {
+        boolean valid = true;
+
+        if (viewModel.getAcademicInformationVM().isSemEmpty()) {
+            showFieldError(null, semErrorLabel, "Choose 1st or 2nd semester.");
+            valid = false;
+        } else {
+            clearFieldError(null, semErrorLabel);
+        }
+
+        if (trackDropdown.getValue() == null) {
+            showFieldError(trackDropdown, trackError, "Select a track.");
+            valid = false;
+        } else {
+            clearFieldError(trackDropdown, trackError);
+        }
+
+        if (strandDropdown.getValue() == null) {
+            showFieldError(strandDropdown, strandError, "Select a strand.");
+            valid = false;
+        } else {
+            clearFieldError(strandDropdown, strandError);
+        }
+
+        return valid;
+    }
+
+    private void showFieldError(Control field, Label errorLabel, String message) {
+        if (field != null && !field.getStyleClass().contains("field-error")) {
+            field.getStyleClass().add("field-error");
+        }
+        errorLabel.setText(message);
+        errorLabel.setVisible(true);
+        errorLabel.setManaged(true);
+    }
+
+    private void clearFieldError(Control field, Label errorLabel) {
+        if (field != null) {
+            field.getStyleClass().remove("field-error");
+        }
+        errorLabel.setVisible(false);
+        errorLabel.setManaged(false);
+    }
+
+    private void clearStepOneErrors() {
+        clearFieldError(lrnField, lrnError);
+        clearFieldError(lastnameField, lastnameError);
+        clearFieldError(firstnameField, firstnameError);
+        clearFieldError(dateField, dateError);
+        clearFieldError(ageField, ageError);
+        clearFieldError(sexDropdown, sexError);
+        updateLrnHintVisibility();
+    }
+
+    private void clearStepTwoErrors() {
+        clearFieldError(null, semErrorLabel);
+        clearFieldError(trackDropdown, trackError);
+        clearFieldError(strandDropdown, strandError);
+    }
+
+    private boolean isPositiveAge(String text) {
+        if (text == null || !text.matches("\\d{1,3}")) {
+            return false;
+        }
+        return Integer.parseInt(text) > 0;
+    }
+
+    private void updateLrnHintVisibility() {
+        boolean showHint = !viewModel.isEditing && !viewModel.isSecondSemesterShortcut && !lrnError.isVisible();
+        lrnHint.setVisible(showHint);
+        lrnHint.setManaged(showHint);
     }
 
     private void setupDropdownSelects() {
@@ -303,6 +437,7 @@ public class EnrollmentFormController {
 
         trackDropdown.valueProperty().addListener((obs, oldTrack, newTrack) -> {
             if (newTrack != null) {
+                clearFieldError(trackDropdown, trackError);
                 strandDropdown.setDisable(false);
                 viewModel.getAcademicInformationVM().trackIdProperty().set(newTrack.getTrackId());
 
@@ -339,6 +474,7 @@ public class EnrollmentFormController {
 
         strandDropdown.valueProperty().addListener((obs, oldStrand, newStrand) -> {
             if (newStrand != null) {
+                clearFieldError(strandDropdown, strandError);
                 sectionDropdown.setDisable(false);
                 viewModel.getAcademicInformationVM().strandIdProperty().set(newStrand.getStrandId());
 
@@ -455,21 +591,15 @@ public class EnrollmentFormController {
                 }
             }
         });
-
-        academicValidation.registerValidator(trackDropdown, Validator.createEmptyValidator("This field is required."));
-        academicValidation.registerValidator(strandDropdown, Validator.createEmptyValidator("This field is required."));
-
-        academicValidation.setErrorDecorationEnabled(false);
-        academicValidation.initInitialDecoration();
     }
 
     private void setupRadioButtons() {
-        semErrorLabel.setVisible(false);
+        clearFieldError(null, semErrorLabel);
         semesterGroup.selectedToggleProperty().addListener((obs, oldV, newV) ->  {
             if (newV != null) {
                 Semester semester = newV == secondRadio ? Semester.SECOND : Semester.FIRST;
                 viewModel.getAcademicInformationVM().semesterProperty().set(semester);
-                academicValidation.redecorate();
+                clearFieldError(null, semErrorLabel);
             }
         });
 

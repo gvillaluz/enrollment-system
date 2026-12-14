@@ -15,9 +15,6 @@ public class ConfirmationModalController {
     private Runnable onConfirmAction;
 
     @FXML
-    public void initialize() {}
-
-    @FXML
     public void onConfirmAction(ActionEvent event) {
         if (onConfirmAction != null) onConfirmAction.run();
         close(event);
@@ -33,16 +30,9 @@ public class ConfirmationModalController {
         titleLabel.setText(config.getTitle());
         messageLabel.setText(config.getMessage());
 
-        if (config.getTitle().equals("Delete")) {
-            confirmBtn.getStyleClass().add("delete");
-            confirmBtn.setText("Delete");
-        } else if (config.getTitle().equals("⚠️ Warning: Existing Assignments Detected")) {
-            confirmBtn.getStyleClass().add("warning");
-            confirmBtn.setText("Reset");
-        } else {
-            confirmBtn.getStyleClass().add("archive");
-            confirmBtn.setText("Continue");
-        }
+        confirmBtn.getStyleClass().removeAll("serious-btn", "main-btn");
+        confirmBtn.getStyleClass().add(config.isSerious() ? "serious-btn" : "main-btn");
+        confirmBtn.setText(config.getConfirmText());
     }
 
     private void close(ActionEvent event) {
