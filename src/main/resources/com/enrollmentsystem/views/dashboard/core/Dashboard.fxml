@@ -14,36 +14,31 @@
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.shape.Circle?>
-<?import org.kordamp.ikonli.javafx.FontIcon?>
 
-<AnchorPane prefHeight="821.0" prefWidth="875.0" styleClass="main-container" xmlns="http://javafx.com/javafx/24.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.enrollmentsystem.controllers.dashboard.core.DashboardController">
+<AnchorPane prefHeight="821.0" prefWidth="875.0" styleClass="screen" stylesheets="@../../../styles/shared/screen.css" xmlns="http://javafx.com/javafx/24.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.enrollmentsystem.controllers.dashboard.core.DashboardController">
    <children>
       <ScrollPane fx:id="scrollPane" fitToWidth="true" focusTraversable="false" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
          <content>
             <VBox spacing="20.0" styleClass="data-container">
                <padding>
-                  <Insets bottom="80.0" left="40.0" right="40.0" top="24.0" />
+                  <Insets bottom="80.0" left="32.0" right="32.0" top="24.0" />
                </padding>
                <children>
                   <HBox alignment="CENTER_LEFT">
                      <children>
                         <Label styleClass="page-title" text="Enrollment Overview" />
                         <Region HBox.hgrow="ALWAYS" />
-                        <Button fx:id="refreshBtn" mnemonicParsing="false" onAction="#onRefresh" prefHeight="40.0" prefWidth="106.0" styleClass="refresh-btn" text="Refresh" />
+                        <Button fx:id="refreshBtn" mnemonicParsing="false" onAction="#onRefresh" styleClass="quiet-btn" text="Refresh" />
                      </children>
                   </HBox>
 
-                  <VBox spacing="20.0" styleClass="section-card">
+                  <VBox spacing="20.0" styleClass="card, section-card">
                      <children>
                         <HBox alignment="CENTER_LEFT">
                            <children>
                               <Label styleClass="card-title" text="Overview" />
                               <Region HBox.hgrow="ALWAYS" />
-                              <Label fx:id="schoolYearLabel" graphicTextGap="8.0" styleClass="year-chip">
-                                 <graphic>
-                                    <Circle radius="4.0" styleClass="year-dot" />
-                                 </graphic>
-                              </Label>
+                              <Label fx:id="schoolYearLabel" styleClass="soft-text" />
                            </children>
                         </HBox>
                         <HBox>
@@ -74,7 +69,7 @@
                      </children>
                   </VBox>
 
-                  <VBox spacing="20.0" styleClass="section-card">
+                  <VBox spacing="20.0" styleClass="card, section-card">
                      <children>
                         <VBox spacing="4.0">
                            <children>
@@ -141,7 +136,7 @@
                      </children>
                   </VBox>
 
-                  <VBox fx:id="comparisonCard" managed="false" spacing="20.0" styleClass="section-card" visible="false">
+                  <VBox fx:id="comparisonCard" managed="false" spacing="20.0" styleClass="card, section-card" visible="false">
                      <children>
                         <VBox spacing="4.0">
                            <children>
@@ -161,43 +156,28 @@
                                  <children>
                                     <Label styleClass="soft-text" text="Enrolled students" />
                                     <Label fx:id="enrolledValueLabel" styleClass="big-number" />
-                                    <Label fx:id="enrolledChangeLabel" graphicTextGap="4.0" styleClass="change-badge">
-                                       <graphic>
-                                          <FontIcon iconLiteral="fas-caret-up" />
-                                       </graphic>
-                                    </Label>
-                                    <Label fx:id="enrolledFromLabel" styleClass="soft-text" />
+                                    <Label fx:id="enrolledChangeLabel" styleClass="change-text" wrapText="true" />
                                  </children>
                               </VBox>
                               <VBox prefWidth="0.0" spacing="4.0" styleClass="stat, divided" HBox.hgrow="ALWAYS">
                                  <children>
                                     <Label styleClass="soft-text, red-text" text="Dropped students" />
                                     <Label fx:id="droppedValueLabel" styleClass="big-number, red-text" />
-                                    <Label fx:id="droppedChangeLabel" graphicTextGap="4.0" styleClass="change-badge">
-                                       <graphic>
-                                          <FontIcon iconLiteral="fas-caret-up" />
-                                       </graphic>
-                                    </Label>
-                                    <Label fx:id="droppedFromLabel" styleClass="soft-text" />
+                                    <Label fx:id="droppedChangeLabel" styleClass="change-text" wrapText="true" />
                                  </children>
                               </VBox>
                               <VBox prefWidth="0.0" spacing="4.0" styleClass="stat, divided" HBox.hgrow="ALWAYS">
                                  <children>
                                     <Label styleClass="soft-text" text="Dropout rate" />
                                     <Label fx:id="dropoutRateLabel" styleClass="big-number" />
-                                    <Label fx:id="previousDropoutRateLabel" styleClass="soft-text" />
+                                    <Label fx:id="previousDropoutRateLabel" styleClass="change-text" wrapText="true" />
                                  </children>
                               </VBox>
                               <VBox fx:id="sectionsStatBox" prefWidth="0.0" spacing="4.0" styleClass="stat, divided" HBox.hgrow="ALWAYS">
                                  <children>
                                     <Label styleClass="soft-text" text="Sections" />
                                     <Label fx:id="sectionsValueLabel" styleClass="big-number" />
-                                    <Label fx:id="sectionsChangeLabel" graphicTextGap="4.0" styleClass="change-badge">
-                                       <graphic>
-                                          <FontIcon iconLiteral="fas-caret-up" />
-                                       </graphic>
-                                    </Label>
-                                    <Label fx:id="sectionsFromLabel" styleClass="soft-text" />
+                                    <Label fx:id="sectionsChangeLabel" styleClass="change-text" wrapText="true" />
                                  </children>
                               </VBox>
                            </children>

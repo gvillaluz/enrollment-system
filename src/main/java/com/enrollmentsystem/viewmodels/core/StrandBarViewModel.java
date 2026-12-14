@@ -7,11 +7,11 @@ public class StrandBarViewModel {
     private final int active;
     private final ComparisonStatViewModel change = new ComparisonStatViewModel();
 
-    public StrandBarViewModel(String name, int previous, int active, boolean moreIsGood) {
+    public StrandBarViewModel(String name, int previous, int active) {
         this.name = name;
         this.previous = previous;
         this.active = active;
-        change.show(previous, active, moreIsGood);
+        change.showShort(previous, active);
     }
 
     public String getName() { return name; }

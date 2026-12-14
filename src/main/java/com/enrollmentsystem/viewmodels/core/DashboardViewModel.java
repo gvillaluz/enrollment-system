@@ -179,9 +179,9 @@ public class DashboardViewModel {
         previousYearName.set(previous.getSchoolYear());
         previousDropoutRate.set("from " + rateText(previousDropped, previousEnrolled));
 
-        enrolledStat.show(previousEnrolled, enrolled, true);
-        droppedStat.show(previousDropped, dropped, false);
-        sectionsStat.show(previousSections, sections, true);
+        enrolledStat.show(previousEnrolled, enrolled, previous.getSchoolYear());
+        droppedStat.show(previousDropped, dropped, previous.getSchoolYear());
+        sectionsStat.show(previousSections, sections, previous.getSchoolYear());
 
         enrolledSeries.setAll(
                 gradeSeries(previous.getTotalGrade11(), previous.getTotalGrade12()),
@@ -231,17 +231,17 @@ public class DashboardViewModel {
         for (StrandCountDTO count : counts) {
             enrolledByTrack.putIfAbsent(count.getTrack(), new ArrayList<>());
             enrolledByTrack.get(count.getTrack()).add(
-                    new StrandBarViewModel(count.getStrand(), count.getPreviousEnrolled(), count.getEnrolled(), true));
+                    new StrandBarViewModel(count.getStrand(), count.getPreviousEnrolled(), count.getEnrolled()));
             droppedByTrack.putIfAbsent(count.getTrack(), new ArrayList<>());
             droppedByTrack.get(count.getTrack()).add(
-                    new StrandBarViewModel(count.getStrand(), count.getPreviousDropped(), count.getDropped(), false));
+                    new StrandBarViewModel(count.getStrand(), count.getPreviousDropped(), count.getDropped()));
         }
-        enrolledTracks.setAll(trackBars(enrolledByTrack, true));
-        droppedTracks.setAll(trackBars(droppedByTrack, false));
+        enrolledTracks.setAll(trackBars(enrolledByTrack));
+        droppedTracks.setAll(trackBars(droppedByTrack));
     }
 
     // Adds up each track's strands for its heading.
-    private List<TrackBarsViewModel> trackBars(Map<String, List<StrandBarViewModel>> strandsByTrack, boolean moreIsGood) {
+    private List<TrackBarsViewModel> trackBars(Map<String, List<StrandBarViewModel>> strandsByTrack) {
         List<TrackBarsViewModel> tracks = new ArrayList<>();
         for (Map.Entry<String, List<StrandBarViewModel>> track : strandsByTrack.entrySet()) {
             int previous = 0;
@@ -250,7 +250,7 @@ public class DashboardViewModel {
                 previous = previous + strand.getPrevious();
                 active = active + strand.getActive();
             }
-            StrandBarViewModel total = new StrandBarViewModel(track.getKey(), previous, active, moreIsGood);
+            StrandBarViewModel total = new StrandBarViewModel(track.getKey(), previous, active);
             tracks.add(new TrackBarsViewModel(total, track.getValue()));
         }
         return tracks;
