@@ -10,15 +10,21 @@ import javafx.collections.ObservableList;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 
 public class RequirementsChecklistViewModel {
     private final StringProperty searchValue = new SimpleStringProperty("");
     private final IntegerProperty totalPages = new SimpleIntegerProperty(1);
     private final BooleanProperty isLoading = new SimpleBooleanProperty(true);
+    private final BooleanProperty loadFailed = new SimpleBooleanProperty(false);
+    private Consumer<String> onError;
+    private boolean puttingTickBack = false;
 
     private final RequirementService _service = AppContext.getRequirementService();
     private final ObservableList<RequirementsSummaryViewModel> checklist = FXCollections.observableArrayList();
 
+    public void setOnError(Consumer<String> onError) { this.onError = onError; }
+    public BooleanProperty loadFailedProperty() { return loadFailed; }
     public StringProperty searchValueProperty() { return searchValue; }
     public BooleanProperty loadingProperty() { return isLoading; }
     public IntegerProperty totalPagesProperty() { return totalPages; }
@@ -29,6 +35,7 @@ public class RequirementsChecklistViewModel {
 
     public void loadChecklist(int pageIndex) {
         isLoading.set(true);
+        loadFailed.set(false);
 
         int offset = pageIndex * PAGE_LIMIT;
 
@@ -40,9 +47,6 @@ public class RequirementsChecklistViewModel {
             List<RequirementSummaryDTO> DTOs = listTask.join();
 
             Platform.runLater(() -> {
-                int pages = (int) Math.ceil((double) totalRows / PAGE_LIMIT);
-                totalPages.set(Math.max(pages, 1));
-
                 List<RequirementsSummaryViewModel> newItems = DTOs.stream()
                         .map(dto -> {
                             RequirementsSummaryViewModel vm = new RequirementsSummaryViewModel(dto);
@@ -53,17 +57,25 @@ public class RequirementsChecklistViewModel {
 
                 checklist.setAll(newItems);
 
+                // An older load may have failed while this one was running
+                loadFailed.set(false);
+                isLoading.set(false);
+
+                // Last, because losing the current page starts a new load at once
+                int pages = (int) Math.ceil((double) totalRows / PAGE_LIMIT);
+                totalPages.set(Math.max(pages, 1));
+            });
+        })
+        .exceptionally(ex -> {
+            System.out.println(ex.getMessage());
+            Platform.runLater(() -> {
+                // The table only shows its message when it has no rows
+                checklist.clear();
+                loadFailed.set(true);
                 isLoading.set(false);
             });
+            return null;
         });
-    }
-
-    public void syncRequirement(String lrn, int refId, boolean isSubmitted) {
-        _service.updateStudentRequirement(lrn, refId, isSubmitted)
-                .exceptionally(ex -> {
-                    System.out.println(ex.getMessage());
-                    return null;
-                });
     }
 
     public CompletableFuture<List<NoteViewModel>> getRequirementNotes(String lrn) {
@@ -73,10 +85,6 @@ public class RequirementsChecklistViewModel {
                             return requirementNoteDTOS.stream()
                                     .map(NoteViewModel::new)
                                     .toList();
-                    })
-                    .exceptionally(ex -> {
-                        System.out.println(ex.getMessage());
-                        return null;
                     });
         } else {
             return CompletableFuture.failedFuture(
@@ -85,14 +93,45 @@ public class RequirementsChecklistViewModel {
         }
     }
 
-    private void attachListeners(RequirementsSummaryViewModel row) {
+    void attachListeners(RequirementsSummaryViewModel row) {
         String lrn = row.lrnProperty().get();
-        row.beefProperty().addListener((o, old, val) -> syncRequirement(lrn, 1, val));
-        row.sf9Property().addListener((o, old, val) -> syncRequirement(lrn, 2, val));
-        row.psaProperty().addListener((o, old, val) -> syncRequirement(lrn, 3, val));
-        row.gmcProperty().addListener((o, old, val) -> syncRequirement(lrn, 4, val));
-        row.auProperty().addListener((o, old, val) -> syncRequirement(lrn, 5, val));
-        row.form5Property().addListener((o, old, val) -> syncRequirement(lrn, 6, val));
-        row.alsCocProperty().addListener((o, old, val) -> syncRequirement(lrn, 7, val));
+        saveOnChange(row.beefProperty(), lrn, 1);
+        saveOnChange(row.sf9Property(), lrn, 2);
+        saveOnChange(row.psaProperty(), lrn, 3);
+        saveOnChange(row.gmcProperty(), lrn, 4);
+        saveOnChange(row.auProperty(), lrn, 5);
+        saveOnChange(row.form5Property(), lrn, 6);
+        saveOnChange(row.alsCocProperty(), lrn, 7);
+    }
+
+    private void showWithoutSaving(BooleanProperty tick, boolean value) {
+        puttingTickBack = true;
+        tick.set(value);
+        puttingTickBack = false;
+    }
+
+    private void saveOnChange(BooleanProperty tick, String lrn, int refId) {
+        // What the database holds, so a failed save can go back to it
+        BooleanProperty saved = new SimpleBooleanProperty(tick.get());
+
+        tick.addListener((obs, oldValue, newValue) -> {
+            // Setting the box from the code below must not start another save
+            if (puttingTickBack) return;
+
+            _service.updateStudentRequirement(lrn, refId, newValue)
+                    .thenRun(() -> Platform.runLater(() -> {
+                        saved.set(newValue);
+                        // Another click that failed may have moved the box since this one
+                        showWithoutSaving(tick, newValue);
+                    }))
+                    .exceptionally(ex -> {
+                        System.out.println(ex.getMessage());
+                        Platform.runLater(() -> {
+                            showWithoutSaving(tick, saved.get());
+                            onError.accept("Couldn't save the tick. Try again.");
+                        });
+                        return null;
+                    });
+        });
     }
 }

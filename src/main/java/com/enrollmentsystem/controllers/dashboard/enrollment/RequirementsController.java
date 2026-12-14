@@ -54,7 +54,7 @@ public class RequirementsController {
     @FXML private TableColumn<RequirementsSummaryViewModel, Boolean> auCol;
     @FXML private TableColumn<RequirementsSummaryViewModel, Boolean> formsCol;
     @FXML private TableColumn<RequirementsSummaryViewModel, Boolean> alsCol;
-    @FXML private TableColumn<RequirementsSummaryViewModel, Void> noteCol;
+    @FXML private TableColumn<RequirementsSummaryViewModel, Integer> noteCol;
 
     @FXML private Button refreshBtn;
 
@@ -68,6 +68,7 @@ public class RequirementsController {
         setupNoteColumn();
         setupRefreshButton();
         setupLoadingState();
+        viewModel.setOnError(this::showError);
     }
 
     @FXML
@@ -157,10 +158,14 @@ public class RequirementsController {
     }
 
     private void setupNoteColumn() {
-        Callback<TableColumn<RequirementsSummaryViewModel, Void>, TableCell<RequirementsSummaryViewModel, Void>> cellFactory =
+        // The cell follows the count of the row it shows now, also after it is reused for another student
+        noteCol.setCellValueFactory(cell -> cell.getValue().noteCountProperty().asObject());
+        noteCol.setSortable(false);
+
+        Callback<TableColumn<RequirementsSummaryViewModel, Integer>, TableCell<RequirementsSummaryViewModel, Integer>> cellFactory =
                 new Callback<>() {
                     @Override
-                    public TableCell<RequirementsSummaryViewModel, Void> call(final TableColumn<RequirementsSummaryViewModel, Void> param) {
+                    public TableCell<RequirementsSummaryViewModel, Integer> call(final TableColumn<RequirementsSummaryViewModel, Integer> param) {
                         return new TableCell<>() {
                             private final Label countLabel = new Label();
                             private final StackPane badgePane = new StackPane();
@@ -186,29 +191,12 @@ public class RequirementsController {
                             }
 
                             @Override
-                            protected void updateItem(Void item, boolean empty) {
-                                super.updateItem(item, empty);
+                            protected void updateItem(Integer count, boolean empty) {
+                                super.updateItem(count, empty);
                                 if (empty) {
                                     setGraphic(null);
                                     setPadding(javafx.geometry.Insets.EMPTY);
                                 } else {
-                                    RequirementsSummaryViewModel req = getTableView().getItems().get(getIndex());
-                                    int count = req.noteCountProperty().get();
-
-                                    req.noteCountProperty().removeListener((obs, old, val) -> {});
-
-                                    req.noteCountProperty().addListener((obs, oldVal, newVal) -> {
-                                        Platform.runLater(() -> {
-                                            int currentCount = newVal.intValue();
-                                            if (currentCount > 0) {
-                                                countLabel.setText(String.valueOf(currentCount));
-                                                badgePane.setVisible(true);
-                                            } else {
-                                                badgePane.setVisible(false);
-                                            }
-                                        });
-                                    });
-
                                     if (count > 0) {
                                         countLabel.setText(String.valueOf(count));
                                         badgePane.setVisible(true);
@@ -240,11 +228,11 @@ public class RequirementsController {
                     });
                 })
                 .exceptionally(ex -> {
-                    rootScene.setCursor(Cursor.DEFAULT);
-                    Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
-                    NotificationHelper.showToast(rootWindow, cause.getMessage(), "error");
                     System.out.println(ex.getMessage());
-
+                    Platform.runLater(() -> {
+                        rootScene.setCursor(Cursor.DEFAULT);
+                        NotificationHelper.showToast(rootWindow, "Couldn't load the notes. Try again.", "error");
+                    });
                     return null;
                 });
     }
@@ -291,8 +279,18 @@ public class RequirementsController {
         progressIndicator.setMaxSize(50, 50);
         progressIndicator.getStyleClass().add("progress-indicator");
 
-        Label emptyLabel = new Label("No records found.");
+        String failedMessage = "Couldn't load the list. Press Refresh to try again.";
+        Label emptyLabel = new Label();
         emptyLabel.getStyleClass().add("place-holder");
+        emptyLabel.textProperty().bind(
+                Bindings.when(viewModel.loadFailedProperty())
+                        .then(failedMessage)
+                        .otherwise("No records found.")
+        );
+
+        viewModel.loadFailedProperty().addListener((obs, wasFailed, isNowFailed) -> {
+            if (isNowFailed) showError(failedMessage);
+        });
 
         requirementsTable.placeholderProperty().bind(
                 Bindings.when(viewModel.loadingProperty())
@@ -301,6 +299,13 @@ public class RequirementsController {
         );
 
         pagination.disableProperty().bind(viewModel.loadingProperty());
+    }
+
+    private void showError(String message) {
+        // No scene means the user has already left this screen
+        if (requirementsTable.getScene() != null) {
+            NotificationHelper.showToast(requirementsTable.getScene().getWindow(), message, "error");
+        }
     }
 
     private void setupRefreshButton() {

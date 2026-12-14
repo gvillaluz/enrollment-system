@@ -11,6 +11,10 @@ Parked or deferred work. Each item needs its own plan and approval before it sta
 
 - **Enroll for Grade 12 shortcut.** A row action that enrolls a Grade 11 student from the previous school year into Grade 12 of the active school year, already filled in, like the 2nd semester shortcut (#34). For now staff use "+ Add student": typing the LRN fills in the details (#33).
 
+## Requirements Checklist
+
+- **Table disappears after a search from a later page (found while checking #53).** On page 2 or later, searching for a name leaves only the page buttons; Refresh does not bring the table back, clearing the search does. It happened before #53 too. The page builder hands back the same table for every page, which is the likely cause (not proven). The Enrolled students list and Student Records build their pages the same way; they have not been tried.
+
 ## Dashboard
 
 - **Semester-to-semester comparison.** Compare the active school year's 1st semester with the previous school year's 1st semester, so a comparison made in the middle of the year is fair. For now the dashboard only labels which semesters the active year's numbers cover.

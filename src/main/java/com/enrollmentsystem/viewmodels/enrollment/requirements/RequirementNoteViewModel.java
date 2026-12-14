@@ -4,6 +4,7 @@ import com.enrollmentsystem.config.AppContext;
 import com.enrollmentsystem.dtos.RequirementNoteDTO;
 import com.enrollmentsystem.models.UserSession;
 import com.enrollmentsystem.services.RequirementService;
+import com.enrollmentsystem.utils.ValidationHelper;
 import javafx.application.Platform;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleIntegerProperty;
@@ -13,6 +14,7 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 public class RequirementNoteViewModel {
     private final IntegerProperty editingNoteId = new SimpleIntegerProperty(0);
@@ -23,7 +25,9 @@ public class RequirementNoteViewModel {
     private final ObservableList<NoteViewModel> requirementNotes = FXCollections.observableArrayList();
     private NoteViewModel editNote;
     private String lrn;
+    private Consumer<String> onError;
 
+    public void setOnError(Consumer<String> onError) { this.onError = onError; }
     public IntegerProperty editingNoteIdProperty() { return editingNoteId; }
     public StringProperty noteProperty() { return note; }
 
@@ -62,11 +66,17 @@ public class RequirementNoteViewModel {
                 })
                 .exceptionally(ex -> {
                     System.out.println(ex.getMessage());
+                    Platform.runLater(() -> onError.accept("Couldn't resolve the note. Try again."));
                     return null;
                 });
     }
 
     public void saveNote() {
+        if (ValidationHelper.isNullOrEmpty(this.note.get())) {
+            onError.accept("Type a note before saving.");
+            return;
+        }
+
         var note = new RequirementNoteDTO();
         note.setNote(this.note.get());
         note.setUserId(UserSession.getInstance().getUser().getUserId());
@@ -89,6 +99,7 @@ public class RequirementNoteViewModel {
                     })
                     .exceptionally(ex -> {
                         System.out.println(ex.getMessage());
+                        Platform.runLater(() -> onError.accept("Couldn't save the note. Try again."));
                         return null;
                     });
         } else {
@@ -117,6 +128,7 @@ public class RequirementNoteViewModel {
                     })
                     .exceptionally(ex -> {
                         System.out.println(ex.getMessage());
+                        Platform.runLater(() -> onError.accept("Couldn't save the note. Try again."));
                         return null;
                     });
         }
@@ -134,6 +146,7 @@ public class RequirementNoteViewModel {
                 })
                 .exceptionally(ex -> {
                     System.out.println(ex.getMessage());
+                    Platform.runLater(() -> onError.accept("Couldn't undo. Try again."));
                     return null;
                 });
     }

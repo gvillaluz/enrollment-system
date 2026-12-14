@@ -1,5 +1,6 @@
 package com.enrollmentsystem.controllers.dashboard.enrollment;
 
+import com.enrollmentsystem.utils.NotificationHelper;
 import com.enrollmentsystem.utils.ViewNavigator;
 import com.enrollmentsystem.viewmodels.enrollment.requirements.NoteViewModel;
 import com.enrollmentsystem.viewmodels.enrollment.requirements.RequirementNoteViewModel;
@@ -12,6 +13,7 @@ import javafx.scene.control.ListView;
 import javafx.scene.control.TextArea;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
 import org.kordamp.ikonli.javafx.FontIcon;
 
 import java.util.List;
@@ -37,6 +39,7 @@ public class RequirementNoteController {
 
         setupButtons();
         setupList();
+        setupErrorMessages();
 
         addNoteField.textProperty().bindBidirectional(viewModel.noteProperty());
 
@@ -72,6 +75,14 @@ public class RequirementNoteController {
     @FXML
     public void clearField(ActionEvent event) {
         viewModel.clearField();
+    }
+
+    private void setupErrorMessages() {
+        viewModel.setOnError(message -> {
+            // The main window has the red message style, and stays open if the popup is closed while saving
+            Stage popup = (Stage) modal.getScene().getWindow();
+            NotificationHelper.showToast(popup.getOwner(), message, "error");
+        });
     }
 
     public void setupButtons() {

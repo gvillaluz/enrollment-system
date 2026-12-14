@@ -12,9 +12,11 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.List;
 import java.util.Properties;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -70,6 +72,52 @@ class RequirementRepositoryTest {
         ));
 
         assertFalse(isSubmitted("TEST-0000000002", 1));
+    }
+
+    // The list shows one row per student with an Enrolled enrollment, so the page count must count the same.
+    @Test
+    void thePageCountMatchesTheChecklist() throws SQLException {
+        addStudent("TEST-0000000003");
+        int schoolYearId = insertRow("INSERT INTO school_year (start_year, end_year, status) VALUES (1990, 1991, 'Inactive')");
+        int trackId = insertRow("INSERT INTO shs_track (track_code, track_description, is_archived) VALUES ('TST', 'Test Track', 0)");
+        int strandId = insertRow("INSERT INTO shs_strand (strand_code, strand_description, shs_track_id, is_archived) VALUES ('TSTS', 'Test Strand', " + trackId + ", 0)");
+        int userId = insertRow("INSERT INTO users (last_name, first_name, middle_name, username, password, role, status) VALUES ('Tester', 'Tina', 'T', 'test_user', 'not-a-real-hash', 'Admin', 'Active')");
+        String enrollment = "INSERT INTO enrollments (student_lrn, sem_term, shs_track_id, shs_strand_id, school_year_id, grade_level, enrollment_status, date_enrolled, user_id) " +
+                "VALUES (?, ?, " + trackId + ", " + strandId + ", " + schoolYearId + ", 11, ?, '1990-06-01', " + userId + ")";
+        addEnrollment(enrollment, "TEST-0000000001", "1st", "Enrolled");
+        addEnrollment(enrollment, "TEST-0000000001", "2nd", "Enrolled");
+        addEnrollment(enrollment, "TEST-0000000002", "1st", "Dropped");
+        addEnrollment(enrollment, "TEST-0000000003", "1st", "Archived");
+
+        RequirementRepository repository = new RequirementRepository();
+
+        assertEquals(1, repository.getRequirementRowCount(conn, schoolYearId, null));
+        assertEquals(1, repository.getAllChecklist(conn, schoolYearId, null, 0).size());
+
+        // Searching is counted the same way
+        assertEquals(1, repository.getRequirementRowCount(conn, schoolYearId, "Dela Prueba"));
+        assertEquals(1, repository.getAllChecklist(conn, schoolYearId, "Dela Prueba", 0).size());
+    }
+
+    private void addEnrollment(String sql, String lrn, String semester, String status) throws SQLException {
+        try (PreparedStatement statement = conn.prepareStatement(sql)) {
+            statement.setString(1, lrn);
+            statement.setString(2, semester);
+            statement.setString(3, status);
+            statement.executeUpdate();
+        }
+    }
+
+    // Runs one INSERT and returns the new row's id.
+    private int insertRow(String sql) throws SQLException {
+        try (PreparedStatement statement = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            statement.executeUpdate();
+
+            try (ResultSet keys = statement.getGeneratedKeys()) {
+                keys.next();
+                return keys.getInt(1);
+            }
+        }
     }
 
     // The popup knows the LRN and which requirement, but not the saved row's number.
