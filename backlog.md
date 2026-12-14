@@ -26,6 +26,7 @@ Parked or deferred work. Each item needs its own plan and approval before it sta
 ## Student popup
 
 - **Edit loading screen (from #30).** Open the Edit popup at once with "Loading student…" and locked fields, fill it in when the student arrives, and close it with the usual red error message if loading fails. Skipped on 2026-12-13: with the database on the same computer, fetching a student took 10–40 ms. Build it if the database moves to another computer or Edit starts to feel slow.
+- **Show an error when LRN auto-fill fails (found in #52).** If the database fails while looking up a 12-digit LRN to fill in a student's details, nothing tells staff what happened. Pre-existing; no ticket yet.
 
 ## Pop-up messages
 

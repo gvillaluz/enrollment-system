@@ -1,6 +1,6 @@
 # Student popup moved onto the shared style (2026-12-14)
 
-Ticket: #52 (part of #44). Plan approved. **Implemented and checked by automated tests and screenshot review. The user's approval of the look in the running app is still to be done.**
+Ticket: #52 (part of #44). Plan approved. **Implemented, verified by automated tests and screenshot review, and approved by the user in the running app.**
 
 ## What was done
 
@@ -25,14 +25,16 @@ Ticket: #52 (part of #44). Plan approved. **Implemented and checked by automated
 - Visual AI-slop check: screenshots of Step 1 (empty/focused), Step 1 (all errors), Step 2 (all errors), and both student confirm popups were captured with a temporary TestFX test (deleted afterwards) and checked against `DESIGN.md` and impeccable's craft-floor rules. Passed; added top spacing above group headings so each heading sits closer to its own fields.
 - Two-axis code review (Standards and Spec) passed after fixing its findings: removed an unlisted darker-red hover shade from `.serious-btn`, added a null check for semester in the confirm popup text, allowed long student names to wrap cleanly in the confirm popup title, cleared the Age error immediately while typing, made the LRN format message accurate for any non-12-digit entry, and chained the underlying SQL exceptions in `EnrollmentService`.
 
-## To check in the running app
+## Checked in the running app (2026-12-14)
 
-1. Start XAMPP MySQL, run `mvnw.cmd javafx:run` (JDK 25), sign in, and open **Grade 11 → Enrolled students**.
-2. Click **Add student**: check that **"Clear this step"** is a white bordered button, **Next** is the deeper orange, clicking in a field shows the 2 px deeper-orange border with no glow, and hovering the X shows **"Close"**.
-3. Leave Step 1 empty and click **Next**: every required field shows a red border and a red error line with an alert icon below it, with nothing cut off. Type a short LRN, then a valid 12-digit LRN, and confirm the error updates and clears.
-4. Fill Step 1, click **Next**, then click **Next** again on empty Step 2: Semester, Track and Strand show red errors with alert icons; press **"Clear this step"** and confirm the errors clear.
-5. Verify **Add**, **Edit**, the **duplicate check** and **Enroll for 2nd semester** still work as before.
-6. Click **Archive** and **Mark as dropped** on a row (then press **Cancel**): confirm each popup names the student, semester and school year, wraps cleanly, and shows **Cancel** plus the red action button.
+Verified by the user in the running app:
+
+1. Opened **Grade 11 → Enrolled students** after signing in.
+2. **Add student** popup: **"Clear this step"** is a white bordered button, **Next** is the deeper orange, focused fields show the 2 px deeper-orange border with no glow, and hovering the X shows **"Close"**.
+3. Empty Step 1 validation: every required field shows a red border and a red error line with an alert icon below it, with nothing cut off; entering a short LRN then a valid 12-digit LRN updates and clears the error.
+4. Empty Step 2 validation: Semester, Track and Strand show red errors with alert icons, and **"Clear this step"** clears them.
+5. **Add**, **Edit**, the **duplicate check** and **Enroll for 2nd semester** continue working as before.
+6. **Archive** and **Mark as dropped** confirm popups name the student, semester and school year, wrap cleanly, and show **Cancel** plus the red action button.
 
 ## Data contract
 
@@ -40,4 +42,4 @@ No stored data, tables, columns or repository methods changed. Screens affected:
 
 ## Found, not fixed
 
-- In `EnrollmentFormViewModel.getStudentInfoByLRN`, a failed LRN auto-fill lookup has no error handler, so a database error during auto-fill stays silent (pre-existing).
+- In `EnrollmentFormViewModel.getStudentInfoByLRN`, a failed LRN auto-fill lookup has no error handler, so a database error during auto-fill stays silent (pre-existing). Parked in `backlog.md`.
