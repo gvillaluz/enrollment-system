@@ -49,10 +49,10 @@ public class DashboardController {
     @FXML private VBox enrolledStrandBox, droppedStrandBox;
     @FXML private BarChart<String, Number> enrolledChart, droppedChart, sexChart, sectionChart;
     @FXML private Label comparisonSubtitleLabel, noPreviousYearLabel;
-    @FXML private Label enrolledValueLabel, enrolledChangeLabel, enrolledFromLabel;
-    @FXML private Label droppedValueLabel, droppedChangeLabel, droppedFromLabel;
+    @FXML private Label enrolledValueLabel, enrolledChangeLabel;
+    @FXML private Label droppedValueLabel, droppedChangeLabel;
     @FXML private Label dropoutRateLabel, previousDropoutRateLabel;
-    @FXML private Label sectionsValueLabel, sectionsChangeLabel, sectionsFromLabel;
+    @FXML private Label sectionsValueLabel, sectionsChangeLabel;
     @FXML private Label enrolledPreviousLegend, enrolledActiveLegend, droppedPreviousLegend, droppedActiveLegend;
     @FXML private Label sexPreviousLegend, sexActiveLegend, sectionPreviousLegend, sectionActiveLegend;
     @FXML private Label enrolledStrandPreviousLegend, enrolledStrandActiveLegend, droppedStrandPreviousLegend, droppedStrandActiveLegend;
@@ -120,9 +120,7 @@ public class DashboardController {
         showWhen(previousYearCharts, viewModel.previousYearShownProperty());
         showWhen(sectionsStatBox, viewModel.previousYearShownProperty());
         showWhen(enrolledChangeLabel, viewModel.previousYearShownProperty());
-        showWhen(enrolledFromLabel, viewModel.previousYearShownProperty());
         showWhen(droppedChangeLabel, viewModel.previousYearShownProperty());
-        showWhen(droppedFromLabel, viewModel.previousYearShownProperty());
         showWhen(previousDropoutRateLabel, viewModel.previousYearShownProperty());
 
         comparisonSubtitleLabel.textProperty().bind(viewModel.comparisonSubtitleProperty());
@@ -136,9 +134,9 @@ public class DashboardController {
         setupLegend(enrolledStrandPreviousLegend, enrolledStrandActiveLegend);
         setupLegend(droppedStrandPreviousLegend, droppedStrandActiveLegend);
 
-        setupStat(viewModel.getEnrolledStat(), enrolledValueLabel, enrolledChangeLabel, enrolledFromLabel);
-        setupStat(viewModel.getDroppedStat(), droppedValueLabel, droppedChangeLabel, droppedFromLabel);
-        setupStat(viewModel.getSectionsStat(), sectionsValueLabel, sectionsChangeLabel, sectionsFromLabel);
+        setupStat(viewModel.getEnrolledStat(), enrolledValueLabel, enrolledChangeLabel);
+        setupStat(viewModel.getDroppedStat(), droppedValueLabel, droppedChangeLabel);
+        setupStat(viewModel.getSectionsStat(), sectionsValueLabel, sectionsChangeLabel);
 
         setupBarChart(enrolledChart, viewModel.getEnrolledSeries());
         setupBarChart(droppedChart, viewModel.getDroppedSeries());
@@ -160,28 +158,9 @@ public class DashboardController {
         node.managedProperty().bind(shown);
     }
 
-    private void setupStat(ComparisonStatViewModel stat, Label value, Label change, Label from) {
+    private void setupStat(ComparisonStatViewModel stat, Label value, Label change) {
         value.textProperty().bind(stat.valueProperty());
         change.textProperty().bind(stat.changeProperty());
-        from.textProperty().bind(stat.fromProperty());
-
-        stat.goodProperty().addListener((obs, wasGood, isGood) -> {
-            if (isGood) {
-                change.getStyleClass().add("good");
-            } else {
-                change.getStyleClass().remove("good");
-            }
-        });
-
-        FontIcon arrow = (FontIcon) change.getGraphic();
-        stat.changeProperty().addListener((obs, oldText, newText) -> arrow.setIconLiteral(arrowIcon(newText)));
-    }
-
-    private String arrowIcon(String change) {
-        if (change.startsWith("-")) {
-            return "fas-caret-down";
-        }
-        return "fas-caret-up";
     }
 
     private void setupBarChart(BarChart<String, Number> chart, ObservableList<XYChart.Series<String, Number>> series) {
@@ -243,20 +222,20 @@ public class DashboardController {
         Region space = new Region();
         HBox.setHgrow(space, Priority.ALWAYS);
 
-        Label numbers = new Label(total.getPrevious() + " \u2192 " + total.getActive());
+        Label numbers = new Label(total.getPrevious() + " to " + total.getActive());
         numbers.getStyleClass().add("soft-text");
 
-        HBox heading = new HBox(8, name, space, numbers, changeBadge(total.getChange()));
+        HBox heading = new HBox(12, name, space, numbers, changeLabel(total.getChange()));
         heading.setAlignment(Pos.CENTER_LEFT);
         heading.getStyleClass().add("track-heading");
         return heading;
     }
 
-    // The strand's name, the previous year's bar above this year's bar, and the change badge.
+    // The strand's name, the previous year's bar above this year's bar, and the change in words.
     private HBox strandRow(StrandBarViewModel strand, int biggest, String activeSwatch) {
         Label name = new Label(strand.getName());
         name.getStyleClass().add("soft-text");
-        // Fixed widths for the name and the badge, so every row's bars have the same scale.
+        // Fixed widths for the name and the change text, so every row's bars have the same scale.
         name.setMinWidth(90);
         name.setMaxWidth(90);
 
@@ -268,12 +247,12 @@ public class DashboardController {
         bars.getChildren().add(barLine(bars, strand.getPrevious(), biggest, "previous-swatch"));
         bars.getChildren().add(barLine(bars, strand.getActive(), biggest, activeSwatch));
 
-        HBox badge = new HBox(changeBadge(strand.getChange()));
-        badge.setAlignment(Pos.CENTER_RIGHT);
-        badge.setMinWidth(130);
-        badge.setMaxWidth(130);
+        HBox changeBox = new HBox(changeLabel(strand.getChange()));
+        changeBox.setAlignment(Pos.CENTER_RIGHT);
+        changeBox.setMinWidth(145);
+        changeBox.setMaxWidth(145);
 
-        HBox row = new HBox(16, name, bars, badge);
+        HBox row = new HBox(16, name, bars, changeBox);
         row.setAlignment(Pos.CENTER_LEFT);
         return row;
     }
@@ -295,22 +274,16 @@ public class DashboardController {
         return line;
     }
 
-    private Label changeBadge(ComparisonStatViewModel stat) {
-        String text = stat.changeProperty().get();
-        Label badge = new Label(text, new FontIcon(arrowIcon(text)));
-        badge.getStyleClass().add("change-badge");
-        if (stat.goodProperty().get()) {
-            badge.getStyleClass().add("good");
-        }
-        return badge;
+    private Label changeLabel(ComparisonStatViewModel stat) {
+        Label label = new Label(stat.changeProperty().get());
+        label.getStyleClass().add("change-text");
+        return label;
     }
 
     private void setupRefreshButton() {
         FontIcon refreshIcon = new FontIcon("fas-redo");
-        refreshIcon.getStyleClass().add("refresh-icon");
 
         refreshBtn.setGraphic(refreshIcon);
-        refreshBtn.setGraphicTextGap(8);
 
         RotateTransition rotateTransition = new RotateTransition(Duration.seconds(2), refreshIcon);
         rotateTransition.setByAngle(360);

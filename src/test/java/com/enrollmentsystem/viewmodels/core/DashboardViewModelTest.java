@@ -29,65 +29,48 @@ class DashboardViewModelTest {
     private final DashboardDTO previous = new DashboardDTO("S.Y. 2025-2026", 8, 9, 410, 395, 200, 210, 188, 207);
 
     @Test
-    void changesShowTheDifferenceAndThePercent() {
+    void changesShowTheDifferenceInWordsWithThePercent() {
         // Dropped: 12 + 7 = 19 in the active school year, 15 + 9 = 24 in the previous one.
         show(active, new ComparisonDTO(previous, 12, 7, 15, 9, true, List.of()));
 
         assertEquals("911", viewModel.getEnrolledStat().valueProperty().get());
-        assertEquals("from 805", viewModel.getEnrolledStat().fromProperty().get());
-        assertEquals("+106 (+13.2%)", viewModel.getEnrolledStat().changeProperty().get());
+        assertEquals("106 more than S.Y. 2025-2026 (+13.2%)", viewModel.getEnrolledStat().changeProperty().get());
         assertEquals("19", viewModel.getDroppedStat().valueProperty().get());
-        assertEquals("from 24", viewModel.getDroppedStat().fromProperty().get());
-        assertEquals("-5 (-20.8%)", viewModel.getDroppedStat().changeProperty().get());
+        assertEquals("5 fewer than S.Y. 2025-2026 (-20.8%)", viewModel.getDroppedStat().changeProperty().get());
         assertEquals("19", viewModel.getSectionsStat().valueProperty().get());
-        assertEquals("from 17", viewModel.getSectionsStat().fromProperty().get());
-        assertEquals("+2 (+11.8%)", viewModel.getSectionsStat().changeProperty().get());
+        assertEquals("2 more than S.Y. 2025-2026 (+11.8%)", viewModel.getSectionsStat().changeProperty().get());
     }
 
     @Test
-    void moreEnrolledAndFewerDroppedAreGood() {
-        show(active, new ComparisonDTO(previous, 12, 7, 15, 9, true, List.of()));
-
-        assertTrue(viewModel.getEnrolledStat().goodProperty().get());
-        assertTrue(viewModel.getDroppedStat().goodProperty().get());
-        assertTrue(viewModel.getSectionsStat().goodProperty().get());
-    }
-
-    @Test
-    void fewerEnrolledAndMoreDroppedAreBad() {
-        // The two school years swapped: enrolled goes from 911 to 805 and dropped from 19 to 24.
+    void lowerCountsSayFewerAndHigherCountsSayMore() {
+        // The two school years swapped: enrolled goes from 911 to 805, dropped from 19 to 24, sections from 19 to 17.
         show(previous, new ComparisonDTO(active, 15, 9, 12, 7, true, List.of()));
 
-        assertEquals("-106 (-11.6%)", viewModel.getEnrolledStat().changeProperty().get());
-        assertEquals("+5 (+26.3%)", viewModel.getDroppedStat().changeProperty().get());
-        assertFalse(viewModel.getEnrolledStat().goodProperty().get());
-        assertFalse(viewModel.getDroppedStat().goodProperty().get());
-        assertFalse(viewModel.getSectionsStat().goodProperty().get());
+        assertEquals("106 fewer than S.Y. 2026-2027 (-11.6%)", viewModel.getEnrolledStat().changeProperty().get());
+        assertEquals("5 more than S.Y. 2026-2027 (+26.3%)", viewModel.getDroppedStat().changeProperty().get());
+        assertEquals("2 fewer than S.Y. 2026-2027 (-10.5%)", viewModel.getSectionsStat().changeProperty().get());
     }
 
     @Test
-    void noChangeIsGood() {
+    void noChangeSaysSameAsPreviousYear() {
         show(active, new ComparisonDTO(active, 2, 2, 2, 2, true, List.of()));
 
-        assertEquals("0 (0.0%)", viewModel.getEnrolledStat().changeProperty().get());
-        assertTrue(viewModel.getEnrolledStat().goodProperty().get());
-        assertTrue(viewModel.getDroppedStat().goodProperty().get());
+        assertEquals("Same as S.Y. 2026-2027", viewModel.getEnrolledStat().changeProperty().get());
+        assertEquals("Same as S.Y. 2026-2027", viewModel.getDroppedStat().changeProperty().get());
     }
 
     @Test
     void previousValueOfZeroShowsNoPercent() {
         show(active, new ComparisonDTO(previous, 3, 2, 0, 0, true, List.of()));
 
-        assertEquals("+5 (new)", viewModel.getDroppedStat().changeProperty().get());
-        assertFalse(viewModel.getDroppedStat().goodProperty().get());
+        assertEquals("5 more than S.Y. 2025-2026", viewModel.getDroppedStat().changeProperty().get());
     }
 
     @Test
-    void zeroInBothYearsShowsZero() {
+    void zeroInBothYearsSaysSameAsPreviousYear() {
         show(active, new ComparisonDTO(previous, 0, 0, 0, 0, true, List.of()));
 
-        assertEquals("0", viewModel.getDroppedStat().changeProperty().get());
-        assertTrue(viewModel.getDroppedStat().goodProperty().get());
+        assertEquals("Same as S.Y. 2025-2026", viewModel.getDroppedStat().changeProperty().get());
     }
 
     @Test
@@ -178,25 +161,34 @@ class DashboardViewModelTest {
             new StrandCountDTO("TVL", "ICT", 55, 75, 0, 0));
 
     @Test
-    void strandsAreGroupedUnderTheirTrackWithTheTracksTotal() {
+    void strandsAreGroupedUnderTheirTrackWithPlainWordChanges() {
         show(active, new ComparisonDTO(previous, 12, 7, 15, 9, true, strandCounts));
 
-        assertEquals("Academic 425 to 450 +25 (+5.9%) good\n"
-                + "- ABM 165 to 150 -15 (-9.1%) bad\n"
-                + "- STEM 260 to 300 +40 (+15.4%) good\n"
-                + "TVL 55 to 75 +20 (+36.4%) good\n"
-                + "- ICT 55 to 75 +20 (+36.4%) good", tracks(viewModel.getEnrolledTracks()));
+        assertEquals("Academic 425 to 450 25 more (+5.9%)\n"
+                + "- ABM 165 to 150 15 fewer (-9.1%)\n"
+                + "- STEM 260 to 300 40 more (+15.4%)\n"
+                + "TVL 55 to 75 20 more (+36.4%)\n"
+                + "- ICT 55 to 75 20 more (+36.4%)", tracks(viewModel.getEnrolledTracks()));
     }
 
     @Test
-    void forDroppedStudentsFewerIsGood() {
+    void droppedStrandsShowPlainWordChangesAndNoChange() {
         show(active, new ComparisonDTO(previous, 12, 7, 15, 9, true, strandCounts));
 
-        assertEquals("Academic 9 to 11 +2 (+22.2%) bad\n"
-                + "- ABM 4 to 7 +3 (+75.0%) bad\n"
-                + "- STEM 5 to 4 -1 (-20.0%) good\n"
-                + "TVL 0 to 0 0 good\n"
-                + "- ICT 0 to 0 0 good", tracks(viewModel.getDroppedTracks()));
+        assertEquals("Academic 9 to 11 2 more (+22.2%)\n"
+                + "- ABM 4 to 7 3 more (+75.0%)\n"
+                + "- STEM 5 to 4 1 fewer (-20.0%)\n"
+                + "TVL 0 to 0 No change\n"
+                + "- ICT 0 to 0 No change", tracks(viewModel.getDroppedTracks()));
+    }
+
+    @Test
+    void strandStartingFromZeroShowsNew() {
+        List<StrandCountDTO> newStrand = List.of(new StrandCountDTO("TVL", "HE", 0, 12, 0, 0));
+        show(active, new ComparisonDTO(previous, 0, 0, 0, 0, true, newStrand));
+
+        assertEquals("TVL 0 to 12 12 more (new)\n"
+                + "- HE 0 to 12 12 more (new)", tracks(viewModel.getEnrolledTracks()));
     }
 
     // One line for each track, then one for each of its strands.
@@ -215,12 +207,8 @@ class DashboardViewModelTest {
     }
 
     private String bar(StrandBarViewModel bar) {
-        String verdict = "bad";
-        if (bar.getChange().goodProperty().get()) {
-            verdict = "good";
-        }
         return bar.getName() + " " + bar.getPrevious() + " to " + bar.getActive() + " "
-                + bar.getChange().changeProperty().get() + " " + verdict;
+                + bar.getChange().changeProperty().get();
     }
 
     private void show(DashboardDTO activeYear, ComparisonDTO comparison) {
