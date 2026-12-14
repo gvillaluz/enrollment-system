@@ -14,7 +14,6 @@ import javafx.scene.control.TextArea;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
-import javafx.stage.Window;
 import org.kordamp.ikonli.javafx.FontIcon;
 
 import java.util.List;
@@ -80,10 +79,9 @@ public class RequirementNoteController {
 
     private void setupErrorMessages() {
         viewModel.setOnError(message -> {
-            // If the popup was closed while saving, the message goes on the window behind it
+            // The main window has the red message style, and stays open if the popup is closed while saving
             Stage popup = (Stage) modal.getScene().getWindow();
-            Window window = popup.isShowing() ? popup : popup.getOwner();
-            NotificationHelper.showToast(window, message, "error");
+            NotificationHelper.showToast(popup.getOwner(), message, "error");
         });
     }
 

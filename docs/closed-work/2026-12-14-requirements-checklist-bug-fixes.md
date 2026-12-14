@@ -1,6 +1,6 @@
 # Requirements Checklist bug fixes (2026-12-14)
 
-Ticket: #53 (part of #44). Plan approved. **Implemented and automated checks passed. The checks in the running app were run, including with MySQL stopped. One item falls short: the messages inside the notes window are not in the red style.**
+Ticket: #53 (part of #44). Plan approved. **Implemented and automated checks passed. The checks in the running app were run, including with MySQL stopped.**
 
 ## What was done
 
@@ -42,9 +42,13 @@ The test student was put back afterwards: all boxes unticked, confirmed in the d
 
 Not tried with MySQL stopped: undoing a resolved note and saving an edited note. The page buttons could not be checked, because the search left only one page.
 
-## Falls short
+## Red style in the notes window
 
-The two pop-ups inside the notes window are plain grey boxes with a red icon, not red banners. The ticket asks for a red message. The notes window does not load the style sheet that makes pop-ups red. A small fix has been proposed and is waiting for approval.
+The checks above found that pop-ups raised inside the notes window were plain grey, because that window does not load the red style. They are now attached to the main window, which has it.
+
+- The screen test failed on the grey colour before the fix and passes after it.
+- Checked once with a real window, using the blank-note warning: the pop-up is solid red, in front of the dimmed background, and its X closes it. impeccable's AI-slop check on that picture: passed (the same red bar as the rest of the app).
+- Save, resolve and undo use the same code. They were not run again with MySQL stopped after this change.
 
 ## Limits
 
