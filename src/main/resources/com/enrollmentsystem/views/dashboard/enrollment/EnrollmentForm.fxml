@@ -8,6 +8,7 @@
 <?import javafx.scene.control.RadioButton?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.control.Tooltip?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
@@ -17,7 +18,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
 
-<BorderPane styleClass="dialog" xmlns="http://javafx.com/javafx/24.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.enrollmentsystem.controllers.dashboard.enrollment.EnrollmentFormController">
+<BorderPane styleClass="dialog" stylesheets="@../../../styles/shared/screen.css" xmlns="http://javafx.com/javafx/24.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.enrollmentsystem.controllers.dashboard.enrollment.EnrollmentFormController">
    <top>
       <VBox>
          <HBox alignment="CENTER_LEFT" styleClass="dialog-head">
@@ -27,6 +28,9 @@
                <graphic>
                   <FontIcon iconLiteral="fas-times" />
                </graphic>
+               <tooltip>
+                  <Tooltip text="Close" />
+               </tooltip>
             </Button>
          </HBox>
          <HBox styleClass="steps">
@@ -60,14 +64,29 @@
                   <Label text="LRN" />
                   <TextField fx:id="lrnField" promptText="12 digits" />
                   <Label fx:id="lrnHint" styleClass="hint" text="If the student was enrolled before, the rest fills in." />
+                  <Label fx:id="lrnError" managed="false" styleClass="error-text" visible="false">
+                     <graphic>
+                        <FontIcon iconLiteral="fas-exclamation-circle" />
+                     </graphic>
+                  </Label>
                </VBox>
                <VBox styleClass="field" GridPane.columnIndex="1" GridPane.rowIndex="0">
                   <Label text="Last name" />
                   <TextField fx:id="lastnameField" />
+                  <Label fx:id="lastnameError" managed="false" styleClass="error-text" visible="false">
+                     <graphic>
+                        <FontIcon iconLiteral="fas-exclamation-circle" />
+                     </graphic>
+                  </Label>
                </VBox>
                <VBox styleClass="field" GridPane.columnIndex="0" GridPane.rowIndex="1">
                   <Label text="First name" />
                   <TextField fx:id="firstnameField" />
+                  <Label fx:id="firstnameError" managed="false" styleClass="error-text" visible="false">
+                     <graphic>
+                        <FontIcon iconLiteral="fas-exclamation-circle" />
+                     </graphic>
+                  </Label>
                </VBox>
                <VBox styleClass="field" GridPane.columnIndex="1" GridPane.rowIndex="1">
                   <Label text="Middle name (if any)" />
@@ -80,14 +99,29 @@
                <VBox styleClass="field" GridPane.columnIndex="1" GridPane.rowIndex="2">
                   <Label text="Birthdate" />
                   <DatePicker fx:id="dateField" maxWidth="1.7976931348623157E308" promptText="dd/mm/yyyy" />
+                  <Label fx:id="dateError" managed="false" styleClass="error-text" visible="false">
+                     <graphic>
+                        <FontIcon iconLiteral="fas-exclamation-circle" />
+                     </graphic>
+                  </Label>
                </VBox>
                <VBox styleClass="field" GridPane.columnIndex="0" GridPane.rowIndex="3">
                   <Label text="Age" />
                   <TextField fx:id="ageField" promptText="Filled from birthdate" />
+                  <Label fx:id="ageError" managed="false" styleClass="error-text" visible="false">
+                     <graphic>
+                        <FontIcon iconLiteral="fas-exclamation-circle" />
+                     </graphic>
+                  </Label>
                </VBox>
                <VBox styleClass="field" GridPane.columnIndex="1" GridPane.rowIndex="3">
                   <Label text="Sex" />
                   <ComboBox fx:id="sexDropdown" maxWidth="1.7976931348623157E308" promptText="Select one" />
+                  <Label fx:id="sexError" managed="false" styleClass="error-text" visible="false">
+                     <graphic>
+                        <FontIcon iconLiteral="fas-exclamation-circle" />
+                     </graphic>
+                  </Label>
                </VBox>
             </GridPane>
          </VBox>
@@ -132,15 +166,29 @@
                      </RadioButton>
                      <RadioButton fx:id="secondRadio" mnemonicParsing="false" text="2nd semester" toggleGroup="$semesterGroup" />
                   </HBox>
-                  <Label fx:id="semErrorLabel" styleClass="error-text" text="*Semester must not be empty." />
+                  <Label fx:id="semErrorLabel" managed="false" styleClass="error-text" visible="false">
+                     <graphic>
+                        <FontIcon iconLiteral="fas-exclamation-circle" />
+                     </graphic>
+                  </Label>
                </VBox>
                <VBox styleClass="field" GridPane.columnIndex="1" GridPane.rowIndex="0">
                   <Label text="Track" />
                   <ComboBox fx:id="trackDropdown" maxWidth="1.7976931348623157E308" promptText="Select track" />
+                  <Label fx:id="trackError" managed="false" styleClass="error-text" visible="false">
+                     <graphic>
+                        <FontIcon iconLiteral="fas-exclamation-circle" />
+                     </graphic>
+                  </Label>
                </VBox>
                <VBox styleClass="field" GridPane.columnIndex="0" GridPane.rowIndex="1">
                   <Label text="Strand" />
                   <ComboBox fx:id="strandDropdown" maxWidth="1.7976931348623157E308" promptText="Select strand" />
+                  <Label fx:id="strandError" managed="false" styleClass="error-text" visible="false">
+                     <graphic>
+                        <FontIcon iconLiteral="fas-exclamation-circle" />
+                     </graphic>
+                  </Label>
                </VBox>
                <VBox styleClass="field" GridPane.columnIndex="1" GridPane.rowIndex="1">
                   <Label text="Section (optional)" />
@@ -163,10 +211,10 @@
    </center>
    <bottom>
       <HBox alignment="CENTER_LEFT" styleClass="dialog-foot">
-         <Button fx:id="clearBtn" mnemonicParsing="false" onAction="#clearStep" styleClass="clear-btn" text="Clear this step" />
+         <Button fx:id="clearBtn" mnemonicParsing="false" onAction="#clearStep" styleClass="second-btn" text="Clear this step" />
          <Region HBox.hgrow="ALWAYS" />
-         <Button fx:id="backBtn" mnemonicParsing="false" onAction="#backStep" styleClass="back-btn" text="Back" />
-         <Button fx:id="nextBtn" mnemonicParsing="false" onAction="#nextStep" styleClass="next-btn" text="Next" />
+         <Button fx:id="backBtn" mnemonicParsing="false" onAction="#backStep" styleClass="second-btn" text="Back" />
+         <Button fx:id="nextBtn" mnemonicParsing="false" onAction="#nextStep" styleClass="main-btn" text="Next" />
       </HBox>
    </bottom>
 </BorderPane>

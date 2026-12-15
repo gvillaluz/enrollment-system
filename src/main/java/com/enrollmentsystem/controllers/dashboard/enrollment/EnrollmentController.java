@@ -313,7 +313,7 @@
                                 } else {
                                     NotificationHelper.showToast(
                                             currentStage,
-                                            "Failed to archive record.",
+                                            "Couldn't archive the enrollment. Try again. If it keeps failing, ask an Admin.",
                                             "error"
                                     );
                                 }
@@ -332,14 +332,22 @@
 
             ViewNavigator.showConfirmModal(
                     (Stage) currentStage,
-                    new ModalConfig(
-                            "Archive",
-                            "are you sure you want to archive this record?",
-                            onConfirmDelete
-                    )
+                    archiveConfirmConfig(enrollment, onConfirmDelete)
             );
 
             currentStage.getScene().setCursor(Cursor.DEFAULT);
+        }
+
+        static ModalConfig archiveConfirmConfig(EnrollmentSummaryViewModel enrollment, Runnable onConfirm) {
+            String name = studentName(enrollment);
+
+            return new ModalConfig(
+                    "Archive " + name + "'s enrollment?",
+                    enrollmentLabel(name, enrollment) + " will move to Archived Records. Only this enrollment changes.",
+                    "Archive",
+                    true,
+                    onConfirm
+            );
         }
 
         private void handleMarkAsDropped(EnrollmentSummaryViewModel enrollment) {
@@ -358,7 +366,7 @@
                                 } else {
                                     NotificationHelper.showToast(
                                             currentStage,
-                                            "Failed to mark enrollment as dropped.",
+                                            "Couldn't mark the student as dropped. Try again. If it keeps failing, ask an Admin.",
                                             "error"
                                     );
                                 }
@@ -377,12 +385,33 @@
 
             ViewNavigator.showConfirmModal(
                     (Stage) currentStage,
-                    new ModalConfig(
-                            "Mark as Dropped",
-                            "Mark this semester's enrollment as dropped?",
-                            onConfirmDrop
-                    )
+                    dropConfirmConfig(enrollment, onConfirmDrop)
             );
+        }
+
+        static ModalConfig dropConfirmConfig(EnrollmentSummaryViewModel enrollment, Runnable onConfirm) {
+            String name = studentName(enrollment);
+
+            return new ModalConfig(
+                    "Mark " + name + " as dropped?",
+                    enrollmentLabel(name, enrollment) + " will be marked Dropped. Only this enrollment changes.",
+                    "Mark as dropped",
+                    true,
+                    onConfirm
+            );
+        }
+
+        private static String enrollmentLabel(String name, EnrollmentSummaryViewModel enrollment) {
+            Semester term = enrollment.termProperty().get();
+            String schoolYear = enrollment.academicYearProperty().get();
+            if (term == null) {
+                return name + "'s enrollment for S.Y. " + schoolYear;
+            }
+            return name + "'s " + term.getSem() + " semester enrollment for S.Y. " + schoolYear;
+        }
+
+        private static String studentName(EnrollmentSummaryViewModel enrollment) {
+            return enrollment.firstNameProperty().get() + " " + enrollment.lastNameProperty().get();
         }
 
         private Parent loadModal(EnrollmentFormDTO dto, boolean forSecondSemester) {

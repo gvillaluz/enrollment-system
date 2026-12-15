@@ -132,9 +132,6 @@ public class ViewNavigator {
         try {
             FXMLLoader loader = new FXMLLoader(App.class.getResource("/com/enrollmentsystem/views/dashboard/shared/ConfirmModal.fxml"));
             Parent content = loader.load();
-            content.getStylesheets().add(
-                    Objects.requireNonNull(App.class.getResource("/com/enrollmentsystem/styles/shared/confirm-modal.css")).toExternalForm()
-            );
 
             ConfirmationModalController controller = loader.getController();
             controller.setup(config);

@@ -183,7 +183,7 @@ public class EnrollmentFormViewModel {
     public CompletableFuture<Boolean> saveEnrollment() {
         if (!ValidationHelper.isValid(learnerInformationVM, academicInformationVM))
             return CompletableFuture.failedFuture(
-                new IllegalArgumentException("Mandatory fields must not be empty")
+                new IllegalArgumentException("Fill in all required fields before saving.")
             );
 
         String lrn = learnerInformationVM.lrnProperty().get();

@@ -279,3 +279,162 @@
     -fx-background-radius: 6;
     -fx-font-size: 12px;
 }
+
+/* Popups (Add, Edit and Confirm) */
+.dialog {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 10;
+    -fx-effect: dropshadow(gaussian, rgba(16, 24, 40, 0.14), 24, 0, 0, 8);
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+
+.confirm-dialog {
+    -fx-min-width: 440;
+    -fx-pref-width: 440;
+    -fx-max-width: 440;
+}
+
+.dialog .label,
+.dialog .check-box,
+.dialog .radio-button {
+    -fx-text-fill: #101828;
+    -fx-font-size: 13px;
+}
+
+.dialog .soft-text {
+    -fx-text-fill: #475467;
+}
+
+.dialog-head {
+    -fx-padding: 14 20 14 20;
+    -fx-border-color: transparent transparent #E4E7EC transparent;
+}
+
+.dialog .dialog-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #101828;
+}
+
+.close-button {
+    -fx-min-width: 32;
+    -fx-min-height: 32;
+    -fx-background-color: transparent;
+    -fx-background-radius: 8;
+    -fx-border-color: transparent;
+    -fx-border-radius: 8;
+    -fx-cursor: hand;
+}
+
+.close-button .ikonli-font-icon {
+    -fx-icon-color: #475467;
+    -fx-icon-size: 16;
+}
+
+.close-button:hover {
+    -fx-background-color: #F2F4F7;
+}
+
+.close-button:focus-visible {
+    -fx-border-color: #101828;
+    -fx-border-width: 2;
+}
+
+.dialog-body {
+    -fx-padding: 18 20 18 20;
+    -fx-spacing: 14;
+}
+
+.dialog-foot {
+    -fx-spacing: 8;
+    -fx-padding: 12 20 12 20;
+    -fx-border-color: #E4E7EC transparent transparent transparent;
+}
+
+/* Form fields: label above, 2 px deeper-orange focus, red border and icon on error */
+.field {
+    -fx-spacing: 6;
+}
+
+.field > .label {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #101828;
+}
+
+.field > .hint {
+    -fx-font-size: 12px;
+    -fx-font-weight: normal;
+    -fx-text-fill: #475467;
+}
+
+.field > .error-text {
+    -fx-font-size: 12px;
+    -fx-font-weight: normal;
+    -fx-text-fill: #B42318;
+    -fx-graphic-text-gap: 6;
+}
+
+.field > .error-text .ikonli-font-icon {
+    -fx-icon-color: #B42318;
+    -fx-icon-size: 13;
+}
+
+.field > .text-field,
+.field > .combo-box,
+.field > .date-picker {
+    -fx-min-height: 36;
+    -fx-pref-height: 36;
+    -fx-font-size: 13px;
+    -fx-text-fill: #101828;
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 8;
+    -fx-border-color: #D0D5DD;
+    -fx-border-radius: 8;
+}
+
+.field > .text-field {
+    -fx-padding: 0 12 0 12;
+    -fx-prompt-text-fill: #667085;
+}
+
+.field > .text-field:focused,
+.field > .combo-box:focused,
+.field > .date-picker:focused {
+    -fx-border-color: #C4520A;
+    -fx-border-width: 2;
+}
+
+.field > .text-field:disabled,
+.field > .combo-box:disabled,
+.field > .date-picker:disabled {
+    -fx-background-color: #F2F4F7;
+    -fx-opacity: 1;
+}
+
+.field > .text-field:disabled {
+    -fx-text-fill: #475467;
+}
+
+.field > .text-field.field-error,
+.field > .combo-box.field-error,
+.field > .date-picker.field-error {
+    -fx-border-color: #B42318;
+}
+
+.field > .text-field.field-error:focused,
+.field > .combo-box.field-error:focused,
+.field > .date-picker.field-error:focused {
+    -fx-border-color: #B42318;
+    -fx-border-width: 2;
+}
+
+.field > .date-picker > .date-picker-display-node {
+    -fx-background-color: transparent;
+    -fx-prompt-text-fill: #667085;
+}
+
+.field > .date-picker > .arrow-button {
+    -fx-background-color: transparent;
+}

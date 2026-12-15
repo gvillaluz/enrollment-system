@@ -89,7 +89,7 @@ public class EnrollmentService extends BaseService {
                 return enrollmentFormDTO;
             } catch (SQLException e) {
                 System.out.println(e.getMessage());
-                throw new RuntimeException("Failed to load enrollment record.");
+                throw new RuntimeException("Couldn't load the student's details. Try again. If it keeps failing, ask an Admin.", e);
             }
         });
     }
@@ -115,7 +115,7 @@ public class EnrollmentService extends BaseService {
                 return enrollmentFormDTO;
             } catch (SQLException e) {
                 System.out.println(e.getMessage());
-                throw new RuntimeException("Failed to load enrollment record.");
+                throw new RuntimeException("Couldn't open the student's details. Try again. If it keeps failing, ask an Admin.", e);
             }
         });
 
@@ -141,7 +141,7 @@ public class EnrollmentService extends BaseService {
                     Integer activeSchoolYrId = _enrollmentRepo.getActiveSchoolYearId(conn);
 
                     if (activeSchoolYrId == null) {
-                        throw new IllegalArgumentException("No active school year.");
+                        throw new IllegalArgumentException("No open school year. Ask an Admin to open one in School Year Module.");
                     }
 
                     Enrollment enrollment = EnrollmentMapper.toNewModel(dto);
@@ -196,7 +196,7 @@ public class EnrollmentService extends BaseService {
                 }
             } catch (SQLException e) {
                 System.out.println("Failed to process enrollment: " + e.getMessage());
-                throw new IllegalArgumentException("Failed to process enrollment");
+                throw new IllegalArgumentException("Couldn't save the student. Try again. If it keeps failing, ask an Admin.", e);
             }
         });
     }
@@ -249,7 +249,7 @@ public class EnrollmentService extends BaseService {
                 }
             } catch (SQLException e) {
                 System.out.println("Failed to edit enrollment: " + e.getMessage());
-                throw new IllegalArgumentException("Failed to edit enrollment");
+                throw new IllegalArgumentException("Couldn't save the student's changes. Try again. If it keeps failing, ask an Admin.", e);
             }
         });
     }
@@ -278,7 +278,7 @@ public class EnrollmentService extends BaseService {
                 return true;
             } catch (SQLException e) {
                 System.out.println(e.getMessage());
-                throw new RuntimeException("Failed to archive enrollment record.");
+                throw new RuntimeException("Couldn't archive the enrollment. Try again. If it keeps failing, ask an Admin.", e);
             }
         });
     }
@@ -307,7 +307,7 @@ public class EnrollmentService extends BaseService {
                 return true;
             } catch (SQLException e) {
                 System.out.println(e.getMessage());
-                throw new RuntimeException("Failed to mark enrollment as dropped.");
+                throw new RuntimeException("Couldn't mark the student as dropped. Try again. If it keeps failing, ask an Admin.", e);
             }
         });
     }
@@ -322,13 +322,13 @@ public class EnrollmentService extends BaseService {
                 isInvalid(dto.getLastName()) ||
                 dto.getBirthDate() == null ||
                 dto.getSex() == null) {
-            throw new IllegalArgumentException("Mandatory Learner Information is missing.");
+            throw new IllegalArgumentException("Fill in all required learner details before saving.");
         }
 
         if (dto.getSemester() == null ||
                 dto.getTrackId() <= 0 ||
                 dto.getStrandId() <= 0) {
-            throw new IllegalArgumentException("Mandatory Academic Information is missing.");
+            throw new IllegalArgumentException("Fill in semester, track and strand before saving.");
         }
     }
 
