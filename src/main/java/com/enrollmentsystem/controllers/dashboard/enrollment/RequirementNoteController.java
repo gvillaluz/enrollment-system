@@ -7,6 +7,7 @@ import com.enrollmentsystem.viewmodels.enrollment.requirements.RequirementNoteVi
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
@@ -21,15 +22,14 @@ import java.util.function.Consumer;
 
 public class RequirementNoteController {
     @FXML private BorderPane modal;
+    @FXML private Label titleLabel, lrnLabel, noteFieldLabel;
     @FXML private TextArea addNoteField;
     @FXML private ListView<NoteViewModel> noteList;
-
-    @FXML private VBox addContainer;
-
     @FXML private Button clearBtn, addNote;
 
     private final RequirementNoteViewModel viewModel = new RequirementNoteViewModel();
     private final FontIcon addIcon = new FontIcon("fas-plus");
+    private final FontIcon saveIcon = new FontIcon("fas-save");
 
     private Consumer<Integer> onCloseCallback;
 
@@ -45,12 +45,12 @@ public class RequirementNoteController {
 
         viewModel.editingNoteIdProperty().addListener((obs, oldVal, newVal) -> {
             if (newVal.intValue() != 0) {
-                FontIcon saveIcon = new FontIcon("fas-save");
-                saveIcon.getStyleClass().add("add-icon");
-                addNote.setText("Save Note");
+                noteFieldLabel.setText("Edit note");
+                addNote.setText("Save note");
                 addNote.setGraphic(saveIcon);
             } else {
-                addNote.setText("Add Note");
+                noteFieldLabel.setText("New note");
+                addNote.setText("Add note");
                 addNote.setGraphic(addIcon);
             }
         });
@@ -60,7 +60,6 @@ public class RequirementNoteController {
     public void exitPopup(ActionEvent event) {
         if (onCloseCallback != null) {
             onCloseCallback.accept(viewModel.getUnresolvedCount());
-            System.out.println(viewModel.getUnresolvedCount());
         }
 
         Button exitBtn = (Button) event.getSource();
@@ -85,38 +84,44 @@ public class RequirementNoteController {
         });
     }
 
-    public void setupButtons() {
-        FontIcon clearIcon = new FontIcon("fas-brush");
-
-        clearIcon.setRotate(180);
-
-        addIcon.getStyleClass().add("add-icon");
+    private void setupButtons() {
         addNote.setGraphic(addIcon);
-        addNote.setGraphicTextGap(10);
-
-        clearBtn.setGraphic(clearIcon);
-        clearBtn.setGraphicTextGap(10);
     }
 
-    public void setNotes(List<NoteViewModel> notes, String lrn) { viewModel.setNotes(notes, lrn); }
+    public void setNotes(List<NoteViewModel> notes, String lrn, String studentName) {
+        viewModel.setNotes(notes, lrn);
 
-    public void setOnCloseCallback(Consumer<Integer> onCloseCallback) { this.onCloseCallback = onCloseCallback; }
+        if (studentName != null && !studentName.isBlank()) {
+            titleLabel.setText("Notes · " + studentName);
+        } else {
+            titleLabel.setText("Notes");
+        }
 
-    public void setupList() {
+        if (lrn != null && !lrn.isBlank()) {
+            lrnLabel.setText("LRN " + lrn);
+        } else {
+            lrnLabel.setText("");
+        }
+    }
+
+    public void setOnCloseCallback(Consumer<Integer> onCloseCallback) {
+        this.onCloseCallback = onCloseCallback;
+    }
+
+    private void setupList() {
         noteList.setItems(viewModel.getNotes());
-        noteList.setCellFactory(listview -> new NoteListCell(viewModel));
-        noteList.getStyleClass().add("list-view");
+        noteList.setCellFactory(listView -> new NoteListCell(viewModel));
 
-        Label placeholder = new Label("No notes found for this record.");
-        placeholder.getStyleClass().add("placeholder-label");
+        Label emptyTitle = new Label("No notes for this student yet");
+        emptyTitle.getStyleClass().add("state-title");
 
-        FontIcon infoIcon = new FontIcon("fas-info-circle");
-        infoIcon.getStyleClass().add("placeholder-icon");
-        placeholder.setGraphic(infoIcon);
+        Label emptyText = new Label("Type one in New note and press Add note.");
+        emptyText.getStyleClass().add("state-text");
 
-        placeholder.setGraphicTextGap(10);
+        VBox emptyBox = new VBox(8, new FontIcon("fas-comment-alt"), emptyTitle, emptyText);
+        emptyBox.getStyleClass().add("state-box");
+        emptyBox.setAlignment(Pos.CENTER);
 
-        noteList.setPlaceholder(placeholder);
+        noteList.setPlaceholder(emptyBox);
     }
 }
-

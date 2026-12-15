@@ -102,6 +102,14 @@
     -fx-background-color: #F2F4F7;
 }
 
+.small-btn {
+    -fx-min-height: 30;
+    -fx-pref-height: 30;
+    -fx-padding: 0 10 0 10;
+    -fx-font-size: 12px;
+    -fx-graphic-text-gap: 6;
+}
+
 .serious-btn {
     -fx-background-color: #B42318;
     -fx-text-fill: #FFFFFF;
@@ -260,13 +268,17 @@
     -fx-icon-color: #B42318;
 }
 
-/* The longer selectors win over the placeholder text colour in core/main.css */
+/* The longer selectors win over the placeholder text colour in core/main.css and .dialog .label */
+.state-box .state-title,
+.dialog .state-box .state-title,
 .table-view .placeholder .state-box .state-title {
     -fx-font-size: 14px;
     -fx-font-weight: bold;
     -fx-text-fill: #101828;
 }
 
+.state-box .state-text,
+.dialog .state-box .state-text,
 .table-view .placeholder .state-box .state-text {
     -fx-font-size: 13px;
     -fx-text-fill: #475467;
@@ -437,4 +449,35 @@
 
 .field > .date-picker > .arrow-button {
     -fx-background-color: transparent;
+}
+
+.field > .text-area {
+    -fx-font-size: 13px;
+    -fx-text-fill: #101828;
+    -fx-prompt-text-fill: #667085;
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 8;
+    -fx-border-color: #D0D5DD;
+    -fx-border-radius: 8;
+    -fx-padding: 4;
+}
+
+.field > .text-area .content {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 6;
+    -fx-padding: 6 8 6 8;
+}
+
+.field > .text-area:focused {
+    -fx-border-color: #C4520A;
+    -fx-border-width: 2;
+}
+
+.field > .text-area.field-error {
+    -fx-border-color: #B42318;
+}
+
+.field > .text-area.field-error:focused {
+    -fx-border-color: #B42318;
+    -fx-border-width: 2;
 }

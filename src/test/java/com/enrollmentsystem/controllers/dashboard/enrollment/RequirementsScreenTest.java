@@ -9,13 +9,17 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.Pagination;
+import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
+import javafx.scene.layout.VBox;
 import javafx.stage.PopupWindow;
 import javafx.stage.Stage;
 import javafx.stage.Window;
+import org.controlsfx.control.textfield.CustomTextField;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -31,11 +35,14 @@ import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 // Opens the real Requirements Checklist screen. No database connection exists here, so every load fails.
 @ExtendWith(ApplicationExtension.class)
 class RequirementsScreenTest {
+
+    private Parent screen;
 
     @Start
     void start(Stage stage) throws Exception {
@@ -47,10 +54,10 @@ class RequirementsScreenTest {
                 .forEach(Window::hide);
 
         FXMLLoader loader = new FXMLLoader(App.class.getResource("views/dashboard/enrollment/RequirementsChecklist.fxml"));
-        Parent screen = loader.load();
+        screen = loader.load();
         screen.getStylesheets().add(App.class.getResource("styles/enrollment/requirementschecklist.css").toExternalForm());
         // Short on purpose, so 13 rows do not fit and the table scrolls
-        stage.setScene(new Scene(screen, 1280, 500));
+        stage.setScene(new Scene(screen, 1116, 500));
         stage.show();
     }
 
@@ -60,11 +67,48 @@ class RequirementsScreenTest {
     }
 
     @Test
+    void checklistMatchesLayoutAWithDocumentNamesAndNoLegend(FxRobot robot) {
+        waitForTheDatabaseWork();
+
+        assertTrue(screen.getStyleClass().contains("screen"), "Root should use shared screen style");
+        assertTrue(screen.getStylesheets().stream().anyMatch(s -> s.endsWith("styles/shared/screen.css")),
+                "FXML should load shared/screen.css");
+        assertTrue(robot.lookup(".legend").tryQuery().isEmpty(), "The old legend should be gone");
+        assertTrue(robot.lookup("LEGEND").tryQuery().isEmpty(), "The old LEGEND heading should be gone");
+
+        CustomTextField searchField = robot.lookup(".searchbar").queryAs(CustomTextField.class);
+        assertEquals("Search by LRN or name", searchField.getPromptText());
+        assertTrue(robot.lookup("A tick saves as soon as you click it.").tryQuery().isPresent(),
+                "The instant-save hint should be shown in the toolbar");
+
+        assertColumnHeader(table(robot), 4, "BEEF", "Enrollment form");
+        assertColumnHeader(table(robot), 5, "SF9", "Report card");
+        assertColumnHeader(table(robot), 6, "PSA", "Birth cert.");
+        assertColumnHeader(table(robot), 7, "GMC", "Good moral");
+        assertColumnHeader(table(robot), 8, "AU", "Affidavit");
+        assertColumnHeader(table(robot), 9, "FORMS", "ALS Form 5");
+        assertColumnHeader(table(robot), 10, "ALS COC", "Completion");
+    }
+
+    @Test
     void aFailedLoadSaysSoAndUnlocksThePageButtons(FxRobot robot) {
         waitForTheDatabaseWork();
 
-        Label placeholder = (Label) table(robot).getPlaceholder();
-        assertEquals("Couldn't load the list. Press Refresh to try again.", placeholder.getText());
+        Node placeholder = table(robot).getPlaceholder();
+        assertTrue(placeholder instanceof VBox, "Failed placeholder should be a state-box VBox");
+        assertTrue(placeholder.getStyleClass().contains("state-box"));
+        assertTrue(placeholder.getStyleClass().contains("failed"));
+
+        Label title = (Label) placeholder.lookup(".state-title");
+        Label text = (Label) placeholder.lookup(".state-text");
+        Button retryBtn = (Button) placeholder.lookup(".second-btn");
+        assertNotNull(title);
+        assertNotNull(text);
+        assertNotNull(retryBtn);
+        assertEquals("Couldn't load the list.", title.getText());
+        assertEquals("Press Refresh to try again.", text.getText());
+        assertEquals("Refresh", retryBtn.getText());
+
         assertFalse(robot.lookup(".pagination").queryAs(Pagination.class).isDisabled());
         assertTrue(robot.lookup(".notification-bar").tryQuery().isPresent(), "A pop-up message should be shown");
     }
@@ -73,11 +117,19 @@ class RequirementsScreenTest {
     void notesThatFailToLoadShowAMessage(FxRobot robot) {
         waitForTheDatabaseWork();
         robot.interact(() -> table(robot).getItems().setAll(madeUpRows(1)));
+        redraw(robot, table(robot));
 
-        robot.clickOn(".table-cell .ikonli-font-icon");
+        robot.clickOn(".notes-btn");
         waitForTheDatabaseWork();
 
         assertTrue(robot.lookup("Couldn't load the notes. Try again.").tryQuery().isPresent(), "A message should be shown");
+    }
+
+    @Test
+    void studentNameFormatsWithAndWithoutMiddleName() {
+        assertEquals("Dela Cruz, Juan Santos", RequirementsController.formatStudentName("Dela Cruz", "Juan", "Santos"));
+        assertEquals("Bautista, Carlo", RequirementsController.formatStudentName("Bautista", "Carlo", ""));
+        assertEquals("Bautista, Carlo", RequirementsController.formatStudentName("Bautista", "Carlo", null));
     }
 
     // Scrolling makes the table reuse a row for another student.
@@ -85,21 +137,38 @@ class RequirementsScreenTest {
     void eachRowShowsItsOwnNoteCountAfterScrolling(FxRobot robot) {
         waitForTheDatabaseWork();
         TableView<RequirementsSummaryViewModel> table = table(robot);
-        robot.interact(() -> table.getItems().setAll(madeUpRows(13)));
+        List<RequirementsSummaryViewModel> rows = madeUpRows(13);
+        rows.get(0).noteCountProperty().set(0);
+        robot.interact(() -> table.getItems().setAll(rows));
         redraw(robot, table);
+        assertEveryNotesButtonMatchesItsRow(table);
+
         robot.interact(() -> table.scrollTo(12));
         redraw(robot, table);
         robot.interact(() -> table.scrollTo(0));
         redraw(robot, table);
 
-        // As after notes are added for one student after another
+        // As after notes are added or resolved for one student after another
         for (int i = 0; i < 13; i++) {
             RequirementsSummaryViewModel student = table.getItems().get(i);
-            robot.interact(() -> student.noteCountProperty().set(student.noteCountProperty().get() + 20));
+            int nextCount = (i == 1) ? 0 : student.noteCountProperty().get() + 20;
+            robot.interact(() -> student.noteCountProperty().set(nextCount));
             WaitForAsyncUtils.waitForFxEvents();
 
-            assertEveryBadgeMatchesItsRow(table);
+            assertEveryNotesButtonMatchesItsRow(table);
         }
+    }
+
+    private void assertColumnHeader(TableView<RequirementsSummaryViewModel> table, int colIndex, String code, String fullName) {
+        TableColumn<RequirementsSummaryViewModel, ?> column = table.getColumns().get(colIndex);
+        Node graphic = column.getGraphic();
+        assertNotNull(graphic, "Tick column " + code + " should have a two-line header graphic");
+        Label codeLabel = (Label) graphic.lookup(".tick-col-code");
+        Label nameLabel = (Label) graphic.lookup(".tick-col-name");
+        assertNotNull(codeLabel, "Missing code label for " + code);
+        assertNotNull(nameLabel, "Missing name label for " + code);
+        assertEquals(code, codeLabel.getText());
+        assertEquals(fullName, nameLabel.getText());
     }
 
     // Redraws now, as the app does between two clicks, so no row is left half updated.
@@ -110,13 +179,15 @@ class RequirementsScreenTest {
         });
     }
 
-    private void assertEveryBadgeMatchesItsRow(TableView<RequirementsSummaryViewModel> table) {
+    private void assertEveryNotesButtonMatchesItsRow(TableView<RequirementsSummaryViewModel> table) {
         for (Node node : table.lookupAll(".table-row-cell")) {
             TableRow<?> row = (TableRow<?>) node;
             if (row.isVisible() && row.getItem() instanceof RequirementsSummaryViewModel student) {
-                Label badge = (Label) row.lookup(".badge-count");
-                assertEquals(String.valueOf(student.noteCountProperty().get()), badge.getText(),
-                        "Badge of " + student.lrnProperty().get());
+                Button notesBtn = (Button) row.lookup(".notes-btn");
+                assertNotNull(notesBtn, "Notes button should exist for " + student.lrnProperty().get());
+                int count = student.noteCountProperty().get();
+                String expected = count > 0 ? "Notes · " + count + " open" : "Notes";
+                assertEquals(expected, notesBtn.getText(), "Notes button of " + student.lrnProperty().get());
             }
         }
     }

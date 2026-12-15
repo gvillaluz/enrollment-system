@@ -1,7 +1,9 @@
 package com.enrollmentsystem.viewmodels.enrollment.requirements;
 
 import com.enrollmentsystem.config.AppContext;
+import com.enrollmentsystem.dtos.DashboardDTO;
 import com.enrollmentsystem.dtos.RequirementSummaryDTO;
+import com.enrollmentsystem.services.DashboardService;
 import com.enrollmentsystem.services.RequirementService;
 import javafx.application.Platform;
 import javafx.beans.property.*;
@@ -17,10 +19,14 @@ public class RequirementsChecklistViewModel {
     private final IntegerProperty totalPages = new SimpleIntegerProperty(1);
     private final BooleanProperty isLoading = new SimpleBooleanProperty(true);
     private final BooleanProperty loadFailed = new SimpleBooleanProperty(false);
+    private final StringProperty subtitle = new SimpleStringProperty("");
+    private final StringProperty emptyTitle = new SimpleStringProperty("No students yet");
+    private final StringProperty emptyText = new SimpleStringProperty("Enrolled students will appear here.");
     private Consumer<String> onError;
     private boolean puttingTickBack = false;
 
     private final RequirementService _service = AppContext.getRequirementService();
+    private final DashboardService _dashboardService = AppContext.getDashboardService();
     private final ObservableList<RequirementsSummaryViewModel> checklist = FXCollections.observableArrayList();
 
     public void setOnError(Consumer<String> onError) { this.onError = onError; }
@@ -28,6 +34,9 @@ public class RequirementsChecklistViewModel {
     public StringProperty searchValueProperty() { return searchValue; }
     public BooleanProperty loadingProperty() { return isLoading; }
     public IntegerProperty totalPagesProperty() { return totalPages; }
+    public StringProperty subtitleProperty() { return subtitle; }
+    public StringProperty emptyTitleProperty() { return emptyTitle; }
+    public StringProperty emptyTextProperty() { return emptyText; }
 
     public ObservableList<RequirementsSummaryViewModel> getChecklist() { return checklist; }
 
@@ -38,15 +47,19 @@ public class RequirementsChecklistViewModel {
         loadFailed.set(false);
 
         int offset = pageIndex * PAGE_LIMIT;
+        String search = searchValue.get();
 
-        CompletableFuture<List<RequirementSummaryDTO>> listTask = _service.getRequirementsChecklist(searchValue.get(), offset);
-        CompletableFuture<Integer> countTask = _service.getRowCount(searchValue.get());
+        CompletableFuture<List<RequirementSummaryDTO>> listTask = _service.getRequirementsChecklist(search, offset);
+        CompletableFuture<Integer> countTask = _service.getRowCount(search);
+
+        loadSchoolYear();
 
         CompletableFuture.allOf(countTask, listTask).thenAccept(v -> {
             int totalRows = countTask.join();
             List<RequirementSummaryDTO> DTOs = listTask.join();
 
             Platform.runLater(() -> {
+                showEmptyMessage(search);
                 List<RequirementsSummaryViewModel> newItems = DTOs.stream()
                         .map(dto -> {
                             RequirementsSummaryViewModel vm = new RequirementsSummaryViewModel(dto);
@@ -76,6 +89,35 @@ public class RequirementsChecklistViewModel {
             });
             return null;
         });
+    }
+
+    // Loaded apart from the list, so a failed school year lookup never stops the list from updating
+    private void loadSchoolYear() {
+        _dashboardService.getEnrolledTotals()
+                .thenAccept(totals -> Platform.runLater(() -> showSchoolYear(totals)))
+                .exceptionally(ex -> {
+                    Platform.runLater(() -> subtitle.set(""));
+                    return null;
+                });
+    }
+
+    private void showSchoolYear(DashboardDTO totals) {
+        if (totals == null || totals.getSchoolYear() == null || totals.getSchoolYear().isBlank()) {
+            subtitle.set("");
+        } else {
+            subtitle.set(totals.getSchoolYear() + " · Enrolled students");
+        }
+    }
+
+    void showEmptyMessage(String search) {
+        String trimmed = search == null ? "" : search.trim();
+        if (trimmed.isEmpty()) {
+            emptyTitle.set("No students yet");
+            emptyText.set("Enrolled students will appear here.");
+        } else {
+            emptyTitle.set("No students match \"" + trimmed + "\"");
+            emptyText.set("Check the spelling, or clear the search.");
+        }
     }
 
     public CompletableFuture<List<NoteViewModel>> getRequirementNotes(String lrn) {
