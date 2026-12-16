@@ -1,6 +1,6 @@
 # Manage Sections bug fixes (2026-12-17)
 
-Ticket: #59 (part of #44). Plan approved. **Implemented and automated checks passed. The checks in the running app are NOT done yet** (see the list below), so this ticket is not complete.
+Ticket: #59 (part of #44). Plan approved. Implemented, automated checks passed, and checked in the running app (see "Checked in the running app" below).
 
 ## What was done
 
@@ -19,19 +19,28 @@ Ticket: #59 (part of #44). Plan approved. **Implemented and automated checks pas
 - The failed-load screen test relies on there being no database connection in tests, like the Requirements Checklist test.
 - Code review (standards and spec): the one real gap was fixed (no test showed that a failed Refresh clears old rows; added). Small tidy-ups: a comment on the repeated reset of the failed flag, and one unneeded test field.
 
-## Still to check in the running app
+## Checked in the running app
 
-Needs the local XAMPP MySQL and a local test login (Admin).
+Done by the user in the running app (local XAMPP `enrollment_db`, Admin test login), while the assistant confirmed each stored result with read-only queries. Test record: section 1365 "HE 12-4" (strand 10 HE, room "TBA").
 
-- Rename a section: Save saves it, the table shows the new name; put it back afterwards.
-- Change a section's room: same.
-- Open Edit and press Save with no change: "No changes detected."
-- Edit Section shows the section's strand and lists the strands.
-- With XAMPP stopped: Refresh shows the red pop-up and the message in the table, and the spinner stops. Start XAMPP again: Refresh brings the list back.
+- Edit Section showed the strand "HE" and a list of all strands (the table has 10; the user reported "all of them", no count). Strand 10 is HE in `shs_strand`.
+- Save with no change said "No changes detected."
+- Room changed to "TEST-1": saved, table updated, database showed it.
+- Name changed to "HE 12-4 test": saved, table updated, database showed it.
+- Section put back to "HE 12-4" / "TBA" through the app; database matches the starting state.
+- With MySQL stopped, Refresh showed the red pop-up and "Couldn't load the list. Press Refresh to try again." in the table. After MySQL was started again, Refresh brought the list back (79 sections).
+
+Audit rows the check created (ids 429 to 432, all from this check):
+
+- 429 Login (kiangabriel)
+- 430 Update, HE 12-4: Room Assignment
+- 431 Update, HE 12-4 test: Name
+- 432 Update, HE 12-4: Name, Room Assignment
+
+Not seen: the second Refresh press while MySQL was stopped was not reported. The Refresh button did work after the failed load (it brought the list back), which shows it was not stuck. The screen has no other page buttons.
 
 ## Limits
 
-- The in-app checks above have not been run.
 - With no open school year the list also shows the failed-load message, because the service treats it as a failed load (same as the Requirements Checklist).
 - The Edit Section form does not tell you when its own strand list fails to load; it only prints to the console (not changed).
 - If two loads overlap and the older one fails after the newer one worked, the message replaces the newer rows. Refresh brings them back (same as the other screens).
