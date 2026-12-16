@@ -23,6 +23,7 @@ public class ClasslistGeneratorViewModel {
     private final BooleanProperty loadFailed = new SimpleBooleanProperty(false);
     private final BooleanProperty noSections = new SimpleBooleanProperty(false);
     private final StringProperty schoolYear = new SimpleStringProperty();
+    private final StringProperty summary = new SimpleStringProperty("");
 
     private final ObservableList<ClasslistRecordViewModel> classlist = FXCollections.observableArrayList();
     private final ObservableList<SectionDTO> sections = FXCollections.observableArrayList();
@@ -41,6 +42,7 @@ public class ClasslistGeneratorViewModel {
     public BooleanProperty loadFailedProperty() { return loadFailed; }
     public BooleanProperty noSectionsProperty() { return noSections; }
     public StringProperty schoolYearProperty() { return schoolYear; }
+    public StringProperty summaryProperty() { return summary; }
 
     public ObservableList<ClasslistRecordViewModel> getClasslist() { return classlist; }
     public ObservableList<SectionDTO> getSections() { return sections; }
@@ -85,6 +87,7 @@ public class ClasslistGeneratorViewModel {
     private void showLoadFailed() {
         // The table only shows its message when it has no rows
         classlist.clear();
+        summary.set("");
         noSections.set(false);
         loadFailed.set(true);
         isLoading.set(false);
@@ -97,12 +100,16 @@ public class ClasslistGeneratorViewModel {
         isLoading.set(true);
         loadFailed.set(false);
 
+        // The line names the section that was loaded, even if the dropdown changes later
+        String loadedSectionName = sectionName.get();
+
         return _service.getClasslistRecords(gradeLevel.get(), sectionId.get())
                 .thenApply(classlistRecordDTOS -> {
                     Platform.runLater(() -> {
                         classlist.setAll(classlistRecordDTOS.stream()
                                 .map(ClasslistRecordViewModel::new)
                                 .toList());
+                        summary.set(summaryFor(loadedSectionName, classlist.size()));
 
                         // An older load may have failed while this one was running
                         loadFailed.set(false);
@@ -121,11 +128,19 @@ public class ClasslistGeneratorViewModel {
         gradeLevel.set(0);
         sectionId.set(0);
         classlist.clear();
+        summary.set("");
 
         // Keep the failed message while the sections still haven't loaded
         if (!sections.isEmpty()) {
             loadFailed.set(false);
         }
+    }
+
+    public static String summaryFor(String sectionName, int studentCount) {
+        if (studentCount == 1) {
+            return sectionName + " · 1 student";
+        }
+        return sectionName + " · " + studentCount + " students";
     }
 
     public CompletableFuture<Boolean> exportClasslist(File file) {
