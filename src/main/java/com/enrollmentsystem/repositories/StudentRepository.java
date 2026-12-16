@@ -21,51 +21,7 @@ public class StudentRepository {
         );
 
         params.add(schoolYearId);
-
-        if (filter.getGradeLevel() > 0) {
-            query.append("AND e.grade_level = ? ");
-            params.add(filter.getGradeLevel());
-        }
-
-        if (filter.getLrn() != null && !filter.getLrn().isBlank()) {
-            query.append("AND e.student_lrn = ? ");
-            params.add(filter.getLrn());
-        }
-
-        if (filter.getLastName() != null && !filter.getLastName().isBlank()) {
-            query.append("AND LOWER(s.last_name) LIKE LOWER(?) ");
-            params.add("%" + filter.getLastName() + "%");
-        }
-
-        if (filter.getFirstName() != null && !filter.getFirstName().isBlank()) {
-            query.append("AND LOWER(s.first_name) LIKE LOWER(?) ");
-            params.add("%" + filter.getFirstName() + "%");
-        }
-
-        if (filter.getGender() != null) {
-            query.append("AND s.sex = ? ");
-            params.add(filter.getGender().getGender());
-        }
-
-        if (filter.getSemester() != null) {
-            query.append("AND e.sem_term = ? ");
-            params.add(filter.getSemester().getSem());
-        }
-
-        if (filter.getTrackId() > 0) {
-            query.append("AND e.shs_track_id = ? ");
-            params.add(filter.getTrackId());
-        }
-
-        if (filter.getStrandId() > 0) {
-            query.append("AND e.shs_strand_id = ? ");
-            params.add(filter.getStrandId());
-        }
-
-        if (filter.getSectionId() > 0) {
-            query.append("AND e.section_id = ? ");
-            params.add(filter.getSectionId());
-        }
+        appendFilterConditions(query, params, filter);
 
         try (PreparedStatement statement = conn.prepareStatement(query.toString())) {
 
@@ -80,6 +36,14 @@ public class StudentRepository {
     }
 
     public List<StudentRecordDTO> getLatestStudentRecords(Connection conn, StudentFilter filter, int schoolYearId) throws SQLException {
+        return queryStudentRecords(conn, filter, schoolYearId, true);
+    }
+
+    public List<StudentRecordDTO> getAllStudentRecords(Connection conn, StudentFilter filter, int schoolYearId) throws SQLException {
+        return queryStudentRecords(conn, filter, schoolYearId, false);
+    }
+
+    private List<StudentRecordDTO> queryStudentRecords(Connection conn, StudentFilter filter, int schoolYearId, boolean paged) throws SQLException {
         List<StudentRecordDTO> records = new ArrayList<>();
         List<Object> params = new ArrayList<>();
 
@@ -99,7 +63,31 @@ public class StudentRepository {
         );
 
         params.add(schoolYearId);
+        appendFilterConditions(query, params, filter);
+        query.append("ORDER BY e.date_enrolled DESC, e.enrollment_id DESC");
 
+        if (paged) {
+            query.append(" LIMIT 16 OFFSET ?");
+            params.add(filter.getOffset());
+        }
+
+        try (PreparedStatement statement = conn.prepareStatement(query.toString())) {
+
+            for (int i = 0; i < params.size(); i++) {
+                statement.setObject(i + 1, params.get(i));
+            }
+
+            try (ResultSet rs = statement.executeQuery()) {
+                while (rs.next()) {
+                    records.add(readStudentRecord(rs));
+                }
+            }
+
+            return records;
+        }
+    }
+
+    private void appendFilterConditions(StringBuilder query, List<Object> params, StudentFilter filter) {
         if (filter.getGradeLevel() > 0) {
             query.append("AND e.grade_level = ? ");
             params.add(filter.getGradeLevel());
@@ -144,40 +132,25 @@ public class StudentRepository {
             query.append("AND e.section_id = ? ");
             params.add(filter.getSectionId());
         }
+    }
 
-        query.append("ORDER BY e.date_enrolled DESC LIMIT 16 OFFSET ?");
-        params.add(filter.getOffset());
-
-        try (PreparedStatement statement = conn.prepareStatement(query.toString())) {
-
-            for (int i = 0; i < params.size(); i++) {
-                statement.setObject(i + 1, params.get(i));
-            }
-
-            try (ResultSet rs = statement.executeQuery()) {
-                while (rs.next()) {
-                    var studentRecordDTO = new StudentRecordDTO(
-                            rs.getInt("enrollment_id"),
-                            rs.getString("student_lrn"),
-                            rs.getString("last_name"),
-                            rs.getString("first_name"),
-                            rs.getString("middle_name"),
-                            Gender.fromString(rs.getString("sex")),
-                            rs.getInt("grade_level"),
-                            Semester.fromString(rs.getString("sem_term")),
-                            rs.getInt("shs_track_id"),
-                            rs.getString("track_code"),
-                            rs.getInt("shs_strand_id"),
-                            rs.getString("strand_code"),
-                            rs.getInt("section_id"),
-                            rs.getString("name")
-                    );
-                    records.add(studentRecordDTO);
-                }
-            }
-
-            return records;
-        }
+    private StudentRecordDTO readStudentRecord(ResultSet rs) throws SQLException {
+        return new StudentRecordDTO(
+                rs.getInt("enrollment_id"),
+                rs.getString("student_lrn"),
+                rs.getString("last_name"),
+                rs.getString("first_name"),
+                rs.getString("middle_name"),
+                Gender.fromString(rs.getString("sex")),
+                rs.getInt("grade_level"),
+                Semester.fromString(rs.getString("sem_term")),
+                rs.getInt("shs_track_id"),
+                rs.getString("track_code"),
+                rs.getInt("shs_strand_id"),
+                rs.getString("strand_code"),
+                rs.getInt("section_id"),
+                rs.getString("name")
+        );
     }
 
     public boolean checkStudentExistsByLRN(Connection conn, String lrn) throws SQLException {

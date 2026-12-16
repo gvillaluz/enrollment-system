@@ -139,7 +139,8 @@ public class AppContext {
         if (studentService == null) {
             studentService = new StudentService(
                     getStudentRepository(),
-                    getSchoolYearRepository()
+                    getSchoolYearRepository(),
+                    getAuditRepository()
             );
         }
         return studentService;
