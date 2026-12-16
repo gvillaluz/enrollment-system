@@ -16,6 +16,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.layout.VBox;
+import javafx.scene.text.Text;
 import javafx.stage.PopupWindow;
 import javafx.stage.Stage;
 import javafx.stage.Window;
@@ -171,6 +172,9 @@ class RequirementsScreenTest {
         assertEquals(code, codeLabel.getText());
         assertEquals(fullName, nameLabel.getText());
         assertTrue(nameLabel.getFont().getSize() < codeLabel.getFont().getSize());
+        Text caption = (Text) nameLabel.lookup(".text");
+        assertNotNull(caption);
+        assertEquals(fullName, caption.getText(), "The document name should fit at laptop width");
     }
 
     // Redraws now, as the app does between two clicks, so no row is left half updated.

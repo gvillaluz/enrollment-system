@@ -29,9 +29,12 @@
     -fx-padding: 0 6 0 6;
 }
 
-.card .table-view .column-header.tick-column > .label {
+.card .table-view .column-header.tick-column .label {
     -fx-alignment: CENTER;
     -fx-padding: 0;
+}
+
+.card .table-view .column-header.tick-column > .label {
     -fx-content-display: GRAPHIC_ONLY;
 }
 
