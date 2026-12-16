@@ -32,6 +32,7 @@ public class SectionManagementViewModel {
                                 .map(SectionViewModel::new)
                                 .toList());
 
+                        // An older load may have failed while this one was running
                         loadFailed.set(false);
                         isLoading.set(false);
                     });

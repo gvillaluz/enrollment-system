@@ -1,8 +1,10 @@
 package com.enrollmentsystem.controllers.dashboard.academic;
 
 import com.enrollmentsystem.App;
+import com.enrollmentsystem.dtos.SectionDTO;
 import com.enrollmentsystem.dtos.UserDTO;
 import com.enrollmentsystem.models.UserSession;
+import com.enrollmentsystem.viewmodels.academic.section.SectionViewModel;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Parent;
@@ -32,6 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @ExtendWith(ApplicationExtension.class)
 class SectionManagementScreenTest {
     private Parent screen;
+    private SectionManagementController controller;
 
     @Start
     void start(Stage stage) throws Exception {
@@ -44,6 +47,7 @@ class SectionManagementScreenTest {
 
         FXMLLoader loader = new FXMLLoader(App.class.getResource("views/dashboard/academic/ManageSections.fxml"));
         screen = loader.load();
+        controller = loader.getController();
         screen.getStylesheets().add(App.class.getResource("styles/academic/managesections.css").toExternalForm());
         stage.setScene(new Scene(screen, 1116, 600));
         stage.show();
@@ -65,5 +69,22 @@ class SectionManagementScreenTest {
         assertTrue(placeholder instanceof Label, "The table should show a message");
         assertEquals("Couldn't load the list. Press Refresh to try again.", ((Label) placeholder).getText());
         assertTrue(robot.lookup(".notification-bar").tryQuery().isPresent(), "A pop-up message should be shown");
+    }
+
+    @Test
+    void aFailedRefreshReplacesTheRowsWithTheMessage(FxRobot robot) {
+        ForkJoinPool.commonPool().awaitQuiescence(5, TimeUnit.SECONDS);
+        WaitForAsyncUtils.waitForFxEvents();
+        TableView<SectionViewModel> table = robot.lookup(".table-view").queryTableView();
+        // A made-up section that was on screen before the Refresh
+        SectionDTO shown = new SectionDTO(7, "Maharlika", 1, "2026-2027", 3, "STEM", "Room 101");
+        robot.interact(() -> table.getItems().setAll(new SectionViewModel(shown)));
+
+        robot.interact(() -> controller.onRefresh(null));
+        ForkJoinPool.commonPool().awaitQuiescence(5, TimeUnit.SECONDS);
+        WaitForAsyncUtils.waitForFxEvents();
+
+        assertTrue(table.getItems().isEmpty(), "The old rows should be gone so the message can show");
+        assertEquals("Couldn't load the list. Press Refresh to try again.", ((Label) table.getPlaceholder()).getText());
     }
 }

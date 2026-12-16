@@ -29,14 +29,13 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 @ExtendWith(ApplicationExtension.class)
 class SectionFormScreenTest {
     private SectionFormController controller;
-    private Parent popup;
 
     @Start
     void start(Stage stage) throws Exception {
         UserSession.login(new UserDTO());
 
         FXMLLoader loader = new FXMLLoader(App.class.getResource("views/dashboard/academic/SectionForm.fxml"));
-        popup = loader.load();
+        Parent popup = loader.load();
         popup.getStylesheets().add(App.class.getResource("styles/shared/form.css").toExternalForm());
         controller = loader.getController();
         stage.setScene(new Scene(popup));
