@@ -1,40 +1,103 @@
-.main-vbox {
-    -fx-spacing: 10px;
+/* Requirements Checklist: only what is special to it. Shared styles live in shared/screen.css. */
+.toolbar .searchbar {
+    -fx-prompt-text-fill: #667085;
 }
 
-.main-vbox .main-label {
-    -fx-font-size: 1.375em;
+.toolbar .save-hint {
+    -fx-font-size: 13px;
+    -fx-text-fill: #475467;
+    -fx-graphic-text-gap: 6;
+    -fx-padding: 0 0 0 8;
+}
+
+.toolbar .save-hint .ikonli-font-icon {
+    -fx-icon-color: #475467;
+    -fx-icon-size: 14;
+}
+
+.card .table-view .table-cell.lrn-column {
+    -fx-text-fill: #475467;
+}
+
+/* Twelve columns with two-line tick headings: taller header and tighter side padding for 1366x768 laptops */
+.card .table-view .column-header {
+    -fx-size: 46;
+}
+
+.card .table-view .column-header .label,
+.card .table-view .table-cell {
+    -fx-padding: 0 6 0 6;
+}
+
+.card .table-view .column-header.tick-column .label {
+    -fx-alignment: CENTER;
+    -fx-padding: 0;
+}
+
+.card .table-view .column-header.tick-column > .label {
+    -fx-content-display: GRAPHIC_ONLY;
+}
+
+.card .table-view .table-cell.tick-column {
+    -fx-alignment: CENTER;
+    -fx-padding: 0 2 0 2;
+}
+
+.tick-col-header {
+    -fx-alignment: CENTER;
+    -fx-spacing: 1;
+}
+
+.card .table-view .column-header.tick-column .tick-col-code {
+    -fx-font-size: 12px;
     -fx-font-weight: bold;
+    -fx-text-fill: #475467;
 }
 
-.main-vbox .table-vbox,
-.main-vbox .footer {
+.card .table-view .column-header.tick-column .tick-col-name {
+    -fx-font-size: 11px;
+    -fx-font-weight: normal;
+    -fx-text-fill: #667085;
+}
+
+/* Requirement ticks: action orange when ticked */
+.card .table-view .check-box {
+    -fx-cursor: hand;
+}
+
+.card .table-view .check-box .box {
+    -fx-min-width: 18;
+    -fx-min-height: 18;
+    -fx-pref-width: 18;
+    -fx-pref-height: 18;
     -fx-background-color: #FFFFFF;
-    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.25), 5, 0, 0, 2);
+    -fx-background-radius: 4;
+    -fx-border-color: #D0D5DD;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 4;
 }
 
-.main-vbox .table-vbox {
-    -fx-padding: 20 50 40 50;
-    -fx-spacing: 10px;
+.card .table-view .check-box:selected .box {
+    -fx-background-color: #C4520A;
+    -fx-border-color: #C4520A;
 }
 
-.main-vbox .footer .legend {
-    -fx-text-fill: red;
+.card .table-view .check-box:selected .mark {
+    -fx-background-color: #FFFFFF;
 }
 
-.searchbar {
-    -fx-background-color: transparent;
-    -fx-border-radius: 0;
-    -fx-border-color: #ABABAB;
+.card .table-view .table-cell.actions-column {
+    -fx-alignment: CENTER_RIGHT;
+    -fx-padding: 0 8 0 4;
 }
 
-.badge {
-    -fx-translate-x: 10;
-    -fx-translate-y: -4;
+.notes-btn {
+    -fx-font-weight: 600;
+    -fx-padding: 0 8 0 8;
+    -fx-graphic-text-gap: 5;
 }
 
-.badge-count {
-    -fx-font-size: 9;
-    -fx-text-fill: #FAFAFA;
-    -fx-font-weight: bold;
+.notes-btn .ikonli-font-icon {
+    -fx-icon-color: #475467;
+    -fx-icon-size: 12;
 }

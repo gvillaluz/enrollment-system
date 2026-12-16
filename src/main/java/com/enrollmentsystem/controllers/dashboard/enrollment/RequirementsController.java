@@ -15,6 +15,7 @@ import javafx.beans.binding.Bindings;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Pos;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
 import javafx.scene.Parent;
@@ -24,9 +25,8 @@ import javafx.scene.control.cell.CheckBoxTableCell;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
-import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
-import javafx.scene.shape.Circle;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.util.Callback;
 import javafx.util.Duration;
@@ -41,7 +41,8 @@ public class RequirementsController {
     private final RequirementsChecklistViewModel viewModel = new RequirementsChecklistViewModel();
     private final PauseTransition searchDebounce = new PauseTransition(Duration.millis(300));
 
-    @FXML private HBox searchContainer;
+    @FXML private Label subtitleLabel;
+    @FXML private HBox toolbar;
     @FXML private TableView<RequirementsSummaryViewModel> requirementsTable;
     @FXML private TableColumn<RequirementsSummaryViewModel, String> lrnCol;
     @FXML private TableColumn<RequirementsSummaryViewModel, String> lastnameCol;
@@ -62,6 +63,8 @@ public class RequirementsController {
 
     @FXML
     public void initialize() {
+        subtitleLabel.textProperty().bind(viewModel.subtitleProperty());
+
         setupSearchBar();
         setupTable();
         setupPagination();
@@ -69,10 +72,12 @@ public class RequirementsController {
         setupRefreshButton();
         setupLoadingState();
         viewModel.setOnError(this::showError);
+        viewModel.loadSchoolYear();
     }
 
     @FXML
     public void onRefresh(ActionEvent event) {
+        viewModel.loadSchoolYear();
         if (pagination.getCurrentPageIndex() == 0) {
             viewModel.loadChecklist(0);
         } else {
@@ -82,13 +87,8 @@ public class RequirementsController {
 
     private void setupSearchBar() {
         CustomTextField searchField = new CustomTextField();
-        searchField.setPromptText("Enter Student Name");
+        searchField.setPromptText("Search by LRN or name");
         searchField.getStyleClass().add("searchbar");
-        searchField.setMinWidth(432);
-        searchField.setMinHeight(27);
-        searchField.setPrefWidth(236);
-        searchField.setMaxWidth(Region.USE_COMPUTED_SIZE);
-        searchField.setMaxHeight(27);
         searchField.textProperty().bindBidirectional(viewModel.searchValueProperty());
 
         searchDebounce.setOnFinished(event -> {
@@ -117,7 +117,7 @@ public class RequirementsController {
 
         searchField.setLeft(iconContainer);
 
-        searchContainer.getChildren().add(searchField);
+        toolbar.getChildren().add(0, searchField);
     }
 
     private void setupTable() {
@@ -126,35 +126,53 @@ public class RequirementsController {
         firstnameCol.setCellValueFactory(cell -> cell.getValue().firstNameProperty());
         middlenameCol.setCellValueFactory(cell -> cell.getValue().middleNameProperty());
 
+        setTickColumnHeader(beefCol, "BEEF", "Enrollment form");
         beefCol.setCellValueFactory(cell -> cell.getValue().beefProperty());
         beefCol.setCellFactory(CheckBoxTableCell.forTableColumn(beefCol));
 
+        setTickColumnHeader(sf9Col, "SF9", "Report card");
         sf9Col.setCellValueFactory(cell -> cell.getValue().sf9Property());
         sf9Col.setCellFactory(CheckBoxTableCell.forTableColumn(sf9Col));
 
+        setTickColumnHeader(psaCol, "PSA", "Birth cert.");
         psaCol.setCellValueFactory(cell -> cell.getValue().psaProperty());
         psaCol.setCellFactory(CheckBoxTableCell.forTableColumn(psaCol));
 
+        setTickColumnHeader(gmcCol, "GMC", "Good moral");
         gmcCol.setCellValueFactory(cell -> cell.getValue().gmcProperty());
         gmcCol.setCellFactory(CheckBoxTableCell.forTableColumn(gmcCol));
 
+        setTickColumnHeader(auCol, "AU", "Affidavit");
         auCol.setCellValueFactory(cell -> cell.getValue().auProperty());
         auCol.setCellFactory(CheckBoxTableCell.forTableColumn(auCol));
 
+        setTickColumnHeader(formsCol, "FORMS", "ALS Form 5");
         formsCol.setCellValueFactory(cell -> cell.getValue().form5Property());
         formsCol.setCellFactory(CheckBoxTableCell.forTableColumn(formsCol));
 
+        setTickColumnHeader(alsCol, "ALS COC", "Completion");
         alsCol.setCellValueFactory(cell -> cell.getValue().alsCocProperty());
         alsCol.setCellFactory(CheckBoxTableCell.forTableColumn(alsCol));
 
-        lrnCol.prefWidthProperty().bind(requirementsTable.widthProperty().multiply(0.12));
-        lastnameCol.prefWidthProperty().bind(requirementsTable.widthProperty().multiply(0.12));
-        firstnameCol.prefWidthProperty().bind(requirementsTable.widthProperty().multiply(0.12));
-        middlenameCol.prefWidthProperty().bind(requirementsTable.widthProperty().multiply(0.12));
         requirementsTable.setItems(viewModel.getChecklist());
         requirementsTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
         requirementsTable.setFocusTraversable(false);
         requirementsTable.setFocusModel(null);
+    }
+
+    private void setTickColumnHeader(TableColumn<RequirementsSummaryViewModel, Boolean> column, String code, String documentName) {
+        Label codeLabel = new Label(code);
+        codeLabel.getStyleClass().add("tick-col-code");
+
+        Label nameLabel = new Label(documentName);
+        nameLabel.getStyleClass().add("tick-col-name");
+
+        VBox header = new VBox(codeLabel, nameLabel);
+        header.getStyleClass().add("tick-col-header");
+        header.setAlignment(Pos.CENTER);
+
+        column.setText(code + ", " + documentName);
+        column.setGraphic(header);
     }
 
     private void setupNoteColumn() {
@@ -167,44 +185,29 @@ public class RequirementsController {
                     @Override
                     public TableCell<RequirementsSummaryViewModel, Integer> call(final TableColumn<RequirementsSummaryViewModel, Integer> param) {
                         return new TableCell<>() {
-                            private final Label countLabel = new Label();
-                            private final StackPane badgePane = new StackPane();
-                            private final FontIcon noteIcon = new FontIcon("fas-comment-alt");
-                            private final HBox noteBox = new HBox(noteIcon);
+                            private final Button notesBtn = new Button();
 
                             {
-                                countLabel.getStyleClass().add("badge-count");
-                                badgePane.getStyleClass().add("badge");
-
-                                Circle badgeBackground = new Circle(7, javafx.scene.paint.Color.RED);
-
-                                badgePane.getChildren().addAll(badgeBackground, countLabel);
-                                StackPane stack = new StackPane(noteIcon, badgePane);
-                                noteBox.getChildren().add(stack);
-                                noteBox.setAlignment(javafx.geometry.Pos.CENTER);
-
-                                noteIcon.setOnMouseClicked(event -> {
+                                notesBtn.setGraphic(new FontIcon("fas-comment-alt"));
+                                notesBtn.getStyleClass().addAll("second-btn", "small-btn", "notes-btn");
+                                notesBtn.setOnAction(event -> {
                                     RequirementsSummaryViewModel req = getTableView().getItems().get(getIndex());
                                     showNotes(req);
                                 });
-
                             }
 
                             @Override
                             protected void updateItem(Integer count, boolean empty) {
                                 super.updateItem(count, empty);
-                                if (empty) {
+                                if (empty || count == null) {
                                     setGraphic(null);
-                                    setPadding(javafx.geometry.Insets.EMPTY);
                                 } else {
                                     if (count > 0) {
-                                        countLabel.setText(String.valueOf(count));
-                                        badgePane.setVisible(true);
+                                        notesBtn.setText("Notes · " + count + " open");
                                     } else {
-                                        badgePane.setVisible(false);
+                                        notesBtn.setText("Notes");
                                     }
-                                    setGraphic(noteBox);
-                                    setPadding(javafx.geometry.Insets.EMPTY);
+                                    setGraphic(notesBtn);
                                 }
                             }
                         };
@@ -216,15 +219,21 @@ public class RequirementsController {
 
     private void showNotes(RequirementsSummaryViewModel req) {
         Stage rootWindow = (Stage) requirementsTable.getScene().getWindow();
-        Scene rootScene = (Scene) requirementsTable.getScene();
+        Scene rootScene = requirementsTable.getScene();
+        String lrn = req.lrnProperty().get();
+        String studentName = formatStudentName(
+                req.lastNameProperty().get(),
+                req.firstNameProperty().get(),
+                req.middleNameProperty().get()
+        );
 
         rootScene.setCursor(Cursor.WAIT);
 
-        viewModel.getRequirementNotes(req.lrnProperty().get())
+        viewModel.getRequirementNotes(lrn)
                 .thenAccept(notes -> {
                     Platform.runLater(() -> {
                         rootScene.setCursor(Cursor.DEFAULT);
-                        ViewNavigator.showModal(loadNoteModal(notes, req.lrnProperty().get()), rootWindow);
+                        ViewNavigator.showModal(loadNoteModal(notes, lrn, studentName), rootWindow);
                     });
                 })
                 .exceptionally(ex -> {
@@ -237,6 +246,21 @@ public class RequirementsController {
                 });
     }
 
+    static String formatStudentName(String lastName, String firstName, String middleName) {
+        String last = lastName == null ? "" : lastName.trim();
+        String first = firstName == null ? "" : firstName.trim();
+        String middle = middleName == null ? "" : middleName.trim();
+
+        String given = middle.isEmpty() ? first : first + " " + middle;
+        if (last.isEmpty()) {
+            return given;
+        }
+        if (given.isEmpty()) {
+            return last;
+        }
+        return last + ", " + given;
+    }
+
     private void setupPagination() {
         pagination.pageCountProperty().bind(viewModel.totalPagesProperty());
 
@@ -246,15 +270,14 @@ public class RequirementsController {
         });
     }
 
-    public Parent loadNoteModal(List<NoteViewModel> notes, String lrn) {
+    public Parent loadNoteModal(List<NoteViewModel> notes, String lrn, String studentName) {
         try {
             FXMLLoader loader = new FXMLLoader(App.class.getResource("/com/enrollmentsystem/views/dashboard/enrollment/RequirementNoteModal.fxml"));
             Parent content = loader.load();
 
             RequirementNoteController controller = loader.getController();
-            controller.setNotes(notes, lrn);
-            controller.setOnCloseCallback(newCount -> {
-                System.out.println(newCount);
+            controller.setNotes(notes, lrn, studentName);
+            controller.onOpenNoteCountChanged(newCount -> {
                 requirementsTable.getItems().stream()
                         .filter(n -> n.lrnProperty().get().equals(lrn))
                         .findFirst()
@@ -279,14 +302,23 @@ public class RequirementsController {
         progressIndicator.setMaxSize(50, 50);
         progressIndicator.getStyleClass().add("progress-indicator");
 
-        String failedMessage = "Couldn't load the list. Press Refresh to try again.";
-        Label emptyLabel = new Label();
-        emptyLabel.getStyleClass().add("place-holder");
-        emptyLabel.textProperty().bind(
-                Bindings.when(viewModel.loadFailedProperty())
-                        .then(failedMessage)
-                        .otherwise("No records found.")
-        );
+        String failedTitle = "Couldn't load the list.";
+        String failedHelp = "Press Refresh to try again.";
+        String failedMessage = failedTitle + " " + failedHelp;
+
+        Label emptyTitle = new Label();
+        emptyTitle.textProperty().bind(viewModel.emptyTitleProperty());
+        Label emptyText = new Label();
+        emptyText.textProperty().bind(viewModel.emptyTextProperty());
+        VBox emptyBox = stateBox("fas-search", emptyTitle, emptyText);
+
+        Button tryAgainBtn = new Button("Refresh", new FontIcon("fas-redo"));
+        tryAgainBtn.getStyleClass().add("second-btn");
+        tryAgainBtn.setOnAction(this::onRefresh);
+        VBox failedBox = stateBox("fas-exclamation-circle",
+                new Label(failedTitle), new Label(failedHelp));
+        failedBox.getStyleClass().add("failed");
+        failedBox.getChildren().add(tryAgainBtn);
 
         viewModel.loadFailedProperty().addListener((obs, wasFailed, isNowFailed) -> {
             if (isNowFailed) showError(failedMessage);
@@ -295,10 +327,22 @@ public class RequirementsController {
         requirementsTable.placeholderProperty().bind(
                 Bindings.when(viewModel.loadingProperty())
                         .then((Node) progressIndicator)
-                        .otherwise((Node) emptyLabel)
+                        .otherwise(Bindings.when(viewModel.loadFailedProperty())
+                                .then((Node) failedBox)
+                                .otherwise((Node) emptyBox))
         );
 
         pagination.disableProperty().bind(viewModel.loadingProperty());
+    }
+
+    private VBox stateBox(String iconName, Label title, Label text) {
+        title.getStyleClass().add("state-title");
+        text.getStyleClass().add("state-text");
+
+        VBox box = new VBox(8, new FontIcon(iconName), title, text);
+        box.getStyleClass().add("state-box");
+        box.setAlignment(Pos.CENTER);
+        return box;
     }
 
     private void showError(String message) {
@@ -310,10 +354,8 @@ public class RequirementsController {
 
     private void setupRefreshButton() {
         FontIcon refreshIcon = new FontIcon("fas-redo");
-        refreshIcon.getStyleClass().add("refresh-icon");
 
         refreshBtn.setGraphic(refreshIcon);
-        refreshBtn.setGraphicTextGap(8);
 
         RotateTransition rotateTransition = new RotateTransition(Duration.seconds(2), refreshIcon);
         rotateTransition.setByAngle(360);

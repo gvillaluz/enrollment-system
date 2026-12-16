@@ -6,6 +6,7 @@ import com.enrollmentsystem.models.UserSession;
 import com.enrollmentsystem.services.RequirementService;
 import com.enrollmentsystem.utils.ValidationHelper;
 import javafx.application.Platform;
+import javafx.beans.Observable;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -22,7 +23,8 @@ public class RequirementNoteViewModel {
 
     private final RequirementService _service = AppContext.getRequirementService();
 
-    private final ObservableList<NoteViewModel> requirementNotes = FXCollections.observableArrayList();
+    private final ObservableList<NoteViewModel> requirementNotes =
+            FXCollections.observableArrayList(note -> new Observable[]{note.resolvedProperty()});
     private NoteViewModel editNote;
     private String lrn;
     private Consumer<String> onError;

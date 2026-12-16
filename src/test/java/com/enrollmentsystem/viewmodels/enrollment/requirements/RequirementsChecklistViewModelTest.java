@@ -96,6 +96,17 @@ class RequirementsChecklistViewModelTest {
                 () -> viewModel.getRequirementNotes("TEST-0000000001").get(5, TimeUnit.SECONDS));
     }
 
+    @Test
+    void emptyMessageNamesSearchTextWhenSearching() {
+        viewModel.showEmptyMessage("");
+        assertEquals("No students yet", viewModel.emptyTitleProperty().get());
+        assertEquals("Enrolled students will appear here.", viewModel.emptyTextProperty().get());
+
+        viewModel.showEmptyMessage("Santos");
+        assertEquals("No students match \"Santos\"", viewModel.emptyTitleProperty().get());
+        assertEquals("Check the spelling, or clear the search.", viewModel.emptyTextProperty().get());
+    }
+
     private RequirementsSummaryViewModel madeUpRow(boolean beefTicked) {
         return new RequirementsSummaryViewModel(new RequirementSummaryDTO(1, "TEST-0000000001", "Dela Prueba", "Juan", "Santos",
                 beefTicked, false, false, false, false, false, false, 0));
