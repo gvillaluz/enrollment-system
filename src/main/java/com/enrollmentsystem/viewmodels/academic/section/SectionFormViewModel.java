@@ -24,7 +24,7 @@ public class SectionFormViewModel {
 
     private final ObservableList<StrandDTO> strands = FXCollections.observableArrayList();
 
-    public SectionViewModel originalSection;
+    private SectionViewModel originalSection;
     private Runnable onSaveSuccess;
     private final SectionService _service = AppContext.getSectionService();
 
@@ -39,6 +39,7 @@ public class SectionFormViewModel {
     public StringProperty roomAssignmentProperty() { return roomAssignment; }
 
     public ObservableList<StrandDTO> getStrands() { return strands; }
+    public SectionViewModel getOriginalSection() { return originalSection; }
 
     public void setOriginalSection(SectionViewModel section) {
         originalSection = section;
@@ -92,7 +93,7 @@ public class SectionFormViewModel {
         return _service.updateSection(section)
                 .thenApply(success -> {
                     Platform.runLater(() -> {
-                        if (success || onSaveSuccess != null) {
+                        if (success && onSaveSuccess != null) {
                             onSaveSuccess.run();
                         }
                     });
@@ -105,8 +106,10 @@ public class SectionFormViewModel {
         String roomAssign = roomAssignment.get();
         int strandId = this.strandId.get();
 
-        return sectionName.equals(originalSection.sectionNameProperty().get()) &&
+        boolean nothingChanged = sectionName.equals(originalSection.sectionNameProperty().get()) &&
                 strandId == originalSection.strandIdProperty().get() &&
                 roomAssign.equals(originalSection.roomAssignmentProperty().get());
+
+        return !nothingChanged;
     }
 }
