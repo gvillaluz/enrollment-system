@@ -284,7 +284,7 @@ public class ClasslistGeneratorController {
         );
         VBox emptyBox = stateBox("fas-users", emptyTitle, emptyText);
 
-        VBox noSectionsBox = stateBox("fas-users",
+        VBox noSectionsBox = stateBox("fas-exclamation-circle",
                 new Label("No sections yet for this school year."),
                 new Label("Grade level unlocks once an Admin makes sections in Manage Sections or Run Batch Sectioning."));
 

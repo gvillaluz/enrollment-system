@@ -60,9 +60,9 @@ public class ClasslistGeneratorViewModel {
         isLoading.set(true);
         loadFailed.set(false);
 
-        // Only the export uses it. If the database is down, the section check below reports it
+        // The page heading and the export use it. If the database is down, the section check below reports it
         _service.getActiveSchoolYear()
-                .thenAccept(this.schoolYear::set);
+                .thenAccept(year -> Platform.runLater(() -> schoolYear.set(year)));
 
         _service.checkSectionsExists()
                 .thenCompose(exists -> {

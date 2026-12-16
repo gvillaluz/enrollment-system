@@ -27,6 +27,7 @@ import org.testfx.framework.junit5.ApplicationExtension;
 import org.testfx.framework.junit5.Start;
 import org.testfx.util.WaitForAsyncUtils;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ForkJoinPool;
@@ -168,17 +169,21 @@ class ClasslistScreenTest {
         assertTrue(placeholder.getStyleClass().contains("failed"), "Failed state should be marked as failed");
         assertEquals("Couldn't load the list.", stateTitle(placeholder));
         assertEquals("Press Refresh to try again.", stateText(placeholder));
-        assertTrue(placeholder.lookup(".second-btn") instanceof Button retryBtn && retryBtn.getText().equals("Refresh"),
-                "Failed state should offer a Refresh button");
+        Button retryBtn = (Button) placeholder.lookup(".second-btn");
+        assertEquals("Refresh", retryBtn.getText(), "Failed state should offer a Refresh button");
         assertTrue(robot.lookup(".notification-bar").tryQuery().isPresent(), "A pop-up message should be shown");
     }
 
+    // Finds a button on the screen by its words, leaving out the Refresh button inside the table's message
     private Button button(FxRobot robot, String text) {
-        return robot.lookup(".button").queryAllAs(Button.class).stream()
-                .filter(button -> text.equals(button.getText()) && button.getScene() == screen.getScene()
-                        && !isInside(button, table(robot)))
-                .findFirst()
-                .orElseThrow(() -> new AssertionError("No button named " + text));
+        for (Button button : robot.lookup(".button").queryAllAs(Button.class)) {
+            boolean sameWords = text.equals(button.getText());
+            boolean inTableMessage = isInside(button, table(robot));
+            if (sameWords && !inTableMessage) {
+                return button;
+            }
+        }
+        throw new AssertionError("No button named " + text);
     }
 
     private Label summaryLabel(FxRobot robot) {
@@ -226,7 +231,7 @@ class ClasslistScreenTest {
 
     // Made-up students
     private List<ClasslistRecordViewModel> madeUpRows(int howMany) {
-        List<ClasslistRecordViewModel> rows = new java.util.ArrayList<>();
+        List<ClasslistRecordViewModel> rows = new ArrayList<>();
         for (int i = 1; i <= howMany; i++) {
             rows.add(new ClasslistRecordViewModel(new ClasslistRecordDTO(
                     "TEST-" + i, "Dela Prueba", "Juan", "Santos", Gender.MALE, 11, 1, "STEM 11-A")));
