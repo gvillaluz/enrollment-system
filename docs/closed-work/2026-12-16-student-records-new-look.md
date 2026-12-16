@@ -1,6 +1,6 @@
 # Student Records new look (layout C) and Export to Excel (2026-12-16)
 
-Ticket #55, part of #44, includes the approved Export to Excel button. The user's check in the running app is pending.
+Ticket #55, part of #44, includes the approved Export to Excel button. The automated and live export checks passed. The user's visual approval is pending.
 
 ## What was done
 
@@ -30,11 +30,11 @@ Ticket #55, part of #44, includes the approved Export to Excel button. The user'
 - Temporary JavaFX checks rendered the default, filters-open, filtered-empty and failed-load states at 1116×700, the content area on a 1366×768 laptop. A read-only follow-up against local XAMPP verified search, paging, Clear filters, Refresh, and that all ten columns fit. The updated footer was reviewed with a synthetic example row.
 - The rendered screen passed the `impeccable` visual check.
 - Standards and ticket reviews led to fixes for the export's school year and audit handling, overlapping searches, and the result range in the footer.
+- In the running app, a search for documented test student LRN `999900000031` showed two enrollments in the active school year. The saved workbook contained exactly those two rows, all ten columns, the school year in the title, and the applied LRN in the summary. Local Audit Trail entry 406 recorded **Export** under **Student Records** for the signed-in account.
 
-## To check in the running app
+## User visual check
 
 - Open Student Records in the full window at laptop size (1366×768) and check the default view, expanded **Filters** panel, `on` count badge, summary line, **Clear filters**, paging, and `Unassigned` cells.
-- Click **Export to Excel**, open the saved `.xlsx` file to confirm all matching rows across pages appear cleanly, and check **Audit Trail** for the `EXPORT` entry under `Student Records`.
 - Stop MySQL in XAMPP and verify the failed-load box, red error pop-up, and recovery via **Refresh** after restarting MySQL.
 
 ## Data contract
