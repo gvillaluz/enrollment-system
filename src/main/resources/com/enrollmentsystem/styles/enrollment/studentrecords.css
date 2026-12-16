@@ -66,6 +66,10 @@
     -fx-font-size: 12px;
 }
 
+.card .pagination {
+    -fx-page-information-visible: false;
+}
+
 .card .table-view .table-cell.lrn-column,
 .card .table-view .table-cell.unassigned {
     -fx-text-fill: #475467;

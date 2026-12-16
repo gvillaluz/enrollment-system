@@ -3,6 +3,7 @@ package com.enrollmentsystem.services;
 import com.enrollmentsystem.dtos.StudentRecordDTO;
 import com.enrollmentsystem.enums.AuditAction;
 import com.enrollmentsystem.enums.AuditModule;
+import com.enrollmentsystem.mappers.AuditLogBuilder;
 import com.enrollmentsystem.models.SchoolYear;
 import com.enrollmentsystem.models.UserSession;
 import com.enrollmentsystem.repositories.AuditRepository;
@@ -19,59 +20,20 @@ import java.sql.SQLException;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
-public class StudentService extends BaseService {
+public class StudentService {
+    public record RecordsPage(int schoolYearId, String schoolYear, int totalRows, List<StudentRecordDTO> records) {}
+
     private final StudentRepository _repo;
     private final SchoolYearRepository _syRepo;
+    private final AuditRepository _auditRepo;
 
     public StudentService(StudentRepository repository, SchoolYearRepository syRepo, AuditRepository auditRepo) {
-        super(auditRepo);
         _repo = repository;
         _syRepo = syRepo;
+        _auditRepo = auditRepo;
     }
 
-    public CompletableFuture<Integer> getRecordCount(StudentFilter filter) {
-        if (UserSession.getInstance() == null)
-            return CompletableFuture.failedFuture(
-                    new IllegalArgumentException("Unauthorized access. Please log in.")
-            );
-
-        return CompletableFuture.supplyAsync(() -> {
-            try (Connection conn = DatabaseConnection.getConnection()) {
-                var schoolYearId = _syRepo.getActiveSchoolYearId(conn);
-
-                if (schoolYearId == null)
-                    throw new IllegalArgumentException("Failed to get students.");
-
-                return _repo.countRecords(conn, filter, schoolYearId);
-            } catch (SQLException e) {
-                System.out.println(e.getMessage());
-                throw new RuntimeException("Failed to get row count.");
-            }
-        });
-    }
-
-    public CompletableFuture<List<StudentRecordDTO>> getLatest20Records(StudentFilter filter) {
-        if (UserSession.getInstance() == null)
-            return CompletableFuture.failedFuture(
-                    new IllegalArgumentException("Unauthorized access. Please log in.")
-            );
-
-        return CompletableFuture.supplyAsync(() -> {
-            try (Connection conn = DatabaseConnection.getConnection()) {
-                var schoolYearId = _syRepo.getActiveSchoolYearId(conn);
-
-                if (schoolYearId == null)
-                    throw new IllegalArgumentException("Failed to get students.");
-
-                return _repo.getLatestStudentRecords(conn, filter, schoolYearId);
-            } catch (SQLException e) {
-                System.out.println(e.getMessage());
-                throw new RuntimeException("Failed to load records.");
-            }
-        });
-    }
-
-    public CompletableFuture<String> getActiveSchoolYear() {
+    public CompletableFuture<RecordsPage> loadRecords(StudentFilter filter) {
         if (UserSession.getInstance() == null)
             return CompletableFuture.failedFuture(
                     new IllegalArgumentException("Unauthorized access. Please log in.")
@@ -89,50 +51,49 @@ public class StudentService extends BaseService {
                     throw new IllegalArgumentException("Failed to get active school year.");
                 }
 
-                return "S.Y. " + schoolYear.getStartYear() + "-" + schoolYear.getEndYear();
+                String yearLabel = "S.Y. " + schoolYear.getStartYear() + "-" + schoolYear.getEndYear();
+                int totalRows = _repo.countRecords(conn, filter, schoolYearId);
+                List<StudentRecordDTO> records = _repo.getLatestStudentRecords(conn, filter, schoolYearId);
+                return new RecordsPage(schoolYearId, yearLabel, totalRows, records);
             } catch (SQLException e) {
-                System.out.println(e.getMessage());
-                throw new RuntimeException("Failed to get active school year.");
+                throw new IllegalStateException("Failed to load records.", e);
             }
         });
     }
 
-    public CompletableFuture<Boolean> exportRecords(StudentFilter filter, File file, String schoolYear, String summaryText) {
-        if (UserSession.getInstance() == null)
+    public CompletableFuture<Void> exportRecords(StudentFilter filter, File file, RecordsPage page, String summaryText) {
+        UserSession session = UserSession.getInstance();
+        if (session == null)
             return CompletableFuture.failedFuture(
                     new IllegalArgumentException("Unauthorized access. Please log in.")
             );
 
-        if (file == null)
-            return CompletableFuture.failedFuture(
-                    new IllegalArgumentException("No file selected.")
-            );
-
-        return CompletableFuture.supplyAsync(() -> {
+        int userId = session.getUser().getUserId();
+        return CompletableFuture.runAsync(() -> {
             try (Connection conn = DatabaseConnection.getConnection()) {
-                Integer schoolYearId = _syRepo.getActiveSchoolYearId(conn);
-                if (schoolYearId == null) {
-                    throw new IllegalArgumentException("No active school year found.");
-                }
-
-                List<StudentRecordDTO> records = _repo.getAllStudentRecords(conn, filter, schoolYearId);
+                List<StudentRecordDTO> records = _repo.getAllStudentRecords(conn, filter, page.schoolYearId());
                 if (records.isEmpty()) {
                     throw new IllegalArgumentException("No student records to export.");
                 }
 
-                ExcelHelper.generateStudentRecords(records, file, schoolYear, summaryText);
-
-                logActivity(
-                        conn,
-                        file.getName(),
-                        AuditAction.EXPORT,
-                        AuditModule.STUDENT_RECORDS,
-                        "Exported student records: " + file.getName()
-                );
-                return true;
+                ExcelHelper.generateStudentRecords(records, file, page.schoolYear(), summaryText);
+                try {
+                    _auditRepo.log(conn, new AuditLogBuilder()
+                            .user(userId)
+                            .action(AuditAction.EXPORT)
+                            .module(AuditModule.STUDENT_RECORDS)
+                            .target(file.getName())
+                            .description("Exported student records.")
+                            .build());
+                } catch (SQLException e) {
+                    throw new IllegalStateException(
+                            "The Excel file was saved. The Audit Trail entry failed. Ask an Admin.", e
+                    );
+                }
             } catch (IOException | SQLException e) {
-                System.out.println(e.getMessage());
-                throw new RuntimeException("Couldn't export student records. Try again. If it keeps failing, ask an Admin.");
+                throw new IllegalStateException(
+                        "Couldn't export student records. Try again. If it keeps failing, ask an Admin.", e
+                );
             }
         });
     }

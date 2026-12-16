@@ -38,6 +38,7 @@ import java.io.File;
 
 public class StudentRecordsController {
     @FXML private Label subtitleLabel;
+    @FXML private Label pageRangeLabel;
     @FXML private TextField lrnField, lastNameField, firstNameField;
     @FXML private ComboBox<StrandDTO> strandDropdown;
     @FXML private ComboBox<TrackDTO> trackDropdown;
@@ -68,6 +69,7 @@ public class StudentRecordsController {
     @FXML
     private void initialize() {
         subtitleLabel.textProperty().bind(viewModel.subtitleProperty());
+        pageRangeLabel.textProperty().bind(viewModel.pageRangeProperty());
 
         setupButtons();
         bindFields();
@@ -77,7 +79,7 @@ public class StudentRecordsController {
         setupLoadingState();
         setupRefreshButton();
 
-        viewModel.loadInitialData();
+        viewModel.initializeDropDowns();
     }
 
     @FXML
@@ -150,22 +152,14 @@ public class StudentRecordsController {
         scene.setCursor(Cursor.WAIT);
 
         viewModel.exportRecords(selectedFile)
-                .thenAccept(success -> Platform.runLater(() -> {
+                .thenRun(() -> Platform.runLater(() -> {
                     isExporting.set(false);
                     scene.setCursor(Cursor.DEFAULT);
-                    if (success) {
-                        NotificationHelper.showToast(
-                                currentStage,
-                                "Student records exported successfully.",
-                                "success"
-                        );
-                    } else {
-                        NotificationHelper.showToast(
-                                currentStage,
-                                "Couldn't export student records. Try again. If it keeps failing, ask an Admin.",
-                                "error"
-                        );
-                    }
+                    NotificationHelper.showToast(
+                            currentStage,
+                            "Student records exported successfully.",
+                            "success"
+                    );
                 }))
                 .exceptionally(ex -> {
                     Throwable cause = ex.getCause() != null ? ex.getCause() : ex;

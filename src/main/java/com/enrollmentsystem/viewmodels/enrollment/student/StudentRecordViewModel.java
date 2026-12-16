@@ -3,7 +3,6 @@ package com.enrollmentsystem.viewmodels.enrollment.student;
 import com.enrollmentsystem.config.AppContext;
 import com.enrollmentsystem.dtos.SectionDTO;
 import com.enrollmentsystem.dtos.StrandDTO;
-import com.enrollmentsystem.dtos.StudentRecordDTO;
 import com.enrollmentsystem.dtos.TrackDTO;
 import com.enrollmentsystem.enums.Gender;
 import com.enrollmentsystem.enums.Semester;
@@ -53,6 +52,7 @@ public class StudentRecordViewModel {
     private final StringProperty schoolYear = new SimpleStringProperty("");
     private final StringProperty subtitle = new SimpleStringProperty(DEFAULT_SUBTITLE);
     private final StringProperty summaryText = new SimpleStringProperty(DEFAULT_SUMMARY);
+    private final StringProperty pageRange = new SimpleStringProperty("");
     private final StringProperty emptyTitle = new SimpleStringProperty(EMPTY_DEFAULT_TITLE);
     private final StringProperty emptyText = new SimpleStringProperty(EMPTY_DEFAULT_TEXT);
 
@@ -71,7 +71,9 @@ public class StudentRecordViewModel {
 
     private final int PAGE_LIMIT = 16;
 
-    private StudentFilter appliedFilter = new StudentFilter(null, null, null, null, 0, null, 0, 0, 0, 0);
+    private StudentFilter appliedFilter;
+    private StudentService.RecordsPage displayedPage;
+    private int latestLoad;
 
     public StudentRecordViewModel() {
         setupFilterCountListeners();
@@ -97,6 +99,7 @@ public class StudentRecordViewModel {
     public StringProperty schoolYearProperty() { return schoolYear; }
     public StringProperty subtitleProperty() { return subtitle; }
     public StringProperty summaryTextProperty() { return summaryText; }
+    public StringProperty pageRangeProperty() { return pageRange; }
     public StringProperty emptyTitleProperty() { return emptyTitle; }
     public StringProperty emptyTextProperty() { return emptyText; }
 
@@ -105,11 +108,6 @@ public class StudentRecordViewModel {
     public ObservableList<TrackDTO> getTrackList() { return tracks; }
     public ObservableList<StrandDTO> getStrandList() { return strands; }
     public ObservableList<SectionDTO> getSectionList() { return sections; }
-
-    public void loadInitialData() {
-        initializeDropDowns();
-        loadActiveSchoolYear();
-    }
 
     public void initializeDropDowns() {
         _trackService.loadTracks()
@@ -123,16 +121,8 @@ public class StudentRecordViewModel {
                 .exceptionally(ex -> null);
     }
 
-    private void loadActiveSchoolYear() {
-        _service.getActiveSchoolYear()
-                .thenAccept(year -> Platform.runLater(() -> {
-                    schoolYear.set(year);
-                    subtitle.set(year + " · " + DEFAULT_SUBTITLE);
-                }))
-                .exceptionally(ex -> null);
-    }
-
     public void loadStudentRecords(int pageIndex) {
+        int load = ++latestLoad;
         isLoading.set(true);
         loadFailed.set(false);
 
@@ -155,47 +145,42 @@ public class StudentRecordViewModel {
         String appliedStrandCode = strandCode.get();
         String appliedSectionName = sectionName.get();
 
-        if (!hasText(schoolYear.get())) {
-            loadActiveSchoolYear();
-        }
-
-        CompletableFuture<Integer> countTask = _service.getRecordCount(filter);
-        CompletableFuture<List<StudentRecordDTO>> listTask = _service.getLatest20Records(filter);
-
-        CompletableFuture.allOf(countTask, listTask).thenAccept(v -> {
-            Integer totalRows = countTask.join();
-            List<StudentRecordDTO> loaded = listTask.join();
-
-            Platform.runLater(() -> {
-                appliedFilter = filter;
-                updateAppliedSummary(filter, appliedTrackCode, appliedStrandCode, appliedSectionName);
-                this.records.setAll(loaded.stream()
-                        .map(RecordViewModel::new)
-                        .toList());
-
-                // An older load may have failed while this one was running
-                loadFailed.set(false);
-                isLoading.set(false);
-
-                // Last, because losing the current page starts a new load at once
-                int pages = (int) Math.ceil((double) totalRows / PAGE_LIMIT);
-                totalPages.set(Math.max(pages, 1));
-            });
-        })
-        .exceptionally(ex -> {
-            Platform.runLater(() -> {
+        _service.loadRecords(filter).whenComplete((page, error) -> Platform.runLater(() -> {
+            if (load != latestLoad) {
+                return;
+            }
+            if (error != null) {
                 // The table only shows its message when it has no rows
                 records.clear();
+                pageRange.set("");
                 loadFailed.set(true);
                 isLoading.set(false);
-            });
-            System.out.println(ex.getMessage());
-            return null;
-        });
+                return;
+            }
+
+            appliedFilter = filter;
+            displayedPage = page;
+            schoolYear.set(page.schoolYear());
+            subtitle.set(page.schoolYear() + " · " + DEFAULT_SUBTITLE);
+            updateAppliedSummary(filter, appliedTrackCode, appliedStrandCode, appliedSectionName);
+            records.setAll(page.records().stream()
+                    .map(RecordViewModel::new)
+                    .toList());
+            if (records.isEmpty()) {
+                pageRange.set("");
+            } else {
+                pageRange.set("Showing " + (offset + 1) + "–" + (offset + records.size()) + " of " + page.totalRows());
+            }
+            isLoading.set(false);
+
+            // Losing the current page can trigger another load, so update this last.
+            int pages = (int) Math.ceil((double) page.totalRows() / PAGE_LIMIT);
+            totalPages.set(Math.max(pages, 1));
+        }));
     }
 
-    public CompletableFuture<Boolean> exportRecords(File file) {
-        return _service.exportRecords(appliedFilter, file, schoolYear.get(), summaryText.get());
+    public CompletableFuture<Void> exportRecords(File file) {
+        return _service.exportRecords(appliedFilter, file, displayedPage, summaryText.get());
     }
 
     public String getSuggestedExportFileName() {
@@ -300,19 +285,19 @@ public class StudentRecordViewModel {
         if (hasText(filter.getLrn())) {
             parts.add(List.of(
                     new SummarySegment("LRN is ", false),
-                    new SummarySegment("\"" + filter.getLrn().trim() + "\"", true)
+                    new SummarySegment("\"" + filter.getLrn() + "\"", true)
             ));
         }
         if (hasText(filter.getLastName())) {
             parts.add(List.of(
                     new SummarySegment("last name contains ", false),
-                    new SummarySegment("\"" + filter.getLastName().trim() + "\"", true)
+                    new SummarySegment("\"" + filter.getLastName() + "\"", true)
             ));
         }
         if (hasText(filter.getFirstName())) {
             parts.add(List.of(
                     new SummarySegment("first name contains ", false),
-                    new SummarySegment("\"" + filter.getFirstName().trim() + "\"", true)
+                    new SummarySegment("\"" + filter.getFirstName() + "\"", true)
             ));
         }
         return parts;

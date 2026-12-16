@@ -64,12 +64,11 @@ public class StudentRepository {
 
         params.add(schoolYearId);
         appendFilterConditions(query, params, filter);
+        query.append("ORDER BY e.date_enrolled DESC, e.enrollment_id DESC");
 
         if (paged) {
-            query.append("ORDER BY e.date_enrolled DESC LIMIT 16 OFFSET ?");
+            query.append(" LIMIT 16 OFFSET ?");
             params.add(filter.getOffset());
-        } else {
-            query.append("ORDER BY e.date_enrolled DESC");
         }
 
         try (PreparedStatement statement = conn.prepareStatement(query.toString())) {

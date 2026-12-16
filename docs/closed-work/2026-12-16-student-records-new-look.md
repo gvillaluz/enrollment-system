@@ -1,12 +1,12 @@
 # Student Records new look (layout C) and Export to Excel (2026-12-16)
 
-Ticket: #55 (part of #44), plus the user-approved Export to Excel button. Plan approved. **Implemented and checked by non-database automated tests and a visual/AI-slop check. Database tests (`StudentRepositoryTest` and the full `mvnw clean test` run) are waiting on XAMPP MySQL to be started, and the user's check in the running app is still to be done.**
+Ticket #55, part of #44, includes the approved Export to Excel button. The user's check in the running app is pending.
 
 ## What was done
 
 - Moved Student Records onto `styles/shared/screen.css` and trimmed `styles/enrollment/studentrecords.css` to layout-C-specific rules only.
 - Rebuilt Student Records to match prototype layout C ("search first, filters on request"):
-  - Page heading **Student Records** with school year and matching student count below.
+  - Page heading **Student Records** with the active school year below. The footer shows the current result range and total.
   - Always-visible search bar inside the card: **LRN** (`12 digits`), **Last name**, **First name**, **Filters** toggle button (with live count badge such as `2 on` for the 6 dropdown filters and an up/down chevron), quiet **Refresh**, and the single orange **Show records** button.
   - Expandable filter panel (hidden by default) with 6 equal-width labelled dropdowns (**Gender**, **Grade**, **Semester**, **Track**, **Strand**, **Section**), showing `Any` when unselected.
   - Plain-English summary bar above the table describing the active view (for example, `Showing Grade 11 · ACAD students whose last name contains "Dela"`), with **Clear filters** and **Export to Excel** on the right.
@@ -15,8 +15,8 @@ Ticket: #55 (part of #44), plus the user-approved Export to Excel button. Plan a
 - Replaced empty-list and failed-load placeholders with the shared icon + title + hint box (with a **Refresh** button and red error pop-up on failed load).
 - Added **Export to Excel**:
   - Opens a `.xlsx` save dialog (`Student Records - S.Y. <year>.xlsx`).
-  - Exports all matching students across all pages for the currently shown filters (10 columns, `Unassigned` for blank section, plus title and summary rows).
-  - Logs `AuditAction.EXPORT` under `AuditModule.STUDENT_RECORDS` in the Audit Trail and shows a green success or red error pop-up.
+  - Exports all matching students for the displayed school year and applied filters across all pages. The workbook contains all 10 columns, `Unassigned` for blank sections, the title, and the filter summary.
+  - Logs `AuditAction.EXPORT` under `AuditModule.STUDENT_RECORDS` for the staff member who started the export. If the workbook saves and the Audit Trail entry fails, the error message identifies both outcomes.
   - Disabled while loading, while exporting, or when the current list is empty.
 - Removed old `System.out.println` debug lines in `StudentRecordViewModel` that printed student LRNs and names to the console.
 
@@ -25,18 +25,18 @@ Ticket: #55 (part of #44), plus the user-approved Export to Excel button. Plan a
 - New tests added:
   - `ExcelHelperTest` (1 test): passed.
   - `StudentRecordViewModelTest` (6 tests covering dropdown filter count, summary phrasing, Clear filters behavior, empty-state copy, and suggested export filename): all 6 passed.
-  - `StudentRepositoryTest` (2 tests verifying unpaged export query returns all matching rows across pages and matches filtered results): written, waiting on XAMPP MySQL to run.
-- Non-database test suite (`mvnw.cmd clean test -Dtest=!*RepositoryTest,!RequirementServiceTest`): 61 tests run, 0 failures, 0 errors.
-- Temporary screen test (deleted after review) rendered Student Records at 1116×700 (the space left beside the 250 px sidebar on a 1366×768 laptop) in 4 states: default, filters open, filtered empty, and failed load. Confirmed equal-width filter dropdowns, no cut-off headings, and no sideways scroll (`TABLE_WIDTH=1050.0`, `TOTAL_COL_WIDTH=1048.0`).
-- AI-slop check: checked by eye against `impeccable` craft-floor rules on all 4 captured states. Passed.
+  - `StudentRepositoryTest` (2 tests) passed on local XAMPP. The export query returns all matching rows across pages and orders same-day enrollments consistently with the table.
+- Full suite (`mvnw.cmd clean test` with local XAMPP) passed all 113 tests.
+- Temporary JavaFX checks rendered the default, filters-open, filtered-empty and failed-load states at 1116×700, the content area on a 1366×768 laptop. A read-only follow-up against local XAMPP verified search, paging, Clear filters, Refresh, and that all ten columns fit. The updated footer was reviewed with a synthetic example row.
+- The rendered screen passed the `impeccable` visual check.
+- Standards and ticket reviews led to fixes for the export's school year and audit handling, overlapping searches, and the result range in the footer.
 
 ## To check in the running app
 
-- Start MySQL in XAMPP and run `mvnw.cmd clean test` (including `StudentRepositoryTest`).
 - Open Student Records in the full window at laptop size (1366×768) and check the default view, expanded **Filters** panel, `on` count badge, summary line, **Clear filters**, paging, and `Unassigned` cells.
 - Click **Export to Excel**, open the saved `.xlsx` file to confirm all matching rows across pages appear cleanly, and check **Audit Trail** for the `EXPORT` entry under `Student Records`.
 - Stop MySQL in XAMPP and verify the failed-load box, red error pop-up, and recovery via **Refresh** after restarting MySQL.
 
 ## Data contract
 
-No database tables or columns changed. Existing `StudentRepository` count and paged list methods kept their inputs and outputs. Added `StudentRepository.getAllStudentRecords` for unpaged export, and `StudentService.exportRecords` logs `AuditAction.EXPORT` under `AuditModule.STUDENT_RECORDS`. Screen affected: Student Records.
+The existing database schema supports this change. The count, page, and unpaged export queries read enrolled records for the supplied school year and filters. `StudentService.exportRecords` inserts an entry in `audit_log` with the initiating user ID, Export action, Student Records module, and workbook filename. The save and audit outcomes are reported separately if the audit insert fails after saving the file.

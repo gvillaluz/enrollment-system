@@ -46,7 +46,7 @@ class StudentRepositoryTest {
         schoolYearId = insertRow("INSERT INTO school_year (start_year, end_year, status) VALUES (1990, 1991, 'Inactive')");
         trackId = insertRow("INSERT INTO shs_track (track_code, track_description, is_archived) VALUES ('TST', 'Test Track', 0)");
         strandId = insertRow("INSERT INTO shs_strand (strand_code, strand_description, shs_track_id, is_archived) VALUES ('TSTS', 'Test Strand', " + trackId + ", 0)");
-        userId = insertRow("INSERT INTO users (last_name, first_name, middle_name, username, password, role, status) VALUES ('Tester', 'Tina', 'T', 'test_records_user', 'not-a-real-hash', 'Admin', 'Active')");
+        userId = insertRow("INSERT INTO users (last_name, first_name, middle_name, username, password, role, status) VALUES ('Tester', 'Tina', 'T', 'test_recs', 'not-a-real-hash', 'Admin', 'Active')");
     }
 
     @AfterEach
@@ -75,6 +75,10 @@ class StudentRepositoryTest {
 
         assertEquals(16, firstPage.size());
         assertEquals(18, allRows.size());
+        assertEquals("999000000018", firstPage.getFirst().getLrn());
+        assertEquals("999000000003", firstPage.getLast().getLrn());
+        assertEquals("999000000018", allRows.getFirst().getLrn());
+        assertEquals("999000000001", allRows.getLast().getLrn());
     }
 
     @Test
