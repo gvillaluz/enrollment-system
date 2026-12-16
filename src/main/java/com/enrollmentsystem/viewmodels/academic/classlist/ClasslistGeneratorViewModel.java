@@ -23,6 +23,9 @@ public class ClasslistGeneratorViewModel {
     private final BooleanProperty loadFailed = new SimpleBooleanProperty(false);
     private final BooleanProperty noSections = new SimpleBooleanProperty(false);
     private final StringProperty schoolYear = new SimpleStringProperty();
+    private final StringProperty summary = new SimpleStringProperty("");
+    // The section of the list on screen. The dropdown may have changed since it was shown.
+    private final StringProperty loadedSectionName = new SimpleStringProperty();
 
     private final ObservableList<ClasslistRecordViewModel> classlist = FXCollections.observableArrayList();
     private final ObservableList<SectionDTO> sections = FXCollections.observableArrayList();
@@ -41,6 +44,8 @@ public class ClasslistGeneratorViewModel {
     public BooleanProperty loadFailedProperty() { return loadFailed; }
     public BooleanProperty noSectionsProperty() { return noSections; }
     public StringProperty schoolYearProperty() { return schoolYear; }
+    public StringProperty summaryProperty() { return summary; }
+    public StringProperty loadedSectionNameProperty() { return loadedSectionName; }
 
     public ObservableList<ClasslistRecordViewModel> getClasslist() { return classlist; }
     public ObservableList<SectionDTO> getSections() { return sections; }
@@ -58,9 +63,9 @@ public class ClasslistGeneratorViewModel {
         isLoading.set(true);
         loadFailed.set(false);
 
-        // Only the export uses it. If the database is down, the section check below reports it
+        // The page heading and the export use it. If the database is down, the section check below reports it
         _service.getActiveSchoolYear()
-                .thenAccept(this.schoolYear::set);
+                .thenAccept(year -> Platform.runLater(() -> schoolYear.set(year)));
 
         _service.checkSectionsExists()
                 .thenCompose(exists -> {
@@ -85,6 +90,7 @@ public class ClasslistGeneratorViewModel {
     private void showLoadFailed() {
         // The table only shows its message when it has no rows
         classlist.clear();
+        summary.set("");
         noSections.set(false);
         loadFailed.set(true);
         isLoading.set(false);
@@ -97,12 +103,17 @@ public class ClasslistGeneratorViewModel {
         isLoading.set(true);
         loadFailed.set(false);
 
+        // The line names the section that was loaded, even if the dropdown changes later
+        String shownSectionName = sectionName.get();
+
         return _service.getClasslistRecords(gradeLevel.get(), sectionId.get())
                 .thenApply(classlistRecordDTOS -> {
                     Platform.runLater(() -> {
                         classlist.setAll(classlistRecordDTOS.stream()
                                 .map(ClasslistRecordViewModel::new)
                                 .toList());
+                        this.loadedSectionName.set(shownSectionName);
+                        summary.set(summaryFor(shownSectionName, classlist.size()));
 
                         // An older load may have failed while this one was running
                         loadFailed.set(false);
@@ -121,11 +132,23 @@ public class ClasslistGeneratorViewModel {
         gradeLevel.set(0);
         sectionId.set(0);
         classlist.clear();
+        summary.set("");
 
         // Keep the failed message while the sections still haven't loaded
         if (!sections.isEmpty()) {
             loadFailed.set(false);
         }
+    }
+
+    public static String summaryFor(String sectionName, int studentCount) {
+        if (studentCount == 1) {
+            return sectionName + " · 1 student";
+        }
+        return sectionName + " · " + studentCount + " students";
+    }
+
+    public String getSuggestedExportFileName() {
+        return loadedSectionName.get() + " - " + schoolYear.get() + ".xlsx";
     }
 
     public CompletableFuture<Boolean> exportClasslist(File file) {
@@ -146,6 +169,6 @@ public class ClasslistGeneratorViewModel {
                         .thenComparing(ClasslistRecordDTO::getLastName))
                 .toList();
 
-        return _service.exportRecord(dtos, file, sectionName.get(), schoolYear.get());
+        return _service.exportRecord(dtos, file, loadedSectionName.get(), schoolYear.get());
     }
 }
