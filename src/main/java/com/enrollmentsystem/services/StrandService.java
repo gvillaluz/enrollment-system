@@ -56,16 +56,26 @@ public class StrandService extends BaseService {
             try (Connection conn = DatabaseConnection.getConnection()) {
                 Strand existingStrand = _repo.findStrandByCode(conn, strand.getStrandCode());
 
-                if (existingStrand != null) {
-                    if (!existingStrand.isArchived()) {
-                        throw new IllegalArgumentException("Strand code is already in use.");
-                    } else {
-                        return _repo.restoreAndUpdateStrand(conn, strand) != 0;
-                    }
+                if (existingStrand != null && !existingStrand.isArchived()) {
+                    throw new IllegalArgumentException("Strand code is already in use.");
                 }
 
                 if (_repo.existsByDescription(conn, strand.getStrandDescription(), -1)) {
                     throw new IllegalArgumentException("Strand description is already in use.");
+                }
+
+                if (existingStrand != null) {
+                    if (_repo.restoreAndUpdateStrand(conn, strand) == 0) return false;
+
+                    logActivity(
+                            conn,
+                            strand.getStrandCode(),
+                            AuditAction.RESTORE,
+                            AuditModule.STRAND_MANAGEMENT,
+                            "Restored strand: " + strand.getStrandCode()
+                    );
+
+                    return true;
                 }
 
                 _repo.addStrand(conn, strand);
@@ -130,7 +140,7 @@ public class StrandService extends BaseService {
         });
     }
 
-    public CompletableFuture<Boolean> deleteStrand(int strandId) {
+    public CompletableFuture<Boolean> deleteStrand(int strandId, String strandCode) {
         validateSession();
 
         if (strandId <= 0) return CompletableFuture.failedFuture(
@@ -143,8 +153,17 @@ public class StrandService extends BaseService {
 
         return CompletableFuture.supplyAsync(() -> {
             try (Connection conn = DatabaseConnection.getConnection()) {
-                int rowsAffected = _repo.deleteStrandById(conn, strandId);
-                return rowsAffected != 0;
+                if (_repo.deleteStrandById(conn, strandId) == 0) return false;
+
+                logActivity(
+                        conn,
+                        strandCode,
+                        AuditAction.ARCHIVE,
+                        AuditModule.STRAND_MANAGEMENT,
+                        "Archived strand: " + strandCode
+                );
+
+                return true;
             } catch (SQLException e) {
                 System.out.println(e.getMessage());
                 throw new RuntimeException("Failed to delete strand.");

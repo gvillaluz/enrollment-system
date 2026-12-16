@@ -56,16 +56,25 @@ public class TrackService extends BaseService {
             try (Connection conn = DatabaseConnection.getConnection()) {
                 Track existingTrack = _repo.findTrackByCode(conn, track.getTrackCode());
 
-                if (existingTrack != null) {
-                    if (!existingTrack.isArchived()) {
-                        throw new IllegalArgumentException("Track code is already in use.");
-                    } else {
-                        return _repo.restoreAndUpdateTrack(conn, track) != 0;
-                    }
-                }
+                if (existingTrack != null && !existingTrack.isArchived())
+                    throw new IllegalArgumentException("Track code is already in use.");
 
                 if (_repo.existsByDescription(conn, track.getTrackDescription(), -1))
                     throw new IllegalArgumentException("Track description is already in use.");
+
+                if (existingTrack != null) {
+                    if (_repo.restoreAndUpdateTrack(conn, track) == 0) return false;
+
+                    logActivity(
+                            conn,
+                            track.getTrackCode(),
+                            AuditAction.RESTORE,
+                            AuditModule.TRACK_MANAGEMENT,
+                            "Restored track: " + track.getTrackCode()
+                    );
+
+                    return true;
+                }
 
                 _repo.addTrack(conn, track);
 
@@ -127,7 +136,7 @@ public class TrackService extends BaseService {
         });
     }
 
-    public CompletableFuture<Boolean> deleteTrack(int trackId) {
+    public CompletableFuture<Boolean> deleteTrack(int trackId, String trackCode) {
         if (trackId <= 0) return CompletableFuture.failedFuture(
                 new IllegalArgumentException("Invalid track.")
         );
@@ -138,8 +147,17 @@ public class TrackService extends BaseService {
 
         return CompletableFuture.supplyAsync(() -> {
             try (Connection conn = DatabaseConnection.getConnection()) {
-                int rowsAffected = _repo.deleteTrackById(conn, trackId);
-                return rowsAffected != 0;
+                if (_repo.deleteTrackById(conn, trackId) == 0) return false;
+
+                logActivity(
+                        conn,
+                        trackCode,
+                        AuditAction.ARCHIVE,
+                        AuditModule.TRACK_MANAGEMENT,
+                        "Archived track: " + trackCode
+                );
+
+                return true;
             } catch (SQLException e) {
                 System.out.println(e.getMessage());
                 throw new RuntimeException("Failed to delete track.");

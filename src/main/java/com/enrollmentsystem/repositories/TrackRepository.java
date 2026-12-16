@@ -41,7 +41,7 @@ public class TrackRepository {
         String query = "SELECT COUNT(*) FROM shs_track " +
                         "WHERE track_description = ? " +
                         "AND is_archived = 0 " +
-                        "AND shs_track_id = ?";
+                        "AND shs_track_id != ?";
 
         try (PreparedStatement statement = conn.prepareStatement(query)) {
             statement.setString(1, description);

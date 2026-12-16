@@ -86,7 +86,7 @@ public class StrandFormViewModel {
             return _service.createStrand(strandDTO)
                     .thenApply(success -> {
                         if (success && onSaveSuccess != null) {
-                            onSaveSuccess.run();
+                            Platform.runLater(onSaveSuccess);
                         }
                         return success;
                     });
@@ -109,7 +109,7 @@ public class StrandFormViewModel {
             return _service.updateStrand(strandDTO)
                     .thenApply(success -> {
                         if (success && onSaveSuccess != null) {
-                            onSaveSuccess.run();
+                            Platform.runLater(onSaveSuccess);
                         }
                         return success;
                     });
