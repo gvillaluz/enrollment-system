@@ -1,6 +1,6 @@
 # Run Batch Sectioning bug fixes (2026-12-17)
 
-Ticket: #58 (part of #44). Plan approved. **Implemented and automated checks passed. The check in the running app is not done yet.**
+Ticket: #58 (part of #44). Plan approved. **Done: automated checks and the live check on the real screen passed.**
 
 ## What was done
 
@@ -17,19 +17,21 @@ Ticket: #58 (part of #44). Plan approved. **Implemented and automated checks pas
   - `savingASectionGivesBothSemestersOfAStudentTheSameSection`: with the save limited to the first semester on purpose, it failed on its own check (second semester had no section).
 - New screen-logic tests, in `BatchSectioningViewModelTest`: 24 refused; 25 and 40 accepted; 41 refused. Each of four deliberate breaks (25 refused, 40 refused, no lower limit, no upper limit) failed on its own check.
 
-## Not checked in the running app
+## Checked on the real screen
 
-The ticket asks for a check in the running app. It was not done:
+Checked on 2026-12-17 against the local XAMPP `enrollment_db`, with approval for a real run. A temporary screen test (deleted afterwards) opened the real Run Batch Sectioning screen as an existing Admin account (no password used), typed 24 and then 25 and pressed Run and Proceed. It was not the full app window or the login screen, which were not tried.
 
-- Entering 25 passes the check and starts a real sectioning run. That deletes and recreates the sections of the open school year in the local `enrollment_db`. The approval given was only for trying 24 and 25 without a real run, which cannot be done for 25.
-- Needs the Admin login, which only the user has.
-
-To check: log in as Admin, open Run Batch Sectioning, enter 24 and see "Invalid Target Capacity (25-40)." Then (on a local database you accept being re-sectioned) enter 25, run it, and open Classlist Generator for a student enrolled in both semesters: that student must be in one section only.
+- **24:** the screen showed "Invalid Target Capacity (25-40)." and the database did not change.
+- **25:** accepted, and the run finished with "Finalized by ... for S.Y. 2025-2026".
+- **Sections for the open school year (S.Y. 2025-2026):** 53 before, 79 after. 79 was worked out by hand before the run: 1,818 students counted once, split by strand and grade at 25 per section, with a leftover of 10 or more getting its own section.
+- **Student enrolled in both semesters (1 in the local data):** before, one of the two enrollments had no section. After, both have the same section.
+- **Enrollments without a section:** 1 before, 0 after. Section sizes after: 22 to 28 students.
+- **Audit Trail:** one new row (log 428, Run Batch Sectioning, S.Y. 2025-2026) made by the check. The sections of S.Y. 2025-2026 in the local database are now the new ones: new ids, all rooms "TBA" as before (none had been changed by hand).
 
 ## Limits
 
 - Tests cover the student list and the saving. The step that works out how many sections to make runs inside the service and saves permanently, so it has no automated test.
-- The class size tests call `isValidClassSize` directly. Nothing automated proves the screen uses it, so putting the old check back inside `activateSectioning` would not fail a test. Check by entering 24 and 25 in the running app.
+- The class size tests call `isValidClassSize` directly. Nothing automated proves the screen uses it, so putting the old check back inside `activateSectioning` would not fail a test. The live check above (24 refused, 25 accepted) covers it once.
 - When a student has two enrollments in the same school year with a different strand or grade, they are treated as two students and may land in two sections.
 
 ## Data contract
