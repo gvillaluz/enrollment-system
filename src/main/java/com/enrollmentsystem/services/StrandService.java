@@ -56,26 +56,26 @@ public class StrandService extends BaseService {
             try (Connection conn = DatabaseConnection.getConnection()) {
                 Strand existingStrand = _repo.findStrandByCode(conn, strand.getStrandCode());
 
-                if (existingStrand != null) {
-                    if (!existingStrand.isArchived()) {
-                        throw new IllegalArgumentException("Strand code is already in use.");
-                    } else {
-                        if (_repo.restoreAndUpdateStrand(conn, strand) == 0) return false;
-
-                        logActivity(
-                                conn,
-                                strand.getStrandCode(),
-                                AuditAction.RESTORE,
-                                AuditModule.STRAND_MANAGEMENT,
-                                "Restored strand: " + strand.getStrandCode()
-                        );
-
-                        return true;
-                    }
+                if (existingStrand != null && !existingStrand.isArchived()) {
+                    throw new IllegalArgumentException("Strand code is already in use.");
                 }
 
                 if (_repo.existsByDescription(conn, strand.getStrandDescription(), -1)) {
                     throw new IllegalArgumentException("Strand description is already in use.");
+                }
+
+                if (existingStrand != null) {
+                    if (_repo.restoreAndUpdateStrand(conn, strand) == 0) return false;
+
+                    logActivity(
+                            conn,
+                            strand.getStrandCode(),
+                            AuditAction.RESTORE,
+                            AuditModule.STRAND_MANAGEMENT,
+                            "Restored strand: " + strand.getStrandCode()
+                    );
+
+                    return true;
                 }
 
                 _repo.addStrand(conn, strand);

@@ -20,7 +20,7 @@ Ticket: #60 (part of #44). Plan approved. **Implemented and checked by automated
   - `StrandRepositoryTest.restoringAStrandSavesTheNewlyChosenTrack`: expected the second track's id, got the first.
 - Screen thread: read every update after background work in both management view models, both form view models and the four controllers. No update off the screen thread remains in these files.
 - A temporary screen test opened both screens with no database connection: spinner stopped, the message in the table, no rows, one red pop-up each. It was deleted afterwards.
-- Code review (standards and spec): no fault found that needed a change.
+- Code review (standards and spec): one gap fixed. Adding back an archived track or strand now runs the duplicate-description check first, so it cannot reuse a description another active record has. Covered by the same `existsByDescription` tests; the service step itself is not tested, because a service test would save rows that cannot be rolled back.
 
 ## Not yet checked in the running app
 
@@ -51,7 +51,6 @@ No tables or columns changed.
 
 ## Found, not fixed
 
-- Adding back an archived track or strand skips the duplicate-description check, so it can reuse a description another active record has.
 - The Manage Strands screen title reads "SHS Tracks Record".
 - If the track dropdown in the Strand form fails to load, nothing is shown.
 - The `place-holder` style class has no CSS in `managestrands.css`.
