@@ -1,6 +1,6 @@
 # Student Records new look (layout C) and Export to Excel (2026-12-16)
 
-Ticket #55, part of #44, includes the approved Export to Excel button. The automated and live export checks passed. The user's visual approval is pending.
+Ticket #55, part of #44, includes the approved Export to Excel button. The automated and live export checks passed. The user approved the layout after reviewing it in the running app.
 
 ## What was done
 
