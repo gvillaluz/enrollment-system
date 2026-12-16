@@ -212,10 +212,23 @@ public class StrandManagementController {
         Label emptyLabel = new Label("No records found.");
         emptyLabel.getStyleClass().add("place-holder");
 
+        String failedMessage = "Couldn't load the list. Press Refresh to try again.";
+        Label failedLabel = new Label(failedMessage);
+        failedLabel.getStyleClass().add("place-holder");
+
+        viewModel.loadFailedProperty().addListener((obs, wasFailed, isNowFailed) -> {
+            // No scene means the user has already left this screen
+            if (isNowFailed && strandTable.getScene() != null) {
+                NotificationHelper.showToast(strandTable.getScene().getWindow(), failedMessage, "error");
+            }
+        });
+
         strandTable.placeholderProperty().bind(
                 Bindings.when(viewModel.loadingProperty())
                         .then((Node) progressIndicator)
-                        .otherwise((Node) emptyLabel)
+                        .otherwise(Bindings.when(viewModel.loadFailedProperty())
+                                .then((Node) failedLabel)
+                                .otherwise((Node) emptyLabel))
         );
     }
 

@@ -10,9 +10,11 @@ import javafx.animation.Animation;
 import javafx.animation.Interpolator;
 import javafx.animation.RotateTransition;
 import javafx.application.Platform;
+import javafx.beans.binding.Bindings;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
@@ -45,6 +47,7 @@ public class TrackManagementController {
         setupTable();
         setupActionColumn();
         setupRefreshButton();
+        setupLoadingState();
 
         viewModel.loadTracks();
     }
@@ -198,6 +201,34 @@ public class TrackManagementController {
                         "are you sure you want to delete this record?",
                         onConfirmDelete
                 )
+        );
+    }
+
+    private void setupLoadingState() {
+        ProgressIndicator progressIndicator = new ProgressIndicator();
+        progressIndicator.setMaxSize(50, 50);
+        progressIndicator.getStyleClass().add("progress-indicator");
+
+        Label emptyLabel = new Label("No records found.");
+        emptyLabel.getStyleClass().add("place-holder");
+
+        String failedMessage = "Couldn't load the list. Press Refresh to try again.";
+        Label failedLabel = new Label(failedMessage);
+        failedLabel.getStyleClass().add("place-holder");
+
+        viewModel.loadFailedProperty().addListener((obs, wasFailed, isNowFailed) -> {
+            // No scene means the user has already left this screen
+            if (isNowFailed && trackTable.getScene() != null) {
+                NotificationHelper.showToast(trackTable.getScene().getWindow(), failedMessage, "error");
+            }
+        });
+
+        trackTable.placeholderProperty().bind(
+                Bindings.when(viewModel.loadingProperty())
+                        .then((Node) progressIndicator)
+                        .otherwise(Bindings.when(viewModel.loadFailedProperty())
+                                .then((Node) failedLabel)
+                                .otherwise((Node) emptyLabel))
         );
     }
 

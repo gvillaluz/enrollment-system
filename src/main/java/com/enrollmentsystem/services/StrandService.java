@@ -60,7 +60,17 @@ public class StrandService extends BaseService {
                     if (!existingStrand.isArchived()) {
                         throw new IllegalArgumentException("Strand code is already in use.");
                     } else {
-                        return _repo.restoreAndUpdateStrand(conn, strand) != 0;
+                        if (_repo.restoreAndUpdateStrand(conn, strand) == 0) return false;
+
+                        logActivity(
+                                conn,
+                                strand.getStrandCode(),
+                                AuditAction.RESTORE,
+                                AuditModule.STRAND_MANAGEMENT,
+                                "Restored strand: " + strand.getStrandCode()
+                        );
+
+                        return true;
                     }
                 }
 
@@ -130,7 +140,7 @@ public class StrandService extends BaseService {
         });
     }
 
-    public CompletableFuture<Boolean> deleteStrand(int strandId) {
+    public CompletableFuture<Boolean> deleteStrand(int strandId, String strandCode) {
         validateSession();
 
         if (strandId <= 0) return CompletableFuture.failedFuture(
@@ -143,8 +153,17 @@ public class StrandService extends BaseService {
 
         return CompletableFuture.supplyAsync(() -> {
             try (Connection conn = DatabaseConnection.getConnection()) {
-                int rowsAffected = _repo.deleteStrandById(conn, strandId);
-                return rowsAffected != 0;
+                if (_repo.deleteStrandById(conn, strandId) == 0) return false;
+
+                logActivity(
+                        conn,
+                        strandCode,
+                        AuditAction.ARCHIVE,
+                        AuditModule.STRAND_MANAGEMENT,
+                        "Archived strand: " + strandCode
+                );
+
+                return true;
             } catch (SQLException e) {
                 System.out.println(e.getMessage());
                 throw new RuntimeException("Failed to delete strand.");

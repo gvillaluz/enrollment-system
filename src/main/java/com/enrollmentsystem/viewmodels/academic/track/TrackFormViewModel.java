@@ -4,6 +4,7 @@ import com.enrollmentsystem.config.AppContext;
 import com.enrollmentsystem.dtos.TrackDTO;
 import com.enrollmentsystem.services.TrackService;
 import com.enrollmentsystem.utils.ValidationHelper;
+import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 
@@ -51,7 +52,7 @@ public class TrackFormViewModel {
             return _service.createTrack(trackDTO)
                     .thenApply(success -> {
                         if (success && onSaveSuccess != null) {
-                            onSaveSuccess.run();
+                            Platform.runLater(onSaveSuccess);
                         }
                         return success;
                     });
@@ -68,7 +69,7 @@ public class TrackFormViewModel {
             return _service.updateTrack(trackDTO)
                     .thenApply(success -> {
                         if (success && onSaveSuccess != null) {
-                            onSaveSuccess.run();
+                            Platform.runLater(onSaveSuccess);
                         }
                         return success;
                     });

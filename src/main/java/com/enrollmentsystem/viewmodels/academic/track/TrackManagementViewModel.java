@@ -16,12 +16,16 @@ public class TrackManagementViewModel {
     private final ObservableList<TrackViewModel> tracks = FXCollections.observableArrayList();
     private final BooleanProperty isLoading = new SimpleBooleanProperty(true);
 
+    private final BooleanProperty loadFailed = new SimpleBooleanProperty(false);
+
     public BooleanProperty loadingProperty() { return isLoading; }
+    public BooleanProperty loadFailedProperty() { return loadFailed; }
 
     public ObservableList<TrackViewModel> getTracks() { return tracks; }
 
     public void loadTracks() {
         isLoading.set(true);
+        loadFailed.set(false);
         _service.loadTracks()
                 .thenAccept(trackDTOS -> {
                     Platform.runLater(() -> {
@@ -34,12 +38,14 @@ public class TrackManagementViewModel {
                 })
                 .exceptionally(ex -> {
                     System.out.println("Error in loading tracks: " + ex.getMessage());
-                    Platform.runLater(() -> isLoading.set(false));
+                    Platform.runLater(() -> {
+                        tracks.clear();
+                        loadFailed.set(true);
+                        isLoading.set(false);
+                    });
                     return null;
                 });
     }
-
-
 
     public CompletableFuture<Boolean> deleteTrack(TrackViewModel track) {
         int trackId = track.trackIdProperty().get();
@@ -50,7 +56,7 @@ public class TrackManagementViewModel {
             );
         }
 
-        return _service.deleteTrack(trackId)
+        return _service.deleteTrack(trackId, track.trackCodeProperty().get())
                 .thenApply(success -> {
                     if (success) {
                         Platform.runLater(this::loadTracks);

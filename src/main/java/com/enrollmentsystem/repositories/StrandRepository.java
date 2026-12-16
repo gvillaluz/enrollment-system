@@ -88,12 +88,13 @@ public class StrandRepository {
 
     public int restoreAndUpdateStrand(Connection conn, Strand strand) throws SQLException {
         String query = "UPDATE shs_strand " +
-                        "SET strand_description = ?, is_archived = 0 " +
+                        "SET strand_description = ?, shs_track_id = ?, is_archived = 0 " +
                         "WHERE strand_code = ? AND is_archived = 1";
 
         try (PreparedStatement statement = conn.prepareStatement(query)) {
             statement.setString(1, strand.getStrandDescription());
-            statement.setString(2, strand.getStrandCode());
+            statement.setInt(2, strand.getTrackId());
+            statement.setString(3, strand.getStrandCode());
 
             return statement.executeUpdate();
         }

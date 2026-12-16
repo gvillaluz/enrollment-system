@@ -16,12 +16,16 @@ public class StrandManagementViewModel {
     private final ObservableList<StrandViewModel> strands = FXCollections.observableArrayList();
     private final BooleanProperty isLoading = new SimpleBooleanProperty(true);
 
+    private final BooleanProperty loadFailed = new SimpleBooleanProperty(false);
+
     public BooleanProperty loadingProperty() { return isLoading; }
+    public BooleanProperty loadFailedProperty() { return loadFailed; }
 
     public ObservableList<StrandViewModel> getStrands() { return strands; }
 
     public void loadStrands() {
         isLoading.set(true);
+        loadFailed.set(false);
         _service.loadStrands()
                 .thenAccept(strandDTOS -> {
                     Platform.runLater(() -> {
@@ -34,7 +38,11 @@ public class StrandManagementViewModel {
                 })
                 .exceptionally(ex -> {
                     System.out.println("Error to load strands: " + ex.getMessage());
-                    Platform.runLater(() -> isLoading.set(false));
+                    Platform.runLater(() -> {
+                        strands.clear();
+                        loadFailed.set(true);
+                        isLoading.set(false);
+                    });
                     return null;
                 });
     }
@@ -48,7 +56,7 @@ public class StrandManagementViewModel {
             );
         }
 
-        return _service.deleteStrand(strandId)
+        return _service.deleteStrand(strandId, strand.strandCodeProperty().get())
                 .thenApply(success -> {
                     if (success) {
                         Platform.runLater(this::loadStrands);
