@@ -112,7 +112,7 @@ public class SectionFormController {
         });
 
         viewModel.getStrands().addListener((ListChangeListener<StrandDTO>) c -> {
-            if (viewModel.originalSection != null) {
+            if (viewModel.getOriginalSection() != null) {
                 for (StrandDTO strand : strandDropdown.getItems()) {
                     if (strand.getStrandId() == viewModel.strandIdProperty().get()) {
                         strandDropdown.setValue(strand);
