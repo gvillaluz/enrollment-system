@@ -82,6 +82,30 @@ class BatchSectioningRepositoryTest {
         assertEquals(sectionId, sectionOf(secondSemester));
     }
 
+    // Maria's enrollment and Juan's Dropped enrollment are not part of Juan's Enrolled place, so they stay without a section.
+    @Test
+    void savingASectionLeavesOtherStudentsAndDroppedEnrollmentsAlone() throws SQLException {
+        int juan = insertEnrollment("TEST-0000000001", "1st");
+        int maria = insertEnrollment("TEST-0000000002", "1st");
+        int juanDropped = insertRow("INSERT INTO enrollments (student_lrn, sem_term, shs_track_id, shs_strand_id, school_year_id, grade_level, enrollment_status, date_enrolled, user_id) " +
+                "VALUES ('TEST-0000000001', '2nd', " + trackId + ", " + strandId + ", " + schoolYearId + ", 11, 'Dropped', '1990-06-01', " + userId + ")");
+        int sectionId = insertRow("INSERT INTO sections (name, school_year_id, shs_strand_id, room_assignment) VALUES ('TSTS 11-1', " + schoolYearId + ", " + strandId + ", 'TBA')");
+
+        BatchSectioningRepository repository = new BatchSectioningRepository();
+        List<BatchRecordDTO> students = repository.getAllEnrolledStudents(conn, schoolYearId);
+        for (BatchRecordDTO student : students) {
+            if (student.getLrn().equals("TEST-0000000001")) {
+                student.setSectionId(sectionId);
+            }
+        }
+        students.removeIf(student -> student.getLrn().equals("TEST-0000000002"));
+        repository.saveUpdatedRecords(conn, students);
+
+        assertEquals(sectionId, sectionOf(juan));
+        assertEquals(0, sectionOf(maria));
+        assertEquals(0, sectionOf(juanDropped));
+    }
+
     private int insertEnrollment(String lrn, String semester) throws SQLException {
         return insertRow("INSERT INTO enrollments (student_lrn, sem_term, shs_track_id, shs_strand_id, school_year_id, grade_level, enrollment_status, date_enrolled, user_id) " +
                 "VALUES ('" + lrn + "', '" + semester + "', " + trackId + ", " + strandId + ", " + schoolYearId + ", 11, 'Enrolled', '1990-06-01', " + userId + ")");

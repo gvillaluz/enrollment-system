@@ -10,8 +10,9 @@ Ticket: #58 (part of #44). Plan approved. **Implemented and automated checks pas
 
 ## Checks
 
-- `mvnw clean test`: 125 tests, no failures.
+- `mvnw clean test`: 126 tests, no failures.
 - New database tests (local `enrollment_db`, made-up rows rolled back), in `BatchSectioningRepositoryTest`:
+  - `savingASectionLeavesOtherStudentsAndDroppedEnrollmentsAlone`: another student's enrollment and a Dropped enrollment of the same student keep no section.
   - `theStudentListCountsAStudentEnrolledInBothSemestersOnce`: expected 2 (two students, three enrollments). With the old query it failed on its own check: expected 2, got 3. With the grouping removed on purpose it failed the same way.
   - `savingASectionGivesBothSemestersOfAStudentTheSameSection`: with the save limited to the first semester on purpose, it failed on its own check (second semester had no section).
 - New screen-logic tests, in `BatchSectioningViewModelTest`: 24 refused; 25 and 40 accepted; 41 refused. Each of four deliberate breaks (25 refused, 40 refused, no lower limit, no upper limit) failed on its own check.
@@ -28,6 +29,7 @@ To check: log in as Admin, open Run Batch Sectioning, enter 24 and see "Invalid 
 ## Limits
 
 - Tests cover the student list and the saving. The step that works out how many sections to make runs inside the service and saves permanently, so it has no automated test.
+- The class size tests call `isValidClassSize` directly. Nothing automated proves the screen uses it, so putting the old check back inside `activateSectioning` would not fail a test. Check by entering 24 and 25 in the running app.
 - When a student has two enrollments in the same school year with a different strand or grade, they are treated as two students and may land in two sections.
 
 ## Data contract
