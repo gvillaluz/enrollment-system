@@ -24,7 +24,7 @@ public class SectionFormController {
     @FXML private TextField nameField, roomField;
     @FXML private ComboBox<StrandDTO> strandDropdown;
 
-    private final SectionFormViewModel viewModel = new SectionFormViewModel();
+    final SectionFormViewModel viewModel = new SectionFormViewModel();
 
     @FXML
     public void initialize() {
@@ -76,6 +76,8 @@ public class SectionFormController {
     private void bindFields() {
         nameField.textProperty().bindBidirectional(viewModel.sectionNameProperty());
         roomField.textProperty().bindBidirectional(viewModel.roomAssignmentProperty());
+
+        strandDropdown.setItems(viewModel.getStrands());
 
         strandDropdown.setConverter(new StringConverter<StrandDTO>() {
             @Override

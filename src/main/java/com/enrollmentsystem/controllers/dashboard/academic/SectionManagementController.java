@@ -1,6 +1,7 @@
 package com.enrollmentsystem.controllers.dashboard.academic;
 
 import com.enrollmentsystem.App;
+import com.enrollmentsystem.utils.NotificationHelper;
 import com.enrollmentsystem.utils.ViewNavigator;
 import com.enrollmentsystem.viewmodels.academic.section.SectionManagementViewModel;
 import com.enrollmentsystem.viewmodels.academic.section.SectionViewModel;
@@ -139,10 +140,22 @@ public class SectionManagementController {
         Label emptyLabel = new Label("No sections found for this School Year. Please go to 'Run Batch Sectioning' to generate sections based on student enrollment.");
         emptyLabel.getStyleClass().add("place-holder");
 
+        Label failedLabel = new Label("Couldn't load the list. Press Refresh to try again.");
+        failedLabel.getStyleClass().add("place-holder");
+
+        viewModel.loadFailedProperty().addListener((obs, wasFailed, isNowFailed) -> {
+            // No scene means the user has already left this screen
+            if (isNowFailed && sectionsTable.getScene() != null) {
+                NotificationHelper.showToast(sectionsTable.getScene().getWindow(), failedLabel.getText(), "error");
+            }
+        });
+
         sectionsTable.placeholderProperty().bind(
                 Bindings.when(viewModel.loadingProperty())
                         .then((Node) progressIndicator)
-                        .otherwise((Node) emptyLabel)
+                        .otherwise(Bindings.when(viewModel.loadFailedProperty())
+                                .then((Node) failedLabel)
+                                .otherwise((Node) emptyLabel))
         );
     }
 

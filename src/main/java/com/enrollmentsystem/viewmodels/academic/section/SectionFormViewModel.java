@@ -105,8 +105,10 @@ public class SectionFormViewModel {
         String roomAssign = roomAssignment.get();
         int strandId = this.strandId.get();
 
-        return sectionName.equals(originalSection.sectionNameProperty().get()) &&
+        boolean nothingChanged = sectionName.equals(originalSection.sectionNameProperty().get()) &&
                 strandId == originalSection.strandIdProperty().get() &&
                 roomAssign.equals(originalSection.roomAssignmentProperty().get());
+
+        return !nothingChanged;
     }
 }
