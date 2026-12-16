@@ -52,6 +52,10 @@ public class BatchSectioningViewModel {
                 });
     }
 
+    public static boolean isValidClassSize(int classSize) {
+        return classSize >= 25 && classSize <= 40;
+    }
+
     public CompletableFuture<Boolean> activateSectioning() {
         System.out.println(maxCap.get());
 
@@ -69,7 +73,7 @@ public class BatchSectioningViewModel {
             );
         }
 
-        if (currentCap <= 25 || currentCap > 40) {
+        if (!isValidClassSize(currentCap)) {
             statusMessage.set("Invalid Target Capacity (25-40).");
             isProcessing.set(false);
             return CompletableFuture.failedFuture(

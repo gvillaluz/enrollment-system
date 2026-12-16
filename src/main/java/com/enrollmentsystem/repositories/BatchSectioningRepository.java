@@ -62,11 +62,16 @@ public class BatchSectioningRepository {
 
     public List<BatchRecordDTO> getAllEnrolledStudents(Connection conn, int schoolYearId) throws SQLException {
         List<BatchRecordDTO> records = new ArrayList<>();
-        String query = "SELECT e.*, " +
-                        "s.sex " +
+        // One row per student: a student enrolled in both semesters has two enrollments but one section.
+        // MIN() picks the first semester's enrollment id and semester for the row.
+        String query = "SELECT MIN(e.enrollment_id) AS enrollment_id, e.student_lrn, s.sex, e.school_year_id, " +
+                        "e.grade_level, MIN(e.sem_term) AS sem_term, e.shs_track_id, e.shs_strand_id, " +
+                        "MIN(e.section_id) AS section_id, e.enrollment_status " +
                         "FROM enrollments e " +
                         "LEFT JOIN student s ON e.student_lrn = s.student_lrn " +
-                        "WHERE school_year_id = ? AND enrollment_status = 'Enrolled'";
+                        "WHERE e.school_year_id = ? AND e.enrollment_status = 'Enrolled' " +
+                        "GROUP BY e.student_lrn, s.sex, e.school_year_id, e.grade_level, " +
+                        "e.shs_track_id, e.shs_strand_id, e.enrollment_status";
 
         try (PreparedStatement statement = conn.prepareStatement(query)) {
             statement.setInt(1, schoolYearId);
@@ -120,14 +125,19 @@ public class BatchSectioningRepository {
     }
 
     public void saveUpdatedRecords(Connection conn, List<BatchRecordDTO> recordDTOS) throws SQLException {
+        // Every Enrolled enrollment of the student in this school year, grade and strand gets the section.
         String query = "UPDATE enrollments " +
                         "SET section_id = ? " +
-                        "WHERE enrollment_id = ?";
+                        "WHERE student_lrn = ? AND school_year_id = ? AND grade_level = ? " +
+                        "AND shs_strand_id = ? AND enrollment_status = 'Enrolled'";
 
         try (PreparedStatement statement = conn.prepareStatement(query)) {
             for (BatchRecordDTO record : recordDTOS) {
                 statement.setInt(1, record.getSectionId());
-                statement.setInt(2, record.getEnrollmentId());
+                statement.setString(2, record.getLrn());
+                statement.setInt(3, record.getSchoolYearId());
+                statement.setInt(4, record.getGradeLevel());
+                statement.setInt(5, record.getStrandId());
 
                 statement.addBatch();
             }
