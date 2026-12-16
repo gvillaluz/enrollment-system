@@ -1,6 +1,6 @@
 # Classlist Generator new look (layout B)
 
-[Ticket #57](https://github.com/gvillaluz/enrollment-system/issues/57) is part of #44. Implementation and automated checks passed. The check in the running app and the user's look approval are still open.
+[Ticket #57](https://github.com/gvillaluz/enrollment-system/issues/57) is part of #44. The implementation, automated checks, look review, and the user's check in the running app passed.
 
 ## Changes
 
@@ -24,4 +24,4 @@
 
 ## Checks in the running app
 
-Not done yet: the agent had no screen control in this session. See the manual steps in the ticket's report.
+The user ran the app from the worktree build against local XAMPP MySQL, opened **Classlist Generator**, tried showing and exporting a classlist, and approved the look on December 17, 2026. The agent had no screen control, so the individual steps were checked by the user and were not recorded one by one.
