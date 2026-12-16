@@ -39,7 +39,7 @@
                         <ListView fx:id="noteList" VBox.vgrow="ALWAYS" />
                     </children>
                 </VBox>
-                <VBox fx:id="addContainer" maxWidth="300.0" minWidth="300.0" prefWidth="300.0" spacing="12.0" styleClass="notes-editor-pane">
+                <VBox maxWidth="300.0" minWidth="300.0" prefWidth="300.0" spacing="12.0" styleClass="notes-editor-pane">
                     <children>
                         <VBox styleClass="field">
                             <children>

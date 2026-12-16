@@ -5,6 +5,7 @@ import com.enrollmentsystem.utils.ViewNavigator;
 import com.enrollmentsystem.viewmodels.enrollment.requirements.NoteViewModel;
 import com.enrollmentsystem.viewmodels.enrollment.requirements.RequirementNoteViewModel;
 import javafx.application.Platform;
+import javafx.beans.InvalidationListener;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
@@ -25,13 +26,11 @@ public class RequirementNoteController {
     @FXML private Label titleLabel, lrnLabel, noteFieldLabel;
     @FXML private TextArea addNoteField;
     @FXML private ListView<NoteViewModel> noteList;
-    @FXML private Button clearBtn, addNote;
+    @FXML private Button addNote;
 
     private final RequirementNoteViewModel viewModel = new RequirementNoteViewModel();
     private final FontIcon addIcon = new FontIcon("fas-plus");
     private final FontIcon saveIcon = new FontIcon("fas-save");
-
-    private Consumer<Integer> onCloseCallback;
 
     @FXML
     public void initialize() {
@@ -58,10 +57,6 @@ public class RequirementNoteController {
 
     @FXML
     public void exitPopup(ActionEvent event) {
-        if (onCloseCallback != null) {
-            onCloseCallback.accept(viewModel.getUnresolvedCount());
-        }
-
         Button exitBtn = (Button) event.getSource();
         ViewNavigator.exitAddPopup(exitBtn);
     }
@@ -104,8 +99,10 @@ public class RequirementNoteController {
         }
     }
 
-    public void setOnCloseCallback(Consumer<Integer> onCloseCallback) {
-        this.onCloseCallback = onCloseCallback;
+    public void onOpenNoteCountChanged(Consumer<Integer> updateCount) {
+        viewModel.getNotes().addListener((InvalidationListener) notes ->
+                updateCount.accept(viewModel.getUnresolvedCount()));
+        updateCount.accept(viewModel.getUnresolvedCount());
     }
 
     private void setupList() {

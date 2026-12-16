@@ -472,12 +472,3 @@
     -fx-border-color: #C4520A;
     -fx-border-width: 2;
 }
-
-.field > .text-area.field-error {
-    -fx-border-color: #B42318;
-}
-
-.field > .text-area.field-error:focused {
-    -fx-border-color: #B42318;
-    -fx-border-width: 2;
-}

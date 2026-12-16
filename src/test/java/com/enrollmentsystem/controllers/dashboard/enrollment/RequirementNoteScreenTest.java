@@ -34,6 +34,7 @@ import org.testfx.framework.junit5.Start;
 import org.testfx.util.WaitForAsyncUtils;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -73,7 +74,7 @@ class RequirementNoteScreenTest {
 
     @AfterEach
     void closeAndSignOut(FxRobot robot) {
-        robot.interact(() -> robot.lookup("#addNote").query().getScene().getWindow().hide());
+        robot.interact(() -> popup.getScene().getWindow().hide());
         UserSession.logout();
     }
 
@@ -180,6 +181,20 @@ class RequirementNoteScreenTest {
 
         Region bar = robot.lookup(".notification-bar > .pane").queryAs(Region.class);
         assertEquals(Color.web("#C53434"), bar.getBackground().getFills().get(0).getFill(), "The message should be red");
+    }
+
+    @Test
+    void openNoteCountUpdatesWhenResolutionFinishesAfterClosing(FxRobot robot) {
+        NoteViewModel note = madeUpNote(1, "PSA copy is blurred.", false);
+        List<Integer> counts = new ArrayList<>();
+        robot.interact(() -> {
+            controller.setNotes(List.of(note), "999900001201", "Dela Cruz, Juan Santos");
+            controller.onOpenNoteCountChanged(counts::add);
+            popup.getScene().getWindow().hide();
+            note.resolvedProperty().set(true);
+        });
+
+        assertEquals(List.of(1, 0), counts);
     }
 
     private NoteViewModel madeUpNote(int id, String text, boolean resolved) {

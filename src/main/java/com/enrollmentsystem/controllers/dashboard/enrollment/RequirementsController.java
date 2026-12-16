@@ -72,10 +72,12 @@ public class RequirementsController {
         setupRefreshButton();
         setupLoadingState();
         viewModel.setOnError(this::showError);
+        viewModel.loadSchoolYear();
     }
 
     @FXML
     public void onRefresh(ActionEvent event) {
+        viewModel.loadSchoolYear();
         if (pagination.getCurrentPageIndex() == 0) {
             viewModel.loadChecklist(0);
         } else {
@@ -169,7 +171,7 @@ public class RequirementsController {
         header.getStyleClass().add("tick-col-header");
         header.setAlignment(Pos.CENTER);
 
-        column.setText("");
+        column.setText(code + ", " + documentName);
         column.setGraphic(header);
     }
 
@@ -275,7 +277,7 @@ public class RequirementsController {
 
             RequirementNoteController controller = loader.getController();
             controller.setNotes(notes, lrn, studentName);
-            controller.setOnCloseCallback(newCount -> {
+            controller.onOpenNoteCountChanged(newCount -> {
                 requirementsTable.getItems().stream()
                         .filter(n -> n.lrnProperty().get().equals(lrn))
                         .findFirst()

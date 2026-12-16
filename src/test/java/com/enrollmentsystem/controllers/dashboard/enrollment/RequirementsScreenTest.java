@@ -161,6 +161,7 @@ class RequirementsScreenTest {
 
     private void assertColumnHeader(TableView<RequirementsSummaryViewModel> table, int colIndex, String code, String fullName) {
         TableColumn<RequirementsSummaryViewModel, ?> column = table.getColumns().get(colIndex);
+        assertEquals(code + ", " + fullName, column.getText());
         Node graphic = column.getGraphic();
         assertNotNull(graphic, "Tick column " + code + " should have a two-line header graphic");
         Label codeLabel = (Label) graphic.lookup(".tick-col-code");
@@ -169,6 +170,7 @@ class RequirementsScreenTest {
         assertNotNull(nameLabel, "Missing name label for " + code);
         assertEquals(code, codeLabel.getText());
         assertEquals(fullName, nameLabel.getText());
+        assertTrue(nameLabel.getFont().getSize() < codeLabel.getFont().getSize());
     }
 
     // Redraws now, as the app does between two clicks, so no row is left half updated.

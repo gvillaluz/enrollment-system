@@ -1,4 +1,8 @@
 /* Requirements Checklist: only what is special to it. Shared styles live in shared/screen.css. */
+.toolbar .searchbar {
+    -fx-prompt-text-fill: #667085;
+}
+
 .toolbar .save-hint {
     -fx-font-size: 13px;
     -fx-text-fill: #475467;
@@ -25,9 +29,10 @@
     -fx-padding: 0 6 0 6;
 }
 
-.card .table-view .column-header.tick-column .label {
+.card .table-view .column-header.tick-column > .label {
     -fx-alignment: CENTER;
     -fx-padding: 0;
+    -fx-content-display: GRAPHIC_ONLY;
 }
 
 .card .table-view .table-cell.tick-column {
@@ -40,13 +45,13 @@
     -fx-spacing: 1;
 }
 
-.tick-col-code {
+.card .table-view .column-header.tick-column .tick-col-code {
     -fx-font-size: 12px;
     -fx-font-weight: bold;
     -fx-text-fill: #475467;
 }
 
-.tick-col-name {
+.card .table-view .column-header.tick-column .tick-col-name {
     -fx-font-size: 11px;
     -fx-font-weight: normal;
     -fx-text-fill: #667085;
