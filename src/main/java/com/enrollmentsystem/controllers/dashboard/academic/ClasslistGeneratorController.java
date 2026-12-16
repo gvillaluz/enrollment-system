@@ -102,7 +102,7 @@ public class ClasslistGeneratorController {
 
         FileChooser fileChooser = new FileChooser();
         fileChooser.setTitle("Save Classlist Record");
-        fileChooser.setInitialFileName(sectionDropdown.getValue().getSectionName() + " - " + viewModel.schoolYearProperty().get() + ".xlsx");
+        fileChooser.setInitialFileName(viewModel.getSuggestedExportFileName());
         FileChooser.ExtensionFilter extFilter = new FileChooser.ExtensionFilter(
                 "Excel Files (*.xlsx)",
                 "*.xlsx"
@@ -115,31 +115,19 @@ public class ClasslistGeneratorController {
         if (selectedFile != null) {
             scene.setCursor(Cursor.WAIT);
             viewModel.exportClasslist(selectedFile)
-                    .thenAccept(success -> {
-                        Platform.runLater(() -> {
-                            if (success) {
-                                NotificationHelper.showToast(
-                                        currentStage,
-                                        "Classlist exported successfully.",
-                                        "success"
-                                );
-                            } else {
-                                NotificationHelper.showToast(
-                                        currentStage,
-                                        "Failed to export classlist.",
-                                        "error"
-                                );
-                            }
-                            scene.setCursor(Cursor.DEFAULT);
-                        });
-                    })
-                    .exceptionally(ex -> {
-                        Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
-
-                        Platform.runLater(() -> {
-                            NotificationHelper.showToast(currentStage, cause.getMessage(), "error");
-                        });
+                    .thenRun(() -> Platform.runLater(() -> {
                         scene.setCursor(Cursor.DEFAULT);
+                        NotificationHelper.showToast(currentStage, "Classlist exported.", "success");
+                    }))
+                    .exceptionally(ex -> {
+                        Platform.runLater(() -> {
+                            scene.setCursor(Cursor.DEFAULT);
+                            NotificationHelper.showToast(
+                                    currentStage,
+                                    "Couldn't export the classlist. Try again. If it keeps failing, ask an Admin.",
+                                    "error"
+                            );
+                        });
                         return null;
                     });
         }

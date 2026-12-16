@@ -24,6 +24,8 @@ public class ClasslistGeneratorViewModel {
     private final BooleanProperty noSections = new SimpleBooleanProperty(false);
     private final StringProperty schoolYear = new SimpleStringProperty();
     private final StringProperty summary = new SimpleStringProperty("");
+    // The section of the list on screen. The dropdown may have changed since it was shown.
+    private final StringProperty loadedSectionName = new SimpleStringProperty();
 
     private final ObservableList<ClasslistRecordViewModel> classlist = FXCollections.observableArrayList();
     private final ObservableList<SectionDTO> sections = FXCollections.observableArrayList();
@@ -43,6 +45,7 @@ public class ClasslistGeneratorViewModel {
     public BooleanProperty noSectionsProperty() { return noSections; }
     public StringProperty schoolYearProperty() { return schoolYear; }
     public StringProperty summaryProperty() { return summary; }
+    public StringProperty loadedSectionNameProperty() { return loadedSectionName; }
 
     public ObservableList<ClasslistRecordViewModel> getClasslist() { return classlist; }
     public ObservableList<SectionDTO> getSections() { return sections; }
@@ -101,7 +104,7 @@ public class ClasslistGeneratorViewModel {
         loadFailed.set(false);
 
         // The line names the section that was loaded, even if the dropdown changes later
-        String loadedSectionName = sectionName.get();
+        String shownSectionName = sectionName.get();
 
         return _service.getClasslistRecords(gradeLevel.get(), sectionId.get())
                 .thenApply(classlistRecordDTOS -> {
@@ -109,7 +112,8 @@ public class ClasslistGeneratorViewModel {
                         classlist.setAll(classlistRecordDTOS.stream()
                                 .map(ClasslistRecordViewModel::new)
                                 .toList());
-                        summary.set(summaryFor(loadedSectionName, classlist.size()));
+                        this.loadedSectionName.set(shownSectionName);
+                        summary.set(summaryFor(shownSectionName, classlist.size()));
 
                         // An older load may have failed while this one was running
                         loadFailed.set(false);
@@ -143,6 +147,10 @@ public class ClasslistGeneratorViewModel {
         return sectionName + " · " + studentCount + " students";
     }
 
+    public String getSuggestedExportFileName() {
+        return loadedSectionName.get() + " - " + schoolYear.get() + ".xlsx";
+    }
+
     public CompletableFuture<Boolean> exportClasslist(File file) {
         List<ClasslistRecordDTO> dtos = classlist.stream()
                 .map(cl -> {
@@ -161,6 +169,6 @@ public class ClasslistGeneratorViewModel {
                         .thenComparing(ClasslistRecordDTO::getLastName))
                 .toList();
 
-        return _service.exportRecord(dtos, file, sectionName.get(), schoolYear.get());
+        return _service.exportRecord(dtos, file, loadedSectionName.get(), schoolYear.get());
     }
 }

@@ -134,6 +134,20 @@ class ClasslistScreenTest {
     }
 
     @Test
+    void exportFileNameUsesTheShownSectionNotTheDropdown(FxRobot robot) {
+        waitForTheDatabaseWork();
+        ClasslistGeneratorViewModel viewModel = controller.viewModel;
+        robot.interact(() -> {
+            viewModel.loadedSectionNameProperty().set("STEM 11-A");
+            viewModel.schoolYearProperty().set("S.Y. 2026-2027");
+            // The dropdown now holds nothing, as after picking another grade
+            robot.lookup("#sectionDropdown").queryComboBox().getSelectionModel().clearSelection();
+        });
+
+        assertEquals("STEM 11-A - S.Y. 2026-2027.xlsx", viewModel.getSuggestedExportFileName());
+    }
+
+    @Test
     void emptyTableAsksToChooseASection(FxRobot robot) {
         waitForTheDatabaseWork();
         robot.interact(() -> {
