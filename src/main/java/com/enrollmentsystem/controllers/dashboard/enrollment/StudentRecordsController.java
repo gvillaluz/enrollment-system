@@ -1,5 +1,6 @@
 package com.enrollmentsystem.controllers.dashboard.enrollment;
 
+import com.enrollmentsystem.controllers.shared.PageButtons;
 import com.enrollmentsystem.dtos.SectionDTO;
 import com.enrollmentsystem.dtos.StrandDTO;
 import com.enrollmentsystem.dtos.TrackDTO;
@@ -381,6 +382,7 @@ public class StudentRecordsController {
 
     private void setupPagination() {
         pagination.pageCountProperty().bind(viewModel.totalPagesProperty());
+        PageButtons.hideOnOnePage(pagination);
 
         pagination.setPageFactory(pageIndex -> {
             viewModel.loadStudentRecords(pageIndex);

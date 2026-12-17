@@ -26,29 +26,7 @@ public class UserService extends BaseService {
         _userRepo = userRepo;
     }
 
-    public CompletableFuture<Integer> getTotalCount() {
-        if (!UserSession.getInstance().isAdmin())
-            return CompletableFuture.failedFuture(
-                    new SecurityException("Unauthorized Access.")
-            );
-
-        return CompletableFuture.supplyAsync(() -> {
-           try (Connection conn = DatabaseConnection.getConnection()) {
-               var totalRows = _userRepo.countUsers(conn);
-
-               if (totalRows == null) {
-                   throw new IllegalArgumentException("Failed to get total rows");
-               }
-
-               return totalRows;
-           } catch (SQLException e) {
-               System.out.println(e.getMessage());
-               throw new RuntimeException("Failed to get row count.");
-           }
-        });
-    }
-
-    public CompletableFuture<List<UserDTO>> getUsers(int offset) {
+    public CompletableFuture<List<UserDTO>> getUsers() {
         if (!UserSession.getInstance().isAdmin())
             return CompletableFuture.failedFuture(
                     new SecurityException("Unauthorized Access.")
@@ -56,7 +34,7 @@ public class UserService extends BaseService {
 
         return CompletableFuture.supplyAsync(() -> {
             try (Connection conn = DatabaseConnection.getConnection()) {
-                return _userRepo.getAllUsers(conn, offset).stream()
+                return _userRepo.getAllUsers(conn).stream()
                         .map(UserMapper::toDTO)
                         .toList();
             } catch (SQLException e) {

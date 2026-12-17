@@ -1,6 +1,7 @@
 package com.enrollmentsystem.controllers.dashboard.enrollment;
 
 import com.enrollmentsystem.App;
+import com.enrollmentsystem.controllers.shared.PageButtons;
 import com.enrollmentsystem.utils.NotificationHelper;
 import com.enrollmentsystem.utils.ViewNavigator;
 import com.enrollmentsystem.viewmodels.enrollment.requirements.NoteViewModel;
@@ -263,6 +264,7 @@ public class RequirementsController {
 
     private void setupPagination() {
         pagination.pageCountProperty().bind(viewModel.totalPagesProperty());
+        PageButtons.hideOnOnePage(pagination);
 
         pagination.setPageFactory(pageIndex -> {
             viewModel.loadChecklist(pageIndex);

@@ -70,6 +70,13 @@
     -fx-page-information-visible: false;
 }
 
+/* The bar keeps its height (-1 is its own height) because "Showing 1–5 of 5" sits on it */
+.card .pagination.one-page .pagination-control {
+    -fx-min-height: 50;
+    -fx-pref-height: -1;
+    -fx-max-height: -1;
+}
+
 .card .table-view .table-cell.lrn-column,
 .card .table-view .table-cell.unassigned {
     -fx-text-fill: #475467;

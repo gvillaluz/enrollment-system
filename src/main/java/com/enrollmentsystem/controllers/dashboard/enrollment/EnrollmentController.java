@@ -1,6 +1,7 @@
     package com.enrollmentsystem.controllers.dashboard.enrollment;
 
     import com.enrollmentsystem.App;
+import com.enrollmentsystem.controllers.shared.PageButtons;
     import com.enrollmentsystem.controllers.base.BaseController;
     import com.enrollmentsystem.dtos.EnrollmentFormDTO;
     import com.enrollmentsystem.enums.EnrollmentStatus;
@@ -448,6 +449,7 @@
 
         private void setupPagination() {
             pagination.pageCountProperty().bind(viewModel.totalPagesProperty());
+            PageButtons.hideOnOnePage(pagination);
 
             pagination.setPageFactory(pageIndex -> {
                 viewModel.loadData(pageIndex);

@@ -1,5 +1,6 @@
 package com.enrollmentsystem.controllers.dashboard.admin;
 
+import com.enrollmentsystem.controllers.shared.PageButtons;
 import com.enrollmentsystem.enums.AuditAction;
 import com.enrollmentsystem.enums.AuditModule;
 import com.enrollmentsystem.utils.DateFormatter;
@@ -235,6 +236,7 @@ public class AuditController {
 
     private void setupPagination() {
         pagination.pageCountProperty().bind(viewModel.totalPagesProperty());
+        PageButtons.hideOnOnePage(pagination);
 
         pagination.setPageFactory(pageIndex -> {
             viewModel.loadAuditList(pageIndex);

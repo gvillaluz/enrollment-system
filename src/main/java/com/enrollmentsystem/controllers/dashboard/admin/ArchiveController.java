@@ -1,5 +1,6 @@
 package com.enrollmentsystem.controllers.dashboard.admin;
 
+import com.enrollmentsystem.controllers.shared.PageButtons;
 import com.enrollmentsystem.dtos.SchoolYearDTO;
 import com.enrollmentsystem.enums.EnrollmentStatus;
 import com.enrollmentsystem.enums.Semester;
@@ -425,6 +426,7 @@ public class ArchiveController {
 
     private void setupPagination() {
         pagination.pageCountProperty().bind(viewModel.totalPagesProperty());
+        PageButtons.hideOnOnePage(pagination);
 
         pagination.setPageFactory(pageIndex -> {
             viewModel.loadArchives(pageIndex);
