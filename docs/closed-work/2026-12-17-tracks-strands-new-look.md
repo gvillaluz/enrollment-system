@@ -1,6 +1,6 @@
 # Manage Tracks and Manage Strands new look
 
-[Ticket #62](https://github.com/gvillaluz/enrollment-system/issues/62) is part of #44. The implementation, automated checks and look review passed. The user's check in the running app is still to come.
+[Ticket #62](https://github.com/gvillaluz/enrollment-system/issues/62) is part of #44. The implementation, automated checks and look review passed. The in-app check also passed.
 
 ## Changes
 
@@ -31,7 +31,14 @@
 
 ## Checks in the running app
 
-To do by the user: Add, Edit, Archive and bring back (add the same code again) on both screens, picking tracks, and the failed message with MySQL stopped.
+Done by Claude on December 17, 2026, in the running app against local XAMPP `enrollment_db`, logged in as an Admin. Each step was confirmed in the database and the Audit Trail:
+
+- Manage Tracks: added track `ZTST`, edited its description, archived it with "…" → Archive (popup wording and red button as planned, "ZTST track archived."), and brought it back by adding `ZTST` again (logged as Restore).
+- Manage Strands: the picker showed All tracks 10, Acad 3, Tech-Pro 7. Picking Acad showed its 3 strands and "Acad · 3 strands". Added strand `ZTS1` under `ZTST` (the dropdown read "ZTST · Test track restored"); the picker kept Acad picked and added `ZTST 1`. Edited, archived (the picker went back to All tracks once `ZTST` had no strands) and brought it back.
+- The "…" menu opens under its button, lined up with its right edge. All four popups match the planned look.
+- Clean-up: `ZTS1` and `ZTST` were archived again, so both lists show what they showed before (2 tracks, 10 strands). Audit Trail entries 442 to 452 came from this check.
+- Not checked in the app: the failed-load message with MySQL stopped (covered by the screen tests).
+- The add and edit popups still say "Track successfully added." and similar, including when a code is brought back. That wording is unchanged by this ticket.
 
 ## Data contract
 
