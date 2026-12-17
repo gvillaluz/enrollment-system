@@ -15,6 +15,11 @@ Parked or deferred work. Each item needs its own plan and approval before it sta
 
 - **Table disappears after a search from a later page (found while checking #53).** On page 2 or later, searching for a name leaves only the page buttons; Refresh does not bring the table back, clearing the search does. It happened before #53 too. The page builder hands back the same table for every page, which is the likely cause (not proven). The Enrolled students list and Student Records build their pages the same way; they have not been tried.
 
+## Run Batch Sectioning
+
+- **Running again can skip the warning (found in #65).** The "Run batch sectioning again?" popup shows only when the screen found a last run in the Audit Trail. If that check fails or has not finished, or the open school year's years were changed after the run, the app deletes this year's sections without asking. Checking for existing sections instead would cover all three. Older than #65. Ticket #93.
+- **Students in an archived strand are skipped (found in #65).** The screen and popup say every enrolled student is placed, but a student whose strand is archived gets no section, and loses the one they had. No ticket yet.
+
 ## Dashboard
 
 - **Semester-to-semester comparison.** Compare the active school year's 1st semester with the previous school year's 1st semester, so a comparison made in the middle of the year is fair. For now the dashboard only labels which semesters the active year's numbers cover.
