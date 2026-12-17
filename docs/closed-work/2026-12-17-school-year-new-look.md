@@ -1,6 +1,6 @@
 # School Year Module new look
 
-[Ticket #64](https://github.com/gvillaluz/enrollment-system/issues/64) is part of #44. Plan approved. **Implemented; automated checks, look check and code review passed. The check in the running app is not done yet.**
+[Ticket #64](https://github.com/gvillaluz/enrollment-system/issues/64) is part of #44. Plan approved. The implementation, automated checks, look check, code review and in-app check passed.
 
 ## Changes
 
@@ -30,9 +30,21 @@ Two reviews ran: one against the coding rules, one against #64. Neither found a 
 - Fixed: an error message that could never show was removed, and two lines of this note were corrected. All 191 tests pass after the fix.
 - Left as they are: no gray line under the title, and the 14 px title on the rules card. Both follow the approved layout C.
 
+## Check in the running app
+
+Done by the user on December 18, 2026 in the local XAMPP `enrollment_db`. The user reported the check as done, with no problems. The steps given were:
+1. The list order, the count and the rules card.
+2. Clicking "Closed" does nothing.
+3. Opening 2026-2027 from its "…" menu.
+4. Putting 2025-2026 back as the open year.
+5. Edit, then Save without changes.
+6. Add with empty fields, then 2028/2029 and Cancel at the confirm popup.
+
+A read-only look at the database afterwards agrees: 2025-2026 is the only open year, and no 2028-2029 was added. Audit Trail rows made by this check: 466 (2026-2027 opened), 467 (2025-2026 opened) and 468 (2025-2026 saved without changes).
+
 ## Limits
 
-- No automatic test confirms an Add or opens a year in the database, because that would close the real open year. It is left for the in-app check.
+- No automatic test confirms an Add or opens a year in the database, because that would close the real open year. Opening a year was checked in the running app. Saving a new year was not: the in-app steps cancel at that popup.
 - Loading still shows the spinner, not gray placeholder rows. #77 covers those rows for the Enrolled students list only.
 - The messages after saving an Add or Edit, and the service's error messages, keep today's wording. The prototype shows newer words for some of them, such as "S.Y. 2027-2028 already exists."
 
