@@ -2,7 +2,6 @@ package com.enrollmentsystem.viewmodels.enrollment.batchsectioning;
 
 import com.enrollmentsystem.App;
 import com.enrollmentsystem.config.AppContext;
-import com.enrollmentsystem.controllers.dashboard.academic.SYActivationModalController;
 import com.enrollmentsystem.controllers.dashboard.enrollment.ReRunBatchController;
 import com.enrollmentsystem.models.UserSession;
 import com.enrollmentsystem.services.BatchSectioningService;

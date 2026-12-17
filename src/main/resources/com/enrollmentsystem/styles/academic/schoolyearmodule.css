@@ -1,50 +1,25 @@
-.main-vbox .title-label {
-    -fx-font-size: 1.375em;
+/* School Year Module: only the rules card beside the list. The rest is in shared/screen.css. */
+.help-card {
+    -fx-padding: 16;
+    -fx-spacing: 10;
+}
+
+.help-card .help-title {
+    -fx-font-size: 14px;
     -fx-font-weight: bold;
+    -fx-text-fill: #101828;
 }
 
-.main-vbox .add-row .add-container,
-.main-vbox .record-container {
-    -fx-background-color: #FAFAFA;
-    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.25), 5, 0, 0, 2);
+.help-card .help-point {
+    -fx-line-spacing: 3;
 }
 
-.main-vbox .add-row .add-container .add-title {
+.help-card .help-point Text {
+    -fx-font-size: 13px;
+    -fx-fill: #475467;
+}
+
+.help-card .help-point .help-name {
     -fx-font-weight: bold;
-    -fx-font-size: 1.375em;
-}
-
-.record-container .record-title {
-    -fx-font-size: 16;
-}
-
-.btn-action {
-    -fx-underline: true;
-    -fx-font-weight: bold;
-    -fx-font-size: 0.875em;
-    -fx-cursor: hand;
-}
-
-.status-link {
-    -fx-underline: true;
-    -fx-font-weight: bold;
-    -fx-cursor: hand;
-}
-
-.addBtn {
-    -fx-background-color: #6988AC;
-    -fx-text-fill: #FAFAFA;
-    -fx-font-weight: bold;
-    -fx-font-size: 14;
-    -fx-cursor: hand;
-    -fx-border-radius: 0;
-    -fx-background-radius: 0;
-}
-
-.place-holder {
-    -fx-font-size: 15;
-}
-
-.modal {
-    -fx-background-color: #FAFAFA;
+    -fx-fill: #101828;
 }
