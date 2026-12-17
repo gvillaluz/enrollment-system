@@ -1,6 +1,6 @@
 # Run Batch Sectioning new look
 
-[Ticket #65](https://github.com/gvillaluz/enrollment-system/issues/65) is part of #44. Plan approved. The implementation, automated checks, look review and one real run passed. Still open: the user's own check in the running app.
+[Ticket #65](https://github.com/gvillaluz/enrollment-system/issues/65) is part of #44. Plan approved. The implementation, automated checks, look review, code review, one real run and the in-app check passed.
 
 ## Changes
 
@@ -30,6 +30,10 @@ One approved run on December 17, 2026 in the local XAMPP `enrollment_db`. A temp
 - The popup, the success message and the new last-run line showed as planned, and the field was cleared.
 - Audit Trail: one new row (log 463) made by this check.
 
+## Check in the running app
+
+The user checked the screen in the running app and reported it done on December 18, 2026, with no problems raised. The steps given were: the layout and last-run line, class size 24 being refused, and Cancel on the Run again popup.
+
 ## Code review
 
 Two reviews ran on the change: one against the coding rules, one against #65. Neither found a rule violation or a missing requirement.
@@ -44,7 +48,7 @@ Two reviews ran on the change: one against the coding rules, one against #65. Ne
 
 ## Found, not fixed
 
-- If the last-run check fails, or has not finished when Run is pressed, the screen treats it as a first run and skips the popup, so this year's sections can be deleted without a warning. The same happens when an Admin changes the years of the open school year after a run, because the last run is looked up by the school year's words in the Audit Trail. Both are older than this ticket. In `backlog.md`.
+- If the last-run check fails, or has not finished when Run is pressed, the screen treats it as a first run and skips the popup, so this year's sections can be deleted without a warning. The same happens when an Admin changes the years of the open school year after a run, because the last run is looked up by the school year's words in the Audit Trail. Both are older than this ticket. Ticket [#93](https://github.com/gvillaluz/enrollment-system/issues/93).
 - The screen says every enrolled student is placed, but students whose strand is archived are skipped (`BatchSectioningRepository.getAllStrandIds` reads only strands that are not archived).
 
 ## Data contract

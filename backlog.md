@@ -17,7 +17,7 @@ Parked or deferred work. Each item needs its own plan and approval before it sta
 
 ## Run Batch Sectioning
 
-- **Running again can skip the warning (found in #65).** The "Run batch sectioning again?" popup shows only when the screen found a last run in the Audit Trail. If that check fails or has not finished, or the open school year's years were changed after the run, the app deletes this year's sections without asking. Checking for existing sections instead would cover all three. Older than #65. No ticket yet.
+- **Running again can skip the warning (found in #65).** The "Run batch sectioning again?" popup shows only when the screen found a last run in the Audit Trail. If that check fails or has not finished, or the open school year's years were changed after the run, the app deletes this year's sections without asking. Checking for existing sections instead would cover all three. Older than #65. Ticket #93.
 - **Students in an archived strand are skipped (found in #65).** The screen and popup say every enrolled student is placed, but a student whose strand is archived gets no section, and loses the one they had. No ticket yet.
 
 ## Dashboard
