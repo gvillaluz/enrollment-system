@@ -6,7 +6,7 @@
 .main-vbox .add-row .add-container,
 .main-vbox .record-container {
     -fx-background-color: #FAFAFA;
-    -fx-effect: drop-shadow(three-pass-box, rgba(0,0,0,0.25), 5, 0, 0, 2);
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.25), 5, 0, 0, 2);
 }
 
 .main-vbox .add-row .add-container .add-title {

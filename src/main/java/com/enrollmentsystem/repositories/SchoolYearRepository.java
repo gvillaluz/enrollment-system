@@ -75,6 +75,20 @@ public class SchoolYearRepository {
         }
     }
 
+    public boolean existsByStartYearForOtherSchoolYear(Connection conn, int startYear, int schoolYearId) throws SQLException {
+        String query = "SELECT COUNT(*) FROM school_year WHERE start_year = ? AND school_year_id <> ?";
+
+        try (PreparedStatement statement = conn.prepareStatement(query)) {
+            statement.setInt(1, startYear);
+            statement.setInt(2, schoolYearId);
+
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.next()) return rs.getInt(1) > 0;
+            }
+            return false;
+        }
+    }
+
     public SchoolYear getSchoolYearById(Connection conn, int schoolYearId) throws SQLException {
         String query = "SELECT * FROM school_year WHERE school_year_id = ?";
 

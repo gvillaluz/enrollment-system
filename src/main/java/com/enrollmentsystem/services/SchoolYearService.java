@@ -106,13 +106,18 @@ public class SchoolYearService extends BaseService {
                     new SecurityException("Unauthorized access.")
             );
 
+        if (dto.getEndYear() != dto.getStartYear() + 1)
+            return CompletableFuture.failedFuture(
+                    new IllegalArgumentException("End year must be exactly one year after start year.")
+            );
+
         String schoolYear = dto.getStartYear() + "-" + dto.getEndYear();
 
         return CompletableFuture.supplyAsync(() -> {
             try (Connection conn = DatabaseConnection.getConnection()) {
                 conn.setAutoCommit(false);
 
-                if (_syRepo.existsByStartYear(conn, dto.getStartYear())) {
+                if (_syRepo.existsByStartYearForOtherSchoolYear(conn, dto.getStartYear(), dto.getSchoolYearId())) {
                     throw new IllegalArgumentException("Start year already existing.");
                 }
 
