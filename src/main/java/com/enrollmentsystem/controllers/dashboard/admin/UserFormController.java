@@ -57,6 +57,12 @@ public class UserFormController {
         Stage currentStage = (Stage) modal.getScene().getWindow();
         Window mainDashboard = currentStage.getOwner();
 
+        if (formViewModel.originalUser != null && !formViewModel.hasChanges()) {
+            currentStage.close();
+            NotificationHelper.showToast(mainDashboard, "No changes detected.", "info");
+            return;
+        }
+
         String successMessage = formViewModel.originalUser != null ? "User successfully updated." : "User successfully added.";
         String errorMessage = formViewModel.originalUser != null ? "Failed to update user." : "Failed to add user.";
 

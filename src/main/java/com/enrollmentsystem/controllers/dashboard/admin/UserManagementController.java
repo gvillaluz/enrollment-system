@@ -50,6 +50,7 @@ public class UserManagementController {
     private void initialize() {
         setupTable();
         setupActionColumn();
+        setupLoadingState();
         setupPagination();
         setupRefreshButton();
     }
@@ -119,6 +120,7 @@ public class UserManagementController {
 
                 if (empty || status == null) {
                     setText(null);
+                    setOnMouseClicked(null);
                 } else {
                     setText(status.getStatus());
                     getStyleClass().add("btn-action");
@@ -302,18 +304,27 @@ public class UserManagementController {
                     });
         };
 
-        String title = user.statusProperty().get() == UserStatus.INACTIVE ? "Activate User Account?" : "Deactivate User Account?";
-
-        ViewNavigator.showConfirmModal(
-                (Stage) currentStage,
-                new ModalConfig(
-                        title,
-                        "Set " + user.usernameProperty().get() + " to Inactive? This will disable their login access.",
-                        onConfirmAction
-                )
-        );
+        ViewNavigator.showConfirmModal((Stage) currentStage, statusConfirmConfig(user, onConfirmAction));
 
         currentStage.getScene().setCursor(Cursor.DEFAULT);
+    }
+
+    static ModalConfig statusConfirmConfig(UserViewModel user, Runnable onConfirm) {
+        String username = user.usernameProperty().get();
+
+        if (user.statusProperty().get() == UserStatus.INACTIVE) {
+            return new ModalConfig(
+                    "Activate User Account?",
+                    "Set " + username + " to Active? They will be able to log in again.",
+                    onConfirm
+            );
+        }
+
+        return new ModalConfig(
+                "Deactivate User Account?",
+                "Set " + username + " to Inactive? This will disable their login access.",
+                onConfirm
+        );
     }
 
     private void setupLoadingState() {
@@ -324,10 +335,22 @@ public class UserManagementController {
         Label emptyLabel = new Label("No records found.");
         emptyLabel.getStyleClass().add("place-holder");
 
+        Label failedLabel = new Label("Couldn't load the list. Press Refresh to try again.");
+        failedLabel.getStyleClass().add("place-holder");
+
+        viewModel.loadFailedProperty().addListener((obs, wasFailed, isNowFailed) -> {
+            // No scene means the user has already left this screen
+            if (isNowFailed && userTable.getScene() != null) {
+                NotificationHelper.showToast(userTable.getScene().getWindow(), failedLabel.getText(), "error");
+            }
+        });
+
         userTable.placeholderProperty().bind(
                 Bindings.when(viewModel.loadingProperty())
                         .then((Node) progressIndicator)
-                        .otherwise((Node) emptyLabel)
+                        .otherwise(Bindings.when(viewModel.loadFailedProperty())
+                                .then((Node) failedLabel)
+                                .otherwise((Node) emptyLabel))
         );
 
         pagination.disableProperty().bind(viewModel.loadingProperty());
