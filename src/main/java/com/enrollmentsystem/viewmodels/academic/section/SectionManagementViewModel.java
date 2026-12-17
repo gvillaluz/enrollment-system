@@ -25,9 +25,11 @@ public class SectionManagementViewModel {
 
     // The line above the list, such as "HUMSS · 3 sections · 2 with room TBA" or "STEM · 1 section"
     public static String summaryFor(String shownName, List<SectionViewModel> shown) {
-        String summary = shownName + " · " + shown.size() + " sections";
+        String summary;
         if (shown.size() == 1) {
             summary = shownName + " · 1 section";
+        } else {
+            summary = shownName + " · " + shown.size() + " sections";
         }
 
         int tbaCount = 0;
