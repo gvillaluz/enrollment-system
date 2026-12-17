@@ -9,36 +9,23 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class UserRepository {
-    public Integer countUsers(Connection conn) throws SQLException {
-        String query = "SELECT COUNT(user_id) FROM users";
+    public List<User> getAllUsers(Connection conn) throws SQLException {
+        List<User> users = new ArrayList<>();
+        String query = "SELECT * FROM users";
 
         try (PreparedStatement statement = conn.prepareStatement(query);
              ResultSet rs = statement.executeQuery()) {
-            return rs.next() ? rs.getInt(1) : null;
-        }
-    }
+            while (rs.next()) {
+                var user = new User();
+                user.setId(rs.getInt("user_id"));
+                user.setLastName(rs.getString("last_name"));
+                user.setFirstName(rs.getString("first_name"));
+                user.setMiddleName(rs.getString("middle_name"));
+                user.setUsername(rs.getString("username"));
+                user.setRole(Role.fromString(rs.getString("role")));
+                user.setStatus(UserStatus.fromString(rs.getString("status")));
 
-    public List<User> getAllUsers(Connection conn, int offset) throws SQLException {
-        List<User> users = new ArrayList<>();
-        String query = "SELECT * FROM users LIMIT 15 OFFSET ?";
-
-        try (PreparedStatement statement = conn.prepareStatement(query)) {
-
-            statement.setInt(1, offset);
-
-            try (ResultSet rs = statement.executeQuery()) {
-                while (rs.next()) {
-                    var user = new User();
-                    user.setId(rs.getInt("user_id"));
-                    user.setLastName(rs.getString("last_name"));
-                    user.setFirstName(rs.getString("first_name"));
-                    user.setMiddleName(rs.getString("middle_name"));
-                    user.setUsername(rs.getString("username"));
-                    user.setRole(Role.fromString(rs.getString("role")));
-                    user.setStatus(UserStatus.fromString(rs.getString("status")));
-
-                    users.add(user);
-                }
+                users.add(user);
             }
         }
 

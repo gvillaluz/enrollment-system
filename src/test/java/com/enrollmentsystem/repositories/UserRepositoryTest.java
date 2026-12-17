@@ -1,5 +1,6 @@
 package com.enrollmentsystem.repositories;
 
+import com.enrollmentsystem.models.User;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -14,6 +15,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Properties;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -79,6 +81,21 @@ class UserRepositoryTest {
         int editedUserId = insertUser("madeup7732", "Active");
 
         assertTrue(repository.existsByUsername(conn, "madeup7731", editedUserId));
+    }
+
+    @Test
+    void loadsEveryUserNotJustTheFirstFifteen() throws SQLException {
+        for (int number = 1; number <= 16; number++) {
+            insertUser("madeup77" + number, "Active");
+        }
+
+        int found = 0;
+        for (User user : repository.getAllUsers(conn)) {
+            if (user.getUsername().startsWith("madeup77")) {
+                found++;
+            }
+        }
+        assertEquals(16, found);
     }
 
     private int insertUser(String username, String status) throws SQLException {

@@ -9,27 +9,33 @@ import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.HBox;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 import javafx.util.StringConverter;
-
+import org.kordamp.ikonli.javafx.FontIcon;
 
 public class UserFormController {
     @FXML private Label titleLabel;
-    @FXML private VBox modal;
-    @FXML private HBox passwordContainer;
-    @FXML private TextField lastNameField, firstNameField, middleNameField, usernameField, passwordField;
+    @FXML private BorderPane modal;
+    @FXML private VBox passwordContainer;
+    @FXML private TextField lastNameField, firstNameField, middleNameField, usernameField, passwordTextField;
+    @FXML private PasswordField passwordField;
+    @FXML private Button showPasswordBtn, saveBtn;
+    @FXML private FontIcon showPasswordIcon;
     @FXML private ComboBox<Role> roleField;
 
     private final UserFormViewModel formViewModel = new UserFormViewModel();
 
     @FXML
     public void initialize() {
+        Platform.runLater(() -> modal.requestFocus());
         bindFields();
     }
 
@@ -41,11 +47,29 @@ public class UserFormController {
         if (editUser == null) {
             passwordContainer.setVisible(true);
             passwordContainer.setManaged(true);
-            titleLabel.setText("Add New User");
+            titleLabel.setText("Add user");
+            saveBtn.setText("Add user");
         } else {
             passwordContainer.setVisible(false);
             passwordContainer.setManaged(false);
-            titleLabel.setText("Edit User");
+            titleLabel.setText("Edit user");
+            saveBtn.setText("Save");
+        }
+    }
+
+    // Swaps the dots for the plain password, and back. Both fields hold the same text.
+    @FXML
+    public void onShowPassword() {
+        boolean show = passwordField.isVisible();
+        passwordField.setVisible(!show);
+        passwordTextField.setVisible(show);
+
+        if (show) {
+            showPasswordBtn.setText("Hide");
+            showPasswordIcon.setIconLiteral("fas-eye-slash");
+        } else {
+            showPasswordBtn.setText("Show");
+            showPasswordIcon.setIconLiteral("fas-eye");
         }
     }
 
@@ -98,6 +122,7 @@ public class UserFormController {
         middleNameField.textProperty().bindBidirectional(formViewModel.middleNameProperty());
         usernameField.textProperty().bindBidirectional(formViewModel.usernameProperty());
         passwordField.textProperty().bindBidirectional(formViewModel.passwordProperty());
+        passwordTextField.textProperty().bindBidirectional(formViewModel.passwordProperty());
 
         roleField.valueProperty().bindBidirectional(formViewModel.roleProperty());
         roleField.setItems(FXCollections.observableArrayList(Role.values()));

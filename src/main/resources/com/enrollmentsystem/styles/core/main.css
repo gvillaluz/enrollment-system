@@ -206,6 +206,14 @@
     -fx-background-radius: 2;
 }
 
+/* Only one page: no page buttons and no gap where they were */
+.pagination.one-page .pagination-control {
+    visibility: hidden;
+    -fx-min-height: 0;
+    -fx-pref-height: 0;
+    -fx-max-height: 0;
+}
+
 .refresh-btn {
     -fx-background-color: transparent;
     -fx-border-color: #EF7707;

@@ -1,14 +1,12 @@
 package com.enrollmentsystem.viewmodels.admin.user;
 
 import com.enrollmentsystem.config.AppContext;
-import com.enrollmentsystem.dtos.UserDTO;
 import com.enrollmentsystem.enums.UserStatus;
 import com.enrollmentsystem.services.UserService;
 import javafx.application.Platform;
+import javafx.beans.Observable;
 import javafx.beans.property.BooleanProperty;
-import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleBooleanProperty;
-import javafx.beans.property.SimpleIntegerProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 
@@ -16,58 +14,66 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 public class UserManagementViewModel {
-    private final IntegerProperty totalPages = new SimpleIntegerProperty(1);
     private final BooleanProperty isLoading = new SimpleBooleanProperty(true);
     private final BooleanProperty loadFailed = new SimpleBooleanProperty(false);
 
-    private final int PAGE_LIMIT = 15;
-
     private final UserService _service = AppContext.getUserService();
-    private final ObservableList<UserViewModel> userList = FXCollections.observableArrayList();
+    // Also tells the screen when a user's status changes, so the inactive count stays right
+    private final ObservableList<UserViewModel> userList =
+            FXCollections.observableArrayList(user -> new Observable[]{user.statusProperty()});
 
-    public IntegerProperty totalPagesProperty() { return totalPages; }
     public BooleanProperty loadingProperty() { return isLoading; }
     public BooleanProperty loadFailedProperty() { return loadFailed; }
 
     public ObservableList<UserViewModel> getUserList() { return userList; }
 
-    public void loadUsers(int pageIndex) {
-        userList.clear();
+    // The line above the list, such as "Enrollment Staff · 5 users · 2 inactive" or "Admins · 1 user"
+    public static String summaryFor(String shownName, List<UserViewModel> shown) {
+        String summary;
+        if (shown.size() == 1) {
+            summary = shownName + " · 1 user";
+        } else {
+            summary = shownName + " · " + shown.size() + " users";
+        }
+
+        int inactiveCount = 0;
+        for (UserViewModel user : shown) {
+            if (user.statusProperty().get() == UserStatus.INACTIVE) {
+                inactiveCount++;
+            }
+        }
+        if (inactiveCount > 0) {
+            summary = summary + " · " + inactiveCount + " inactive";
+        }
+        return summary;
+    }
+
+    public void loadUsers() {
         isLoading.set(true);
         loadFailed.set(false);
 
-        int offset = pageIndex * PAGE_LIMIT;
+        _service.getUsers()
+                .thenAccept(userDTOS -> {
+                    Platform.runLater(() -> {
+                        userList.setAll(userDTOS.stream()
+                                .map(UserViewModel::new)
+                                .toList());
 
-        CompletableFuture<List<UserDTO>> listTask = _service.getUsers(offset);
-        CompletableFuture<Integer> countTask = _service.getTotalCount();
-
-        CompletableFuture.allOf(listTask, countTask).thenAccept(v -> {
-            List<UserDTO> userDTOS = listTask.join();
-            Integer totalRows = countTask.join();
-
-            Platform.runLater(() -> {
-                int pages = (int) Math.ceil((double) totalRows / PAGE_LIMIT);
-                totalPages.set(Math.max(pages, 1));
-
-                userList.setAll(
-                        userDTOS.stream().map(UserViewModel::new).toList()
-                );
-
-                // An older load may have failed while this one was running
-                loadFailed.set(false);
-                isLoading.set(false);
-            });
-        })
-        .exceptionally(ex -> {
-            System.out.println(ex.getMessage());
-            Platform.runLater(() -> {
-                // The table only shows its message when it has no rows
-                userList.clear();
-                loadFailed.set(true);
-                isLoading.set(false);
-            });
-            return null;
-        });
+                        // An older load may have failed while this one was running
+                        loadFailed.set(false);
+                        isLoading.set(false);
+                    });
+                })
+                .exceptionally(ex -> {
+                    System.out.println(ex.getMessage());
+                    Platform.runLater(() -> {
+                        // The table only shows its message when it has no rows
+                        userList.clear();
+                        loadFailed.set(true);
+                        isLoading.set(false);
+                    });
+                    return null;
+                });
     }
 
     public CompletableFuture<Boolean> updateUserStatus(int userId, UserStatus status) {

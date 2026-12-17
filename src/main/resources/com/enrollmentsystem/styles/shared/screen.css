@@ -278,6 +278,15 @@
     -fx-background-color: #F2F4F7;
 }
 
+/* A serious action in the menu, such as Deactivate */
+.more-menu .menu-item.serious-item .label {
+    -fx-text-fill: #B42318;
+}
+
+.more-menu .menu-item.serious-item .ikonli-font-icon {
+    -fx-icon-color: #B42318;
+}
+
 /* Page buttons */
 .card .pagination .pagination-control {
     -fx-padding: 10 16 10 16;
@@ -478,6 +487,7 @@
 }
 
 .field > .text-field,
+.field > .password-box > .text-field,
 .field > .combo-box,
 .field > .date-picker {
     -fx-min-height: 36;
@@ -495,7 +505,13 @@
     -fx-prompt-text-fill: #667085;
 }
 
+/* A password: the Show button sits inside the field on the right, so the text stops before it */
+.field > .password-box > .text-field {
+    -fx-padding: 0 84 0 12;
+}
+
 .field > .text-field:focused,
+.field > .password-box > .text-field:focused,
 .field > .combo-box:focused,
 .field > .date-picker:focused {
     -fx-border-color: #C4520A;
@@ -526,9 +542,10 @@
     -fx-border-width: 2;
 }
 
-/* Only the Strand and Section popups: other screens set their own dropdown text. */
+/* Only the Strand, Section and User popups: other screens set their own dropdown text. */
 .strand-dialog .field > .combo-box > .list-cell,
-.section-dialog .field > .combo-box > .list-cell {
+.section-dialog .field > .combo-box > .list-cell,
+.user-dialog .field > .combo-box > .list-cell {
     -fx-text-fill: #101828;
     -fx-padding: 0 8 0 12;
 }
