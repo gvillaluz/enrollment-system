@@ -48,6 +48,6 @@ No tables or columns changed.
 - Screens affected: School Year Module and its Add/Edit popup.
 - Errors: a start year used by another school year, a wrong end year, and the database unreachable (message above).
 
-## Found, not fixed
+## Also fixed (found during the work)
 
-- `schoolyearmodule.css` line 9 uses `drop-shadow(...)` in `-fx-effect`, which JavaFX cannot read; the app logs a CSS warning when the screen opens.
+- `schoolyearmodule.css` line 9 used `drop-shadow(...)`, which JavaFX cannot read, so the app logged a CSS warning and the boxes had no shadow. It now uses `dropshadow(...)`, the same shadow as Manage Sections, Tracks and Strands. Checked by comparing with those files; no new picture was taken.
