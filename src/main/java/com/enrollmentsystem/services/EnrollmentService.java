@@ -312,7 +312,7 @@ public class EnrollmentService extends BaseService {
         });
     }
 
-    private String duplicateMessage(Semester semester) {
+    static String duplicateMessage(Semester semester) {
         return "This student already has a " + semester.getSem() + " semester enrollment for this school year. Check the list and Archived Records.";
     }
 

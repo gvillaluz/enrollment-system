@@ -18,6 +18,7 @@ public class ArchiveRecordsViewModel {
     private final IntegerProperty totalPages = new SimpleIntegerProperty(1);
     private final StringProperty searchValue = new SimpleStringProperty();
     private final BooleanProperty isLoading = new SimpleBooleanProperty(true);
+    private final BooleanProperty loadFailed = new SimpleBooleanProperty(false);
     private final IntegerProperty gradeLevel = new SimpleIntegerProperty();
     private final IntegerProperty schoolYearId = new SimpleIntegerProperty();
     private final ObjectProperty<EnrollmentStatus> status = new SimpleObjectProperty<>(); // null means both
@@ -35,6 +36,7 @@ public class ArchiveRecordsViewModel {
     public IntegerProperty totalPagesProperty() { return totalPages; }
     public StringProperty searchValueProperty() { return searchValue; }
     public BooleanProperty loadingProperty() { return isLoading; }
+    public BooleanProperty loadFailedProperty() { return loadFailed; }
     public IntegerProperty gradeLevelProperty() { return gradeLevel; }
     public IntegerProperty schoolYearIdProperty() { return schoolYearId; }
     public ObjectProperty<EnrollmentStatus> statusProperty() { return status; }
@@ -45,7 +47,11 @@ public class ArchiveRecordsViewModel {
     public void loadSchoolYears() {
         _service.getSchoolYears()
                 .thenAccept(schoolYearDTOS -> {
-                    Platform.runLater(() -> schoolYearList.setAll(schoolYearDTOS));
+                    Platform.runLater(() -> {
+                        // Id 0 means every school year
+                        schoolYearList.setAll(new SchoolYearDTO());
+                        schoolYearList.addAll(schoolYearDTOS);
+                    });
                 })
                 .exceptionally(ex  -> {
                     System.out.println(ex.getMessage());
@@ -55,6 +61,7 @@ public class ArchiveRecordsViewModel {
 
     public void loadArchives(int pageIndex) {
         isLoading.set(true);
+        loadFailed.set(false);
 
         var filter = new ArchiveFilter(
                 gradeLevel.get(),
@@ -79,11 +86,18 @@ public class ArchiveRecordsViewModel {
                                 .map(ArchiveViewModel::new)
                                 .toList());
 
+                        // An older load may have failed while this one was running
+                        loadFailed.set(false);
                         isLoading.set(false);
                     });
                 })
                 .exceptionally(ex -> {
-                    Platform.runLater(() -> isLoading.set(false));
+                    Platform.runLater(() -> {
+                        // The table only shows its message when it has no rows
+                        archiveRecords.clear();
+                        loadFailed.set(true);
+                        isLoading.set(false);
+                    });
                     System.out.println(ex.getMessage());
                     return null;
                 });

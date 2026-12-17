@@ -24,6 +24,7 @@ public class AuditTrailViewModel {
     private final StringProperty usernameFilter = new SimpleStringProperty();
     private final IntegerProperty totalPages = new SimpleIntegerProperty(1);
     private final BooleanProperty isLoading = new SimpleBooleanProperty(true);
+    private final BooleanProperty loadFailed = new SimpleBooleanProperty(false);
 
     private final int PAGE_LIMIT = 15;
 
@@ -39,9 +40,11 @@ public class AuditTrailViewModel {
     public StringProperty usernameFilterProperty() { return usernameFilter; }
     public IntegerProperty totalPagesProperty() { return totalPages; }
     public BooleanProperty loadingProperty() { return isLoading; }
+    public BooleanProperty loadFailedProperty() { return loadFailed; }
 
     public void loadAuditList(int pageIndex) {
         isLoading.set(true);
+        loadFailed.set(false);
 
         LocalDateTime start = (dateFromFilter.get() != null) ? dateFromFilter.get().atStartOfDay() : null;
         LocalDateTime end = (dateToFilter.get() != null) ? dateToFilter.get().atTime(23, 59, 59) : null;
@@ -70,11 +73,19 @@ public class AuditTrailViewModel {
                         .map(AuditViewModel::new)
                         .toList());
 
+                // An older load may have failed while this one was running
+                loadFailed.set(false);
                 isLoading.set(false);
             });
         })
         .exceptionally(ex -> {
-            Platform.runLater(() -> isLoading.set(false));
+            System.out.println(ex.getMessage());
+            Platform.runLater(() -> {
+                // The table only shows its message when it has no rows
+                auditList.clear();
+                loadFailed.set(true);
+                isLoading.set(false);
+            });
             return null;
         });
     }

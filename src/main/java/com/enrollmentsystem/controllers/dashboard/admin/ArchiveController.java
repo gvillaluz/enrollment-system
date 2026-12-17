@@ -71,6 +71,11 @@ public class ArchiveController {
 
     @FXML
     public void onRefresh(ActionEvent event) {
+        // Empty means the school years failed to load when the screen opened
+        if (viewModel.getSchoolYearList().isEmpty()) {
+            viewModel.loadSchoolYears();
+        }
+
         if (pagination.getCurrentPageIndex() == 0) {
             viewModel.loadArchives(0);
         } else {
@@ -247,7 +252,7 @@ public class ArchiveController {
                 if (empty || sy == null) {
                     setText("School Year");
                 } else {
-                    setText(sy.getStartYear() + "-" + sy.getEndYear());
+                    setText(schoolYearText(sy));
                 }
             }
         });
@@ -255,7 +260,7 @@ public class ArchiveController {
         schoolYearSelect.setConverter(new StringConverter<SchoolYearDTO>() {
             @Override
             public String toString(SchoolYearDTO schoolYearDTO) {
-                return (schoolYearDTO == null) ? "" : schoolYearDTO.getStartYear() + "-" + schoolYearDTO.getEndYear();
+                return (schoolYearDTO == null) ? "" : schoolYearText(schoolYearDTO);
             }
 
             @Override
@@ -328,6 +333,11 @@ public class ArchiveController {
                 }
             }
         });
+    }
+
+    private String schoolYearText(SchoolYearDTO schoolYear) {
+        if (schoolYear.getSchoolYearId() == 0) return "All school years";
+        return schoolYear.getStartYear() + "-" + schoolYear.getEndYear();
     }
 
     private void handleRestore(ArchiveViewModel record) {
@@ -442,10 +452,22 @@ public class ArchiveController {
         Label emptyLabel = new Label("No records found.");
         emptyLabel.getStyleClass().add("place-holder");
 
+        Label failedLabel = new Label("Couldn't load the list. Press Refresh to try again.");
+        failedLabel.getStyleClass().add("place-holder");
+
+        viewModel.loadFailedProperty().addListener((obs, wasFailed, isNowFailed) -> {
+            // No scene means the user has already left this screen
+            if (isNowFailed && archiveTable.getScene() != null) {
+                NotificationHelper.showToast(archiveTable.getScene().getWindow(), failedLabel.getText(), "error");
+            }
+        });
+
         archiveTable.placeholderProperty().bind(
                 Bindings.when(viewModel.loadingProperty())
                         .then((Node) progressIndicator)
-                        .otherwise((Node) emptyLabel)
+                        .otherwise(Bindings.when(viewModel.loadFailedProperty())
+                                .then((Node) failedLabel)
+                                .otherwise((Node) emptyLabel))
         );
 
         pagination.disableProperty().bind(viewModel.loadingProperty());

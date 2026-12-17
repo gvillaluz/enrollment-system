@@ -22,6 +22,13 @@ public enum AuditModule {
 
     public String getValue() { return value; }
 
+    // The name shown on screen. The stored words stay the same, so old entries still match the filter.
+    public String getDisplayName() {
+        if (this == AUTH_MANAGEMENT) return "Login";
+        if (this == SECTION_MANAGEMENT) return "Section Management";
+        return value;
+    }
+
     public static AuditModule fromString(String text) {
         for (AuditModule module : AuditModule.values()) {
             if (module.value.equalsIgnoreCase(text)) {

@@ -5,6 +5,7 @@ import com.enrollmentsystem.enums.AuditAction;
 import com.enrollmentsystem.enums.AuditModule;
 import com.enrollmentsystem.utils.DateFormatter;
 import com.enrollmentsystem.utils.ModernDatePickerSkin;
+import com.enrollmentsystem.utils.NotificationHelper;
 import com.enrollmentsystem.viewmodels.admin.audit.AuditTrailViewModel;
 import com.enrollmentsystem.viewmodels.admin.audit.AuditViewModel;
 import javafx.animation.Animation;
@@ -155,7 +156,7 @@ public class AuditController {
         moduleSelect.setConverter(new StringConverter<AuditModule>() {
             @Override
             public String toString(AuditModule auditModule) {
-                return (auditModule == null) ? null : auditModule.getValue();
+                return (auditModule == null) ? null : auditModule.getDisplayName();
             }
 
             @Override
@@ -171,7 +172,7 @@ public class AuditController {
                 if (empty || module == null) {
                     setText("<select one>");
                 } else {
-                    setText(module.getValue());
+                    setText(module.getDisplayName());
                 }
             }
         });
@@ -224,7 +225,7 @@ public class AuditController {
                 if (empty || module == null) {
                     setText(null);
                 } else {
-                    setText(module.getValue());
+                    setText(module.getDisplayName());
                 }
             }
         });
@@ -252,10 +253,22 @@ public class AuditController {
         Label emptyLabel = new Label("No records found.");
         emptyLabel.getStyleClass().add("place-holder");
 
+        Label failedLabel = new Label("Couldn't load the list. Press Refresh to try again.");
+        failedLabel.getStyleClass().add("place-holder");
+
+        viewModel.loadFailedProperty().addListener((obs, wasFailed, isNowFailed) -> {
+            // No scene means the user has already left this screen
+            if (isNowFailed && auditTable.getScene() != null) {
+                NotificationHelper.showToast(auditTable.getScene().getWindow(), failedLabel.getText(), "error");
+            }
+        });
+
         auditTable.placeholderProperty().bind(
                 Bindings.when(viewModel.loadingProperty())
                         .then((Node) progressIndicator)
-                        .otherwise((Node) emptyLabel)
+                        .otherwise(Bindings.when(viewModel.loadFailedProperty())
+                                .then((Node) failedLabel)
+                                .otherwise((Node) emptyLabel))
         );
 
         pagination.disableProperty().bind(viewModel.loadingProperty());
