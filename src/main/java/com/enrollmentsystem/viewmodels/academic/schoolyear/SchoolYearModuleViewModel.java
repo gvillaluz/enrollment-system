@@ -13,26 +13,35 @@ import java.util.concurrent.CompletableFuture;
 
 public class SchoolYearModuleViewModel {
     private final BooleanProperty isLoading = new SimpleBooleanProperty(true);
+    private final BooleanProperty loadFailed = new SimpleBooleanProperty(false);
 
     private final ObservableList<SchoolYearViewModel> schoolYears = FXCollections.observableArrayList();
     private final SchoolYearService _service = AppContext.getSchoolYearService();
 
     public BooleanProperty loadingProperty() { return isLoading; }
+    public BooleanProperty loadFailedProperty() { return loadFailed; }
 
     public ObservableList<SchoolYearViewModel> getSchoolYears() { return schoolYears; }
 
     public void loadSchoolYears() {
         isLoading.set(true);
+        loadFailed.set(false);
 
         _service.getAllSchoolYears()
                 .thenAccept(schoolYearDTOS -> {
-                    schoolYears.setAll(schoolYearDTOS.stream()
-                            .map(SchoolYearViewModel::new)
-                            .toList());
-                    isLoading.set(false);
+                    Platform.runLater(() -> {
+                        schoolYears.setAll(schoolYearDTOS.stream()
+                                .map(SchoolYearViewModel::new)
+                                .toList());
+                        isLoading.set(false);
+                    });
                 })
                 .exceptionally(ex -> {
-                    Platform.runLater(() -> isLoading.set(false));
+                    Platform.runLater(() -> {
+                        schoolYears.clear();
+                        loadFailed.set(true);
+                        isLoading.set(false);
+                    });
                     return null;
                 });
     }

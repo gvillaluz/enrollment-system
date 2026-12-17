@@ -3,6 +3,7 @@ package com.enrollmentsystem.viewmodels.academic.schoolyear;
 import com.enrollmentsystem.config.AppContext;
 import com.enrollmentsystem.dtos.SchoolYearDTO;
 import com.enrollmentsystem.services.SchoolYearService;
+import javafx.application.Platform;
 import javafx.beans.property.*;
 
 import java.time.Year;
@@ -62,7 +63,7 @@ public class SchoolYearFormViewModel {
             return _service.createSchoolYear(dto)
                     .thenApply(success -> {
                         if (success && onSaveSuccess != null) {
-                            onSaveSuccess.run();
+                            Platform.runLater(onSaveSuccess);
                         }
                         return success;
                     });
@@ -72,7 +73,7 @@ public class SchoolYearFormViewModel {
             return _service.updateSchoolYear(dto)
                     .thenApply(success -> {
                         if (success && onSaveSuccess != null) {
-                            onSaveSuccess.run();
+                            Platform.runLater(onSaveSuccess);
                         }
                         return success;
                     });

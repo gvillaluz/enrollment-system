@@ -220,10 +220,22 @@ public class SYModuleController {
         Label emptyLabel = new Label("No records found.");
         emptyLabel.getStyleClass().add("place-holder");
 
+        Label failedLabel = new Label("Couldn't load the list. Press Refresh to try again.");
+        failedLabel.getStyleClass().add("place-holder");
+
+        viewModel.loadFailedProperty().addListener((obs, wasFailed, isNowFailed) -> {
+            // No scene means the user has already left this screen
+            if (isNowFailed && schoolYearTable.getScene() != null) {
+                NotificationHelper.showToast(schoolYearTable.getScene().getWindow(), failedLabel.getText(), "error");
+            }
+        });
+
         schoolYearTable.placeholderProperty().bind(
                 Bindings.when(viewModel.loadingProperty())
                         .then((Node) progressIndicator)
-                        .otherwise((Node) emptyLabel)
+                        .otherwise(Bindings.when(viewModel.loadFailedProperty())
+                                .then((Node) failedLabel)
+                                .otherwise((Node) emptyLabel))
         );
     }
 
