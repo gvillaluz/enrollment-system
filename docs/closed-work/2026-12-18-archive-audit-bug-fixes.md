@@ -5,7 +5,7 @@ Ticket: #67 (part of #44). Plan approved. **Implemented and checked by automated
 ## What was done
 
 - **Restore is logged as "Restore".** It was saved as "Update". Entries saved before this change stay as "Update".
-- **No duplicate on restore.** A restore is refused when the student has another enrollment for the same semester and school year, with the same message as Add and Edit. The enrollment being restored is left out of the check. If the restore fails partway, nothing is saved.
+- **No duplicate on restore.** A restore is refused when the student has another enrollment for the same semester and school year, with the same message as Add and Edit. The enrollment being restored is left out of the check. If the check or the status change fails, nothing is saved.
 - **All school years.** It is the first choice in the School Year dropdown of Archived Records.
 - **Module names.** The Audit Trail shows "Login" and "Section Management" in the table and the Module dropdown. The stored words are unchanged.
 - **Failed loads on both screens.** Red pop-up, old rows removed, spinner stopped, page buttons unlocked, and "Couldn't load the list. Press Refresh to try again." in the table. "No records found." shows only after a load that worked.
@@ -13,10 +13,11 @@ Ticket: #67 (part of #44). Plan approved. **Implemented and checked by automated
 
 ## Checks
 
-- Full suite from clean: 228 tests, 0 failures.
-- 13 new tests. Before the fixes, 10 of them failed, each on its own check. The other 3 passed already: the restore for a student enrolled only in the other semester, and the two that find old "Login" and "Section Management" entries.
+- Full suite from clean: 230 tests, 0 failures.
+- 15 new tests. 13 were written with the fixes. Before the fixes, 10 of them failed, each on its own check. The other 3 passed already: the restore for a student enrolled only in the other semester, and the two that find old "Login" and "Section Management" entries.
 - Those 3 failed on their own checks when the code was broken on purpose: the duplicate check no longer left out the enrollment being restored, and the stored module words were changed.
 - Also broken on purpose, on both screens: the pop-up removed, and the spinner left running. The failed-load tests caught each one. The code was then restored and compared: no difference.
+- The code review led to 2 more tests (a good but empty load shows "No records found." after a failed one) and a stricter check that the pop-up is red. All failed on their own checks when the failed state was never cleared and the pop-up was made green.
 - The tests use made-up rows in the local database. None were left behind.
 
 ## To check in the running app
@@ -35,6 +36,8 @@ Signed in as Admin, with XAMPP running:
 - Two people restoring or adding at the same moment could still make a duplicate. Only a database rule can stop that.
 - If two loads overlap and the older one fails last, the failed-load message replaces the newer rows. Refresh brings them back (same as Manage Users).
 - The undo of a restore that fails partway has no automated test.
+- A refused restore cannot be tried in the app, because Add and Edit already refuse to make the duplicate. The refusal and its message are tested below the screen. That the pop-up shows the message was only read in the code.
+- If only the Audit Trail entry fails to save, the restore is still saved without it. Every screen that uses the shared logging code works this way.
 
 ## Data contract
 

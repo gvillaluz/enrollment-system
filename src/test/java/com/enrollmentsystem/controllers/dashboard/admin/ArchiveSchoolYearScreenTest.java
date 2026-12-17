@@ -13,6 +13,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
 import javafx.scene.control.TableView;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
@@ -36,6 +37,7 @@ import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 // Opens the real Archived Records screen against the local XAMPP enrollment_db.
 // One made-up student with an archived enrollment in 1990-1991 and in 1992-1993 is added
@@ -131,9 +133,33 @@ class ArchiveSchoolYearScreenTest {
         assertEquals(1, choices.stream().filter(choice -> choice.equals("1990-1991")).count(), "Choices: " + choices);
     }
 
+    @Test
+    void aGoodLoadWithNoRecordsReplacesTheFailedMessage(FxRobot robot) throws Exception {
+        // Only Admins may load this screen, so signing in as staff makes the first load fail
+        UserSession.login(staff);
+        openScreen(robot);
+
+        UserSession.login(admin);
+        robot.interact(() -> robot.lookup("#refreshBtn").queryButton().fire());
+        waitForTheLoad();
+
+        // The made-up enrollment of this year is Grade 11, so Grade 12 has none
+        pickSchoolYear(robot, "1990-1991");
+        ComboBox<Integer> gradeSelect = robot.lookup("#gradeLevelSelect").queryComboBox();
+        robot.interact(() -> gradeSelect.setValue(12));
+        waitForTheLoad();
+
+        TableView<ArchiveViewModel> table = robot.lookup("#archiveTable").queryTableView();
+        Label label = assertInstanceOf(Label.class, table.getPlaceholder());
+        assertEquals("No records found.", label.getText());
+    }
+
     private void openScreen(FxRobot robot) throws Exception {
-        Parent screen = new FXMLLoader(App.class.getResource("views/dashboard/admin/ArchivedRecords.fxml")).load();
-        robot.interact(() -> stage.getScene().setRoot(screen));
+        robot.interact(() -> {
+            Parent screen = new FXMLLoader(App.class.getResource("views/dashboard/admin/ArchivedRecords.fxml")).load();
+            stage.getScene().setRoot(screen);
+            return null;
+        });
         waitForTheLoad();
     }
 

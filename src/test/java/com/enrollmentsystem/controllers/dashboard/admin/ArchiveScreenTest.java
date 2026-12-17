@@ -68,7 +68,7 @@ class ArchiveScreenTest {
         assertEquals(message, label.getText());
         assertFalse(robot.lookup("#pagination").queryAs(Pagination.class).isDisabled(), "Page buttons should be unlocked");
 
-        long popUps = robot.lookup(".notification-bar .label").queryAllAs(Label.class).stream()
+        long popUps = robot.lookup(".notification-bar.error .label").queryAllAs(Label.class).stream()
                 .filter(popUp -> message.equals(popUp.getText()))
                 .count();
         assertEquals(1, popUps, "One red pop-up message should show");
