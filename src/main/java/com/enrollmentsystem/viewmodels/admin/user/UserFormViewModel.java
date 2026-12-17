@@ -57,7 +57,7 @@ public class UserFormViewModel {
 
     public CompletableFuture<Boolean> saveUser() {
         try {
-            ValidationHelper.validateUserFields(lastName, firstName, username, role);
+            ValidationHelper.validateUserFields(firstName, lastName, username, role);
         } catch (IllegalArgumentException e) {
             System.out.println(e.getMessage());
             return CompletableFuture.failedFuture(e);
@@ -86,9 +86,6 @@ public class UserFormViewModel {
                         return success;
                     });
         } else {
-            if (ValidationHelper.hasChanges(this, originalUser))
-                return CompletableFuture.completedFuture(true);
-
             return _service.updateUserInfo(userDTO)
                     .thenApply(success -> {
                         if (success && onSaveSuccess != null) {
@@ -97,5 +94,15 @@ public class UserFormViewModel {
                         return success;
                     });
         }
+    }
+
+    public boolean hasChanges() {
+        boolean nothingChanged = lastName.get().equals(originalUser.lastNameProperty().get()) &&
+                firstName.get().equals(originalUser.firstNameProperty().get()) &&
+                middleName.get().equals(originalUser.middleNameProperty().get()) &&
+                username.get().equals(originalUser.usernameProperty().get()) &&
+                role.get() == originalUser.roleProperty().get();
+
+        return !nothingChanged;
     }
 }

@@ -18,6 +18,7 @@ import java.util.concurrent.CompletableFuture;
 public class UserManagementViewModel {
     private final IntegerProperty totalPages = new SimpleIntegerProperty(1);
     private final BooleanProperty isLoading = new SimpleBooleanProperty(true);
+    private final BooleanProperty loadFailed = new SimpleBooleanProperty(false);
 
     private final int PAGE_LIMIT = 15;
 
@@ -26,12 +27,14 @@ public class UserManagementViewModel {
 
     public IntegerProperty totalPagesProperty() { return totalPages; }
     public BooleanProperty loadingProperty() { return isLoading; }
+    public BooleanProperty loadFailedProperty() { return loadFailed; }
 
     public ObservableList<UserViewModel> getUserList() { return userList; }
 
     public void loadUsers(int pageIndex) {
         userList.clear();
         isLoading.set(true);
+        loadFailed.set(false);
 
         int offset = pageIndex * PAGE_LIMIT;
 
@@ -50,11 +53,19 @@ public class UserManagementViewModel {
                         userDTOS.stream().map(UserViewModel::new).toList()
                 );
 
+                // An older load may have failed while this one was running
+                loadFailed.set(false);
                 isLoading.set(false);
             });
         })
         .exceptionally(ex -> {
-            Platform.runLater(() -> isLoading.set(false));
+            System.out.println(ex.getMessage());
+            Platform.runLater(() -> {
+                // The table only shows its message when it has no rows
+                userList.clear();
+                loadFailed.set(true);
+                isLoading.set(false);
+            });
             return null;
         });
     }

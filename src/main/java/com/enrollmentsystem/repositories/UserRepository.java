@@ -70,6 +70,21 @@ public class UserRepository {
         }
     }
 
+    public boolean existsByUsername(Connection conn, String username, int userId) throws SQLException {
+        String query = "SELECT COUNT(*) FROM users " +
+                        "WHERE username = ? " +
+                        "AND user_id != ?";
+
+        try (PreparedStatement statement = conn.prepareStatement(query)) {
+            statement.setString(1, username);
+            statement.setInt(2, userId);
+
+            try (ResultSet rs = statement.executeQuery()) {
+                return rs.next() && rs.getInt(1) > 0;
+            }
+        }
+    }
+
     public void addUser(Connection conn, User user) throws SQLException {
         String query = "INSERT INTO users (last_name, first_name, middle_name, username, password, role, status) " +
                         "VALUES (?, ?, ?, ?, ?, ?, ?)";

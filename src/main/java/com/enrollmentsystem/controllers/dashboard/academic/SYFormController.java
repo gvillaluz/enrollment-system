@@ -1,34 +1,30 @@
 package com.enrollmentsystem.controllers.dashboard.academic;
 
-import com.enrollmentsystem.App;
 import com.enrollmentsystem.utils.NotificationHelper;
 import com.enrollmentsystem.utils.StringFormatter;
 import com.enrollmentsystem.utils.ViewNavigator;
+import com.enrollmentsystem.utils.filters.ModalConfig;
 import com.enrollmentsystem.viewmodels.academic.schoolyear.SchoolYearFormViewModel;
 import com.enrollmentsystem.viewmodels.academic.schoolyear.SchoolYearViewModel;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
-import javafx.scene.Parent;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 
-import java.io.IOException;
-import java.util.Objects;
-
 public class SYFormController {
-    @FXML private VBox modal;
+    @FXML private BorderPane modal;
     @FXML private Label titleLabel;
 
     @FXML private TextField startField, endField;
 
     private final SchoolYearFormViewModel viewModel = new SchoolYearFormViewModel();
+    private String openYear;
 
     @FXML
     public void initialize() {
@@ -59,31 +55,38 @@ public class SYFormController {
 
     @FXML
     public void onSave(ActionEvent event) {
-        if (viewModel.originalSy == null) {
-            loadConfirmModal();
+        boolean hasEmptyField = viewModel.startYearProperty().get() == null || viewModel.endYearProperty().get() == null;
+
+        // Empty fields go straight to saving, which shows the error. There is no year to ask about yet.
+        if (viewModel.originalSy == null && !hasEmptyField) {
+            askBeforeAdding();
         } else {
             handleSave();
         }
     }
 
-    private void loadConfirmModal() {
-        try {
-            FXMLLoader loader = new FXMLLoader(App.class.getResource("/com/enrollmentsystem/views/dashboard/academic/SchoolYearConfirmModal.fxml"));
-            Parent modalContent = loader.load();
-            Stage owner = (Stage) modal.getScene().getWindow();
+    private void askBeforeAdding() {
+        String newYear = "S.Y. " + viewModel.startYearProperty().get() + "-" + viewModel.endYearProperty().get();
 
-            SYActivationModalController controller = loader.getController();
-            controller.setOnConfirmAction(this::handleSave);
-            controller.setup(true);
+        ViewNavigator.showConfirmModal(
+                (Stage) modal.getScene().getWindow(),
+                new ModalConfig(
+                        "Add " + newYear + " and open it?",
+                        openYearChangeMessage(openYear, newYear),
+                        "Add and open",
+                        true,
+                        this::handleSave
+                )
+        );
+    }
 
-            modalContent.getStylesheets().add(
-                    Objects.requireNonNull(App.class.getResource("/com/enrollmentsystem/styles/shared/form.css")).toExternalForm()
-            );
-
-            ViewNavigator.showModal(modalContent, owner);
-        } catch (IOException e) {
-            System.out.println(e.getMessage());
+    // What opening a year changes. The open year is null when no year is open or the list didn't load.
+    static String openYearChangeMessage(String openYear, String newYear) {
+        String closedYear = "Any open school year";
+        if (openYear != null) {
+            closedYear = openYear;
         }
+        return closedYear + " will be closed. From now on, enrollments, sections and classlists use " + newYear + ".";
     }
 
     private void handleSave() {
@@ -120,10 +123,11 @@ public class SYFormController {
     }
 
     public void setOnSaveSuccess(Runnable onSaveSuccess) { viewModel.setOnSaveSuccess(onSaveSuccess); }
+    public void setOpenYear(String openYear) { this.openYear = openYear; }
     public void setOriginalSy(SchoolYearViewModel sy) {
         viewModel.setOriginalSy(sy);
 
-        String label = sy != null ? "Edit School Year" : "Create New";
+        String label = sy != null ? "Edit school year" : "Add school year";
         titleLabel.setText(label);
     }
 }

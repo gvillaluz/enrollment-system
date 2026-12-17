@@ -74,6 +74,10 @@ public class UserService extends BaseService {
 
         return CompletableFuture.supplyAsync(() -> {
             try (Connection conn = DatabaseConnection.getConnection()) {
+                // No user has the id -1, so this checks every user
+                if (_userRepo.existsByUsername(conn, userDTO.getUsername(), -1))
+                    throw new IllegalArgumentException("Username is already taken.");
+
                 userDTO.setPassword(PasswordHasher.hash(userDTO.getPassword()));
 
                 _userRepo.addUser(conn, UserMapper.toNewModel(userDTO));
@@ -105,6 +109,9 @@ public class UserService extends BaseService {
                 User existingUser = _userRepo.findUserById(conn, userDTO.getUserId());
                 if (existingUser == null) return false;
 
+                if (_userRepo.existsByUsername(conn, userDTO.getUsername(), userDTO.getUserId()))
+                    throw new IllegalArgumentException("Username is already taken.");
+
                 existingUser.setFirstName(userDTO.getFirstName());
                 existingUser.setLastName(userDTO.getLastName());
                 existingUser.setMiddleName(userDTO.getMiddleName());
@@ -131,6 +138,11 @@ public class UserService extends BaseService {
     }
 
     public CompletableFuture<UserStatus> updateUserStatus(int userId, UserStatus status) {
+        if (!UserSession.getInstance().isAdmin())
+            return CompletableFuture.failedFuture(
+                    new SecurityException("Unauthorized Access.")
+            );
+
         if (userId <= 0 || status == null)
             return CompletableFuture.failedFuture(
                     new IllegalArgumentException("Invalid User.")
@@ -146,12 +158,14 @@ public class UserService extends BaseService {
                 int rowsAffected = _userRepo.updateUserStatusById(conn, userId, newStatus);
                 if (rowsAffected == 0) return null;
 
+                String auditText = newStatus == UserStatus.ACTIVE ? "Activated user: " : "Deactivated user: ";
+
                 logActivity(
                         conn,
                         existingUser.getUsername(),
                         AuditAction.UPDATE,
                         AuditModule.USER_MANAGEMENT,
-                        "Deactivated user: " + existingUser.getFirstName() + " " + existingUser.getLastName()
+                        auditText + existingUser.getFirstName() + " " + existingUser.getLastName()
                 );
 
                 return newStatus;
@@ -163,6 +177,11 @@ public class UserService extends BaseService {
     }
 
     public CompletableFuture<Boolean> resetPasswordToDefault(int userId) {
+        if (!UserSession.getInstance().isAdmin())
+            return CompletableFuture.failedFuture(
+                    new SecurityException("Unauthorized Access.")
+            );
+
         if (userId <= 0)
             return CompletableFuture.failedFuture(
                     new IllegalArgumentException("Invalid user.")

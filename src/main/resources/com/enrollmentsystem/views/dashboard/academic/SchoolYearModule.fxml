@@ -5,66 +5,78 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
-<?import javafx.scene.image.Image?>
-<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Text?>
+<?import javafx.scene.text.TextFlow?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
 
-<AnchorPane styleClass="anchor-pane" xmlns="http://javafx.com/javafx/24.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.enrollmentsystem.controllers.dashboard.academic.SYModuleController">
-    <children>
-        <VBox prefHeight="529.0" prefWidth="736.0" spacing="10.0" styleClass="main-vbox" AnchorPane.bottomAnchor="20.0" AnchorPane.leftAnchor="20.0" AnchorPane.rightAnchor="20.0" AnchorPane.topAnchor="20.0">
-            <children>
-            <HBox alignment="CENTER">
+<AnchorPane styleClass="screen" stylesheets="@../../../styles/shared/screen.css" xmlns="http://javafx.com/javafx/24.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.enrollmentsystem.controllers.dashboard.academic.SYModuleController">
+   <children>
+      <VBox prefHeight="631.0" prefWidth="990.0" spacing="16.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+         <children>
+            <HBox alignment="CENTER_LEFT" spacing="16.0">
                <children>
-                      <Label styleClass="title-label" text="School Year Module" />
-                  <Region prefHeight="0.0" prefWidth="200.0" HBox.hgrow="ALWAYS" />
-                  <Button fx:id="refreshBtn" mnemonicParsing="false" onAction="#onRefresh" prefHeight="40.0" prefWidth="106.0" styleClass="refresh-btn" text="Refresh" />
-               </children>
-            </HBox>
-                <HBox alignment="CENTER_RIGHT" maxHeight="28.0" prefHeight="28.0" prefWidth="736.0" styleClass="add-row">
-               <VBox.margin>
-                  <Insets />
-               </VBox.margin>
-               <children>
-                  <Button graphicTextGap="10.0" maxHeight="29.0" maxWidth="165.0" minHeight="29.0" minWidth="165.0" mnemonicParsing="false" onAction="#openAddModal" prefHeight="29.0" prefWidth="165.0" styleClass="addBtn" text="Add New">
+                  <Label styleClass="page-title" text="School Year Module" />
+                  <Region HBox.hgrow="ALWAYS" />
+                  <Button mnemonicParsing="false" onAction="#openAddModal" styleClass="main-btn" text="Add school year">
                      <graphic>
-                        <ImageView fitHeight="10.0" fitWidth="10.0" pickOnBounds="true" preserveRatio="true">
-                           <image>
-                              <Image url="@../../../assets/icons/add-icon.png" />
-                           </image>
-                        </ImageView>
+                        <FontIcon iconLiteral="fas-plus" />
                      </graphic>
                   </Button>
                </children>
-                </HBox>
-                <VBox maxHeight="600.0" prefHeight="200.0" prefWidth="736.0" styleClass="record-container" VBox.vgrow="ALWAYS">
-                    <children>
-                        <Label styleClass="record-title" text="School Year Records" />
-                        <TableView fx:id="schoolYearTable" prefHeight="200.0" VBox.vgrow="ALWAYS">
-                            <columns>
-                                <TableColumn fx:id="academicYearIdCol" editable="false" maxWidth="180.0" minWidth="180.0" prefWidth="180.0" sortable="false" text="Academic Year ID" />
-                                <TableColumn fx:id="academicYearCol" editable="false" maxWidth="1.7976931348623157E308" minWidth="200.0" prefWidth="600.0" sortable="false" text="Academic Year" />
-                                <TableColumn fx:id="statusCol" editable="false" maxWidth="184.0" minWidth="184.0" prefWidth="184.0" sortable="false" text="Status" />
-                                <TableColumn fx:id="actionCol" maxWidth="150.0" minWidth="150.0" prefWidth="150.0" sortable="false" text="Action" />
-                            </columns>
-                            <columnResizePolicy>
-                                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
-                            </columnResizePolicy>
+            </HBox>
+            <HBox spacing="16.0" VBox.vgrow="ALWAYS">
+               <children>
+                  <VBox styleClass="card" HBox.hgrow="ALWAYS">
+                     <children>
+                        <HBox alignment="CENTER_LEFT" spacing="8.0" styleClass="toolbar">
+                           <children>
+                              <Label fx:id="summaryLabel" styleClass="summary-label" />
+                              <Region HBox.hgrow="ALWAYS" />
+                              <Button fx:id="refreshBtn" mnemonicParsing="false" onAction="#onRefresh" styleClass="quiet-btn" text="Refresh" />
+                           </children>
+                        </HBox>
+                        <TableView fx:id="schoolYearTable" VBox.vgrow="ALWAYS">
+                           <columns>
+                              <TableColumn fx:id="academicYearCol" minWidth="140.0" prefWidth="300.0" sortable="false" text="School year" />
+                              <TableColumn fx:id="statusCol" minWidth="100.0" prefWidth="200.0" sortable="false" text="Status" />
+                              <TableColumn fx:id="actionCol" maxWidth="140.0" minWidth="140.0" prefWidth="140.0" sortable="false" styleClass="actions-column" text="Actions" />
+                           </columns>
+                           <columnResizePolicy>
+                              <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                           </columnResizePolicy>
                         </TableView>
-                    </children>
-                    <padding>
-                        <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
-                    </padding>
-                    <VBox.margin>
-                        <Insets bottom="50.0" />
-                    </VBox.margin>
-                </VBox>
-            </children>
-            <padding>
-                <Insets top="10.0" />
-            </padding>
-        </VBox>
-    </children>
+                     </children>
+                  </VBox>
+                  <VBox maxWidth="300.0" minWidth="300.0" prefWidth="300.0" styleClass="card, help-card">
+                     <children>
+                        <Label styleClass="help-title" text="How school years work" />
+                        <TextFlow styleClass="help-point">
+                           <Text text="Only one school year is open at a time. Enrollments, sections and classlists use it." />
+                        </TextFlow>
+                        <TextFlow styleClass="help-point">
+                           <Text styleClass="help-name" text="Add school year" />
+                           <Text text=" opens the new year and closes the one that's open now." />
+                        </TextFlow>
+                        <TextFlow styleClass="help-point">
+                           <Text styleClass="help-name" text="Make this the open year" />
+                           <Text text=" opens a closed year and closes the one that's open now." />
+                        </TextFlow>
+                        <TextFlow styleClass="help-point">
+                           <Text styleClass="help-name" text="Edit" />
+                           <Text text=" only fixes the years. It doesn't open or close anything." />
+                        </TextFlow>
+                     </children>
+                  </VBox>
+               </children>
+            </HBox>
+         </children>
+         <padding>
+            <Insets bottom="24.0" left="32.0" right="32.0" top="24.0" />
+         </padding>
+      </VBox>
+   </children>
 </AnchorPane>

@@ -1,6 +1,7 @@
 package com.enrollmentsystem.viewmodels.academic.schoolyear;
 
 import com.enrollmentsystem.config.AppContext;
+import com.enrollmentsystem.enums.SchoolYearStatus;
 import com.enrollmentsystem.mappers.SchoolYearMapper;
 import com.enrollmentsystem.services.SchoolYearService;
 import javafx.application.Platform;
@@ -22,6 +23,16 @@ public class SchoolYearModuleViewModel {
     public BooleanProperty loadFailedProperty() { return loadFailed; }
 
     public ObservableList<SchoolYearViewModel> getSchoolYears() { return schoolYears; }
+
+    // The open year's name, such as "S.Y. 2026-2027", or null when no year is open
+    public String getOpenYear() {
+        for (SchoolYearViewModel schoolYear : schoolYears) {
+            if (schoolYear.statusProperty().get() == SchoolYearStatus.OPEN) {
+                return schoolYear.academicYearProperty().get();
+            }
+        }
+        return null;
+    }
 
     public void loadSchoolYears() {
         isLoading.set(true);
