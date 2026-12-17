@@ -526,8 +526,9 @@
     -fx-border-width: 2;
 }
 
-/* Only the Strand popup: other screens set their own dropdown text. */
-.strand-dialog .field > .combo-box > .list-cell {
+/* Only the Strand and Section popups: other screens set their own dropdown text. */
+.strand-dialog .field > .combo-box > .list-cell,
+.section-dialog .field > .combo-box > .list-cell {
     -fx-text-fill: #101828;
     -fx-padding: 0 8 0 12;
 }

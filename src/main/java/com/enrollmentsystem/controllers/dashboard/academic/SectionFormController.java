@@ -11,15 +11,14 @@ import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
-import javafx.scene.control.ListCell;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 import javafx.util.StringConverter;
 
 public class SectionFormController {
-    @FXML private VBox modal;
+    @FXML private BorderPane modal;
     @FXML private Label titleLabel;
     @FXML private TextField nameField, roomField;
     @FXML private ComboBox<StrandDTO> strandDropdown;
@@ -91,19 +90,6 @@ public class SectionFormController {
             }
         });
 
-        strandDropdown.setButtonCell(new ListCell<>() {
-            @Override
-            protected void updateItem(StrandDTO strandDTO, boolean empty) {
-                super.updateItem(strandDTO, empty);
-
-                if (empty || strandDTO == null) {
-                    setText("<select one>");
-                } else {
-                    setText(strandDTO.getStrandCode());
-                }
-            }
-        });
-
         strandDropdown.valueProperty().addListener((obs, oldVal, newVal) -> {
             if (newVal != null) {
                 viewModel.strandIdProperty().set(newVal.getStrandId());
@@ -127,6 +113,6 @@ public class SectionFormController {
 
     public void setOriginalSection(SectionViewModel section) {
         viewModel.setOriginalSection(section);
-        titleLabel.setText("Edit Section");
+        titleLabel.setText("Edit section");
     }
 }

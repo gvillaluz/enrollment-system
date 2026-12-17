@@ -1,40 +1,6 @@
-.main-vbox .title-label {
-    -fx-font-size: 1.375em;
-    -fx-font-weight: bold;
-}
-
-.main-vbox .add-row .add-container,
-.main-vbox .record-container {
-    -fx-background-color: #FAFAFA;
-    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.25), 5, 0, 0, 2);
-}
-
-.main-vbox .add-row .add-container .add-title {
-    -fx-font-weight: bold;
-    -fx-font-size: 1.375em;
-}
-
-.record-container .record-title {
-    -fx-font-size: 16;
-}
-
-.btn-action {
-    -fx-underline: true;
-    -fx-font-weight: bold;
-    -fx-font-size: 0.875em;
-    -fx-cursor: hand;
-}
-
-.addBtn {
-    -fx-background-color: #6988AC;
-    -fx-text-fill: #FAFAFA;
-    -fx-font-weight: bold;
-    -fx-font-size: 14;
-    -fx-cursor: hand;
-    -fx-border-radius: 0;
-    -fx-background-radius: 0;
-}
-
-.place-holder {
-    -fx-font-size: 15;
+/* Manage Sections: only what is special to it. Its look and the strand picker are in shared/screen.css. */
+/* A room still TBA is gray italic, like other missing values */
+.card .table-view .table-cell.unassigned {
+    -fx-text-fill: #475467;
+    -fx-font-style: italic;
 }
