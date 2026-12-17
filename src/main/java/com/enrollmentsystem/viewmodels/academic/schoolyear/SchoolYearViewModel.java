@@ -18,7 +18,7 @@ public class SchoolYearViewModel {
         endYear = new SimpleIntegerProperty(dto.getEndYear());
         status = new SimpleObjectProperty<>(dto.getStatus());
         academicYear = new SimpleStringProperty();
-        academicYear.bind(Bindings.concat("SY ", startYear, "-", endYear));
+        academicYear.bind(Bindings.concat("S.Y. ", startYear, "-", endYear));
     }
 
     public IntegerProperty schoolYearIdProperty() { return schoolYearId; }
