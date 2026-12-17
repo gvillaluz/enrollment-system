@@ -3,90 +3,89 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
 <?import javafx.scene.control.TextField?>
-<?import javafx.scene.image.Image?>
-<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
 
-<AnchorPane xmlns="http://javafx.com/javafx/24.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.enrollmentsystem.controllers.dashboard.enrollment.BatchSectioningController">
+<AnchorPane styleClass="screen" stylesheets="@../../../styles/shared/screen.css" xmlns="http://javafx.com/javafx/24.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.enrollmentsystem.controllers.dashboard.enrollment.BatchSectioningController">
    <children>
-      <VBox layoutX="402.0" layoutY="175.0" prefHeight="200.0" prefWidth="100.0" AnchorPane.bottomAnchor="20.0" AnchorPane.leftAnchor="20.0" AnchorPane.rightAnchor="20.0" AnchorPane.topAnchor="20.0">
+      <VBox prefHeight="631.0" prefWidth="990.0" spacing="16.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
          <children>
-            <HBox prefHeight="35.0" prefWidth="997.0" styleClass="header">
+            <VBox spacing="2.0">
                <children>
-                  <VBox prefHeight="48.0" prefWidth="997.0" styleClass="header-vbox" HBox.hgrow="ALWAYS">
-                     <children>
-                        <Label styleClass="title" text="Batch Sectioning Module" />
-                        <Label styleClass="subtitle" text="Automatically create and assign students to sections based on classroom capacity" />
-                     </children>
-                  </VBox>
+                  <Label styleClass="page-title" text="Run Batch Sectioning" />
+                  <Label styleClass="soft-text" text="Makes this year's sections and places every enrolled student in one." wrapText="true" />
                </children>
-            </HBox>
-            <StackPane maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" prefHeight="416.0" prefWidth="805.0" VBox.vgrow="ALWAYS">
+            </VBox>
+            <StackPane VBox.vgrow="ALWAYS">
                <children>
-                  <VBox fx:id="content" alignment="CENTER" fillWidth="false" maxHeight="350.0" maxWidth="805.0" minHeight="-Infinity" minWidth="-Infinity" prefWidth="805.0" spacing="5.0" styleClass="container">
+                  <VBox fx:id="content" maxHeight="-Infinity" maxWidth="805.0" spacing="16.0" styleClass="card">
                      <children>
-                        <Label maxWidth="1.7976931348623157E308" prefHeight="17.0" prefWidth="832.0" text="Classroom Size (Maximum Capacity per Section)" />
-                        <HBox alignment="CENTER" maxWidth="1.7976931348623157E308" prefHeight="32.0" prefWidth="805.0" spacing="10.0">
+                        <VBox styleClass="field">
                            <children>
-                              <TextField fx:id="sizeField" maxHeight="-Infinity" maxWidth="1.7976931348623157E308" minHeight="-Infinity" minWidth="-Infinity" prefHeight="40.0" prefWidth="506.0" promptText="Enter Classroom size (e.g., 40)" styleClass="field" />
-                              <Button fx:id="runBtn" graphicTextGap="10.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#onRun" prefHeight="40.0" prefWidth="253.0" styleClass="run-btn" text="Run Batch Sectioning">
-                                 <graphic>
-                                    <ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true">
-                                       <image>
-                                          <Image url="@../../../assets/icons/run-icon.png" />
-                                       </image>
-                                    </ImageView>
-                                 </graphic>
-                              </Button>
-                           </children>
-                           <VBox.margin>
-                              <Insets bottom="20.0" />
-                           </VBox.margin>
-                        </HBox>
-                        <HBox fx:id="feedbackContainer" alignment="CENTER" maxHeight="37.0" maxWidth="1.7976931348623157E308" prefHeight="37.0" prefWidth="898.0" styleClass="feedback-label">
-                           <children>
-                              <Label fx:id="feedbackLabel" prefHeight="37.0">
-                                 <padding>
-                                    <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
-                                 </padding>
-                              </Label>
-                              <Region HBox.hgrow="ALWAYS" />
-                           </children>
-                           <padding>
-                              <Insets right="10.0" />
-                           </padding>
-                        </HBox>
-                        <VBox maxHeight="-Infinity" maxWidth="1.7976931348623157E308" prefHeight="153.0" prefWidth="765.0" spacing="10.0" styleClass="detail-container" VBox.vgrow="ALWAYS">
-                           <children>
-                              <HBox alignment="CENTER_LEFT" prefHeight="30.0" prefWidth="745.0" spacing="10.0" styleClass="detail-header">
+                              <Label text="Class size" />
+                              <HBox styleClass="field, size-row">
                                  <children>
-                                    <ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true">
-                                       <image>
-                                          <Image url="@../../../assets/icons/blue-user-icon.png" />
-                                       </image>
-                                    </ImageView>
-                                    <Label styleClass="detail-label" text="This process will automatically distribute students across sections based on the specified classroom capacity." />
+                                    <TextField fx:id="sizeField" accessibleText="Class size" promptText="For example: 40" HBox.hgrow="ALWAYS" />
+                                    <Button fx:id="runBtn" minWidth="-Infinity" mnemonicParsing="false" onAction="#onRun" prefWidth="253.0" styleClass="main-btn" text="Run Batch Sectioning">
+                                       <graphic>
+                                          <FontIcon iconLiteral="fas-play" />
+                                       </graphic>
+                                    </Button>
                                  </children>
                               </HBox>
-                              <VBox prefHeight="58.0" prefWidth="745.0" styleClass="list-container">
-                                 <padding>
-                                    <Insets left="50.0" />
-                                 </padding>
+                              <Label styleClass="hint" text="25 to 40 students per section." />
+                              <Label fx:id="errorLabel" styleClass="error-text" wrapText="true">
+                                 <graphic>
+                                    <FontIcon iconLiteral="fas-exclamation-circle" />
+                                 </graphic>
+                              </Label>
+                           </children>
+                        </VBox>
+                        <Label fx:id="processingLabel" styleClass="soft-text, status-line" text="Making sections… This can take a moment.">
+                           <graphic>
+                              <ProgressIndicator maxHeight="16.0" maxWidth="16.0" />
+                           </graphic>
+                        </Label>
+                        <Label fx:id="lastRunLabel" styleClass="soft-text, status-line" wrapText="true">
+                           <graphic>
+                              <FontIcon iconLiteral="fas-check-circle" />
+                           </graphic>
+                        </Label>
+                        <VBox spacing="8.0" styleClass="note-box">
+                           <children>
+                              <Label minHeight="-Infinity" styleClass="note-title" text="This places every student enrolled this school year in a section, by strand and grade level." wrapText="true">
+                                 <graphic>
+                                    <FontIcon iconLiteral="fas-info-circle" />
+                                 </graphic>
+                              </Label>
+                              <VBox spacing="6.0" styleClass="note-list">
                                  <children>
-                                    <Label styleClass="list-items" text="• Students will be evenly distributed across strands" />
-                                    <Label styleClass="list-items" text="• Each section will not exceed the specified capacity" />
-                                    <Label styleClass="list-items" text="• Room assignments will be automatically generated" />
+                                    <HBox spacing="8.0">
+                                       <children>
+                                          <Label minWidth="-Infinity" styleClass="soft-text" text="•" />
+                                          <Label minHeight="-Infinity" styleClass="soft-text" text="Sections are about the class size. If fewer than 10 students are left over, they join the other sections, so a section can have a few more." wrapText="true" />
+                                       </children>
+                                    </HBox>
+                                    <HBox spacing="8.0">
+                                       <children>
+                                          <Label minWidth="-Infinity" styleClass="soft-text" text="•" />
+                                          <Label minHeight="-Infinity" styleClass="soft-text" text="Every room starts as TBA. Set the rooms in Manage Sections." wrapText="true" />
+                                       </children>
+                                    </HBox>
+                                    <HBox spacing="8.0">
+                                       <children>
+                                          <Label minWidth="-Infinity" styleClass="soft-text" text="•" />
+                                          <Label minHeight="-Infinity" styleClass="soft-text" text="Running it again deletes this year's sections, with any name or room changes, and makes new ones." wrapText="true" />
+                                       </children>
+                                    </HBox>
                                  </children>
                               </VBox>
                            </children>
-                           <padding>
-                              <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
-                           </padding>
                         </VBox>
                      </children>
                      <padding>
@@ -97,7 +96,7 @@
             </StackPane>
          </children>
          <padding>
-            <Insets top="20.0" />
+            <Insets bottom="24.0" left="32.0" right="32.0" top="24.0" />
          </padding>
       </VBox>
    </children>

@@ -1,56 +1,32 @@
 package com.enrollmentsystem.controllers.dashboard.enrollment;
 
-import com.enrollmentsystem.App;
-import com.enrollmentsystem.config.AppContext;
-import com.enrollmentsystem.models.UserSession;
-import com.enrollmentsystem.services.BatchSectioningService;
 import com.enrollmentsystem.utils.NotificationHelper;
 import com.enrollmentsystem.utils.StringFormatter;
 import com.enrollmentsystem.utils.ViewNavigator;
+import com.enrollmentsystem.utils.filters.ModalConfig;
 import com.enrollmentsystem.viewmodels.enrollment.batchsectioning.BatchSectioningViewModel;
 import javafx.application.Platform;
-import javafx.beans.property.*;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.*;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 
-import java.io.IOException;
-import java.time.format.DateTimeFormatter;
-import java.util.Objects;
-import java.util.concurrent.CompletableFuture;
-
 public class BatchSectioningController {
     @FXML private TextField sizeField;
     @FXML private VBox content;
-    @FXML private Label feedbackLabel;
-    @FXML private HBox feedbackContainer;
+    @FXML private Label errorLabel;
+    @FXML private Label processingLabel;
+    @FXML private Label lastRunLabel;
     @FXML private Button runBtn;
 
-    private final BatchSectioningViewModel viewModel = new BatchSectioningViewModel();
-
-    private final ProgressIndicator loadingSpinner = new ProgressIndicator();
+    final BatchSectioningViewModel viewModel = new BatchSectioningViewModel();
 
     @FXML
     public void initialize() {
         bindField();
-
-        loadingSpinner.setMaxSize(25, 25);
-
-        feedbackContainer.getChildren().add(loadingSpinner);
-
-        feedbackLabel.textProperty().bind(viewModel.statusMessageProperty());
-        feedbackContainer.visibleProperty().bind(viewModel.showStatusProperty());
-        feedbackContainer.managedProperty().bind(viewModel.showStatusProperty());
-
-        loadingSpinner.visibleProperty().bind(viewModel.isProcessingProperty());
-        loadingSpinner.managedProperty().bind(viewModel.isProcessingProperty());
+        bindMessages();
 
         viewModel.checkSections();
 
@@ -76,18 +52,22 @@ public class BatchSectioningController {
         runBtn.disableProperty().bind(viewModel.isProcessingProperty());
     }
 
-    private void changeLabelStyles(boolean isSuccess) {
-        feedbackContainer.getStyleClass().removeAll("success", "failed");
+    // Each line takes no space while it has nothing to say
+    private void bindMessages() {
+        errorLabel.textProperty().bind(viewModel.errorMessageProperty());
+        errorLabel.visibleProperty().bind(viewModel.errorMessageProperty().isNotEmpty());
+        errorLabel.managedProperty().bind(errorLabel.visibleProperty());
 
-        if (isSuccess) {
-            feedbackContainer.getStyleClass().add("success");
-        } else {
-            feedbackContainer.getStyleClass().add("failed");
-        }
+        processingLabel.visibleProperty().bind(viewModel.isProcessingProperty());
+        processingLabel.managedProperty().bind(processingLabel.visibleProperty());
+
+        lastRunLabel.textProperty().bind(viewModel.lastRunProperty());
+        lastRunLabel.visibleProperty().bind(viewModel.lastRunProperty().isNotEmpty());
+        lastRunLabel.managedProperty().bind(lastRunLabel.visibleProperty());
     }
 
     public void runBatchSectioning() {
-        feedbackContainer.getStyleClass().removeAll("success", "failed");
+        sizeField.getStyleClass().remove("field-error");
 
         Window currentStage = content.getScene().getWindow();
 
@@ -97,7 +77,7 @@ public class BatchSectioningController {
                         if (success) {
                             NotificationHelper.showToast(
                                     currentStage,
-                                    "Batch sectioning completed successfully!",
+                                    "Sections made for " + viewModel.schoolYearProperty().get() + ".",
                                     "success"
                             );
                         } else {
@@ -107,38 +87,31 @@ public class BatchSectioningController {
                                     "error"
                             );
                         }
-
-                        changeLabelStyles(success);
                     });
                 })
                 .exceptionally(ex -> {
+                    // Only a refused class size ends here; a failed run comes back as false
                     Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
 
                     Platform.runLater(() -> {
+                        sizeField.getStyleClass().add("field-error");
                         NotificationHelper.showToast(currentStage, cause.getMessage(), "error");
                     });
-
-                    changeLabelStyles(false);
                     return null;
                 });
     }
 
-    public void openReRunConfirmationModal() {
-        try {
-            FXMLLoader loader = new FXMLLoader(App.class.getResource("/com/enrollmentsystem/views/dashboard/enrollment/ReRunConfirmationModal.fxml"));
-            Parent modalContent = loader.load();
-            Stage owner = (Stage) content.getScene().getWindow();
-
-            ReRunBatchController controller = loader.getController();
-            controller.setOnConfirmAction(this::runBatchSectioning);
-
-            modalContent.getStylesheets().add(
-                    Objects.requireNonNull(App.class.getResource("/com/enrollmentsystem/styles/shared/form.css")).toExternalForm()
-            );
-
-            ViewNavigator.showModal(modalContent, owner);
-        } catch (IOException e) {
-            System.out.println(e.getMessage());
-        }
+    private void openReRunConfirmationModal() {
+        ViewNavigator.showConfirmModal(
+                (Stage) content.getScene().getWindow(),
+                new ModalConfig(
+                        "Run batch sectioning again for " + viewModel.schoolYearProperty().get() + "?",
+                        "This year's sections will be deleted, with any names or rooms changed in Manage Sections. "
+                                + "Every enrolled student is then placed in new sections, with room TBA.",
+                        "Run again",
+                        true,
+                        this::runBatchSectioning
+                )
+        );
     }
 }
