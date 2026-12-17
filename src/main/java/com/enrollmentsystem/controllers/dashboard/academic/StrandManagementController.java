@@ -108,8 +108,8 @@ public class StrandManagementController {
                 // The menu's right edge lines up with the button's, so it never hangs off the window's right side
                 moreMenu.setAnchorLocation(PopupWindow.AnchorLocation.CONTENT_TOP_RIGHT);
                 moreBtn.setOnAction(event -> {
-                    Bounds button = moreBtn.localToScreen(moreBtn.getBoundsInLocal());
-                    moreMenu.show(moreBtn, button.getMaxX(), button.getMaxY() + 4);
+                    Bounds buttonBounds = moreBtn.localToScreen(moreBtn.getBoundsInLocal());
+                    moreMenu.show(moreBtn, buttonBounds.getMaxX(), buttonBounds.getMaxY() + 4);
                 });
                 archiveItem.setOnAction(event -> handleArchive(getTableRow().getItem()));
             }

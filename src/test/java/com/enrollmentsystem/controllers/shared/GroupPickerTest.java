@@ -6,6 +6,7 @@ import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.input.KeyCode;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.Test;
@@ -61,6 +62,16 @@ class GroupPickerTest {
         assertEquals("TVL", picker.getPickedName());
         assertTrue(row("TVL").getStyleClass().contains("picked"), "TVL should look picked");
         assertFalse(row("All tracks").getStyleClass().contains("picked"), "All tracks should no longer look picked");
+    }
+
+    @Test
+    void pickingWithTheKeyboardKeepsFocusOnThePickedRow(FxRobot robot) {
+        robot.interact(() -> row("ACAD").requestFocus());
+        robot.type(KeyCode.SPACE);
+
+        assertEquals("ACAD", picker.getPickedName());
+        Node focused = box.getScene().getFocusOwner();
+        assertTrue(focused == row("ACAD"), "Focus should stay on the ACAD row after picking it with Space");
     }
 
     @Test

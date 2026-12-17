@@ -3,6 +3,7 @@ package com.enrollmentsystem.controllers.shared;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
@@ -12,6 +13,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 import java.util.Map;
+import java.util.Objects;
 import java.util.TreeMap;
 import java.util.function.Function;
 
@@ -93,11 +95,22 @@ public class GroupPicker<T> {
         row.setAccessibleText(name + ", " + count);
         row.setMaxWidth(Double.MAX_VALUE);
         row.getStyleClass().add("picker-row");
-        boolean picked = (group == null && pickedGroup == null) || (group != null && group.equals(pickedGroup));
-        if (picked) {
+        if (Objects.equals(group, pickedGroup)) {
             row.getStyleClass().add("picked");
         }
-        row.setOnAction(event -> pick(group));
+        row.setOnAction(event -> {
+            pick(group);
+            focusPickedRow();
+        });
         return row;
+    }
+
+    // Picking draws new rows, so focus moves to the new picked row for keyboard users
+    private void focusPickedRow() {
+        for (Node child : box.getChildren()) {
+            if (child.getStyleClass().contains("picked")) {
+                child.requestFocus();
+            }
+        }
     }
 }
