@@ -1,6 +1,6 @@
 # Archived Records and Audit Trail bug fixes (2026-12-18)
 
-Ticket: #67 (part of #44). Plan approved. **Implemented and checked by automated tests. The checks in the running app are still to do.**
+Ticket: #67 (part of #44). Plan approved. **Implemented, and checked by automated tests, code review and by the user in the running app (2026-12-18).**
 
 ## What was done
 
@@ -20,9 +20,9 @@ Ticket: #67 (part of #44). Plan approved. **Implemented and checked by automated
 - The code review led to 2 more tests (a good but empty load shows "No records found." after a failed one) and a stricter check that the pop-up is red. All failed on their own checks when the failed state was never cleared and the pop-up was made green.
 - The tests use made-up rows in the local database. None were left behind.
 
-## To check in the running app
+## Checked in the running app
 
-Signed in as Admin, with XAMPP running:
+The user was given these checks, to do signed in as Admin with XAMPP running, and reported them done on 2026-12-18 with no problems raised:
 
 1. Archived Records: pick a school year, then "All school years". Every year's records come back.
 2. Restore a test record. It leaves the list. In the Audit Trail, filter Action by "Restore". The entry is there.
