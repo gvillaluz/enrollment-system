@@ -1,8 +1,6 @@
 package com.enrollmentsystem.utils;
 
 import com.enrollmentsystem.enums.Role;
-import com.enrollmentsystem.viewmodels.admin.user.UserFormViewModel;
-import com.enrollmentsystem.viewmodels.admin.user.UserViewModel;
 import com.enrollmentsystem.viewmodels.enrollment.addstudent.AcademicInformationViewModel;
 import com.enrollmentsystem.viewmodels.enrollment.addstudent.LearnerInformationViewModel;
 import javafx.beans.property.Property;
@@ -51,14 +49,6 @@ public class ValidationHelper {
         if (username.get().length() < 4) {
             throw new IllegalArgumentException("Username must be at least 4 characters long.");
         }
-    }
-
-    public static boolean hasChanges(UserFormViewModel formViewModel, UserViewModel user) {
-        return user.lastNameProperty().get().equals(formViewModel.lastNameProperty().get()) &&
-                user.firstNameProperty().get().equals(formViewModel.firstNameProperty().get()) &&
-                user.middleNameProperty().get().equals(formViewModel.middleNameProperty().get()) &&
-                user.usernameProperty().get().equals(formViewModel.usernameProperty().get()) &&
-                user.roleProperty().get().equals(formViewModel.roleProperty().get());
     }
 
     private static boolean isInvalid(String value) {
