@@ -18,7 +18,7 @@
 
 ## Verification
 
-- `mvnw.cmd clean test` with local XAMPP `enrollment_db`: 237 tests, no failures (December 18, 2026).
+- `mvnw.cmd clean test` with local XAMPP `enrollment_db`: 237 tests, no failures (December 18, 2026). After merging main with #67: 252 tests, no failures.
 - `UserManagementScreenTest` (14 tests), `UserFormScreenTest` (3), `UserStatusPromptScreenTest` (2) and `PageButtonsTest` (5) need no database. All 24 failed on their own checks against the old screens.
 - `UserRepositoryTest` has one new test: 16 made-up users are all loaded. They are rolled back after the test.
 - The new code was then broken on purpose in 19 ways. The tests caught 18. The one missed (an Inactive status staying green) got its own check, which then caught it.
