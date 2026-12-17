@@ -1,6 +1,6 @@
 # Manage Sections new look
 
-[Ticket #63](https://github.com/gvillaluz/enrollment-system/issues/63) is part of #44. Plan approved. The implementation, automated checks and look review passed. The in-app check by the user is still to do (steps below).
+[Ticket #63](https://github.com/gvillaluz/enrollment-system/issues/63) is part of #44. Plan approved. The implementation, automated checks, look review, code review and in-app check passed.
 
 ## Changes
 
@@ -36,13 +36,21 @@
   - Saving is not tested automatically here (it writes to the database); `SectionFormViewModelTest` still covers the change check. The in-app check covers the save.
   - Loading still shows the spinner, not gray placeholder rows (tracked for every screen in #77).
 
-## Checks in the running app (to do by the user)
+## Code review
 
-1. Open Manage Sections as an Admin. The picker shows All strands and each strand with a count, and the line under the title starts with the open school year.
-2. Pick a strand: only its sections show, and the count line names it. Pick All strands again.
-3. Press Edit on a section. The popup shows its name, strand and room. Save with no change says "No changes detected."
-4. Change the room, Save: the table updates. Put it back.
-5. Optional: stop MySQL and press Refresh. The red message shows, and the picker and count are hidden.
+Two reviews ran on the change: one against the coding rules, one against #63. Neither found a bug or a missing requirement.
+- Fixed: the count line is now written as a plain if/else, like Manage Strands (commit c3d4c5c). All 175 tests pass after the fix.
+- Left as they are (judgement calls, matching #62): the loading-message and Refresh code is copied from Manage Strands, and the word "TBA" is written in three places. Moving them into shared code would be a separate cleanup.
+
+## Checks in the running app
+
+Done on December 17, 2026 in the local XAMPP `enrollment_db`, signed in as an Admin, with the app driven from Claude Code:
+1. Manage Sections opened with "SY 2025-2026 · Sections are made by…" under the title. The picker showed All strands 79, eight strands with 8 each, and STEM 7, matching a database count. The count line read "All strands · 79 sections · 79 with room TBA", and every TBA showed in gray italic.
+2. Picking STEM showed only its 7 sections and "STEM · 7 sections · 7 with room TBA". Picking All strands brought back all 79.
+3. Edit on STEM 11-1 opened the new popup with STEM 11-1, STEM and TBA filled in. Save with no change showed "No changes detected." and closed the popup, the same as before.
+4. The room was changed to "Room 101" and saved. The popup showed "Section successfully updated.", the row showed Room 101 in normal text, STEM stayed picked, and the count line changed to "6 with room TBA". The database showed Room 101. The room was then put back to TBA through the app, and the database confirmed it.
+- Not done: step 5 (stopping MySQL to see the failed-load message). The screen tests cover that message.
+- Audit Trail rows made by this check: 455 (login), 456 and 457 (the two room updates on STEM 11-1).
 
 ## Data contract
 
