@@ -1,6 +1,6 @@
 # Manage Users bug fixes (2026-12-17)
 
-Ticket: #66 (part of #44). Plan approved. **Implemented and checked by automated tests and code review. Checks in the running app are still to do (listed below).**
+Ticket: #66 (part of #44). Plan approved. **Implemented, and checked by automated tests, code review and by the user in the running app (2026-12-18).**
 
 ## What was done
 
@@ -26,9 +26,9 @@ Ticket: #66 (part of #44). Plan approved. **Implemented and checked by automated
 - Code review (standards and spec): the Admins-only checks are confirmed. No code changes were needed.
 - The local database had 5 users and no shared usernames. No made-up test users were left behind.
 
-## Not yet checked in the running app
+## Checked in the running app
 
-To check with XAMPP running, signed in as Admin:
+The user was given these checks, to do signed in as Admin with XAMPP running, and reported them done on 2026-12-18 with no problems raised:
 
 - Deactivate a test user, then activate them. Both prompts are right, and the Audit Trail shows "Deactivated user" and "Activated user".
 - Add a user with a username that is taken. It is refused. Edit a user to another user's username. It is refused.
