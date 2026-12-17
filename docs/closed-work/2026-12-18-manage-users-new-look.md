@@ -1,6 +1,6 @@
 # Manage Users new look
 
-[Ticket #68](https://github.com/gvillaluz/enrollment-system/issues/68) is part of #44. Plan approved. **Implemented. Automated tests and the look check passed. The check in the running app is still to do.**
+[Ticket #68](https://github.com/gvillaluz/enrollment-system/issues/68) is part of #44. Plan approved. **Implemented. Automated tests, the look check and the check in the running app passed.**
 
 ## Changes
 
@@ -26,7 +26,7 @@
 
 ## Check in the running app
 
-Still to do, signed in as an Admin with XAMPP running.
+The user checked it in the running app and reported it done on December 18, 2026, with no problems raised. The steps given were: the role picker and counts, page buttons on all six lists, your own row, reset password, Deactivate and Activate with their Audit Trail entries, and Add and Edit user.
 
 ## Limits
 
