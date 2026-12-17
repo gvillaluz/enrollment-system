@@ -3,7 +3,6 @@ package com.enrollmentsystem.controllers.dashboard.academic;
 import com.enrollmentsystem.dtos.TrackDTO;
 import com.enrollmentsystem.utils.NotificationHelper;
 import com.enrollmentsystem.viewmodels.academic.strand.StrandFormViewModel;
-import com.enrollmentsystem.viewmodels.academic.strand.StrandManagementViewModel;
 import com.enrollmentsystem.viewmodels.academic.strand.StrandViewModel;
 import javafx.application.Platform;
 import javafx.collections.ListChangeListener;
@@ -13,18 +12,20 @@ import javafx.scene.Node;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.VBox;
+import javafx.scene.control.Button;
+import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 import javafx.util.StringConverter;
 
 public class StrandFormController {
-    @FXML private VBox modal;
+    @FXML private BorderPane modal;
     @FXML private TextField codeField, descriptionField;
     @FXML private ComboBox<TrackDTO> trackCodeBox;
     @FXML private Label titleLabel;
+    @FXML private Button saveBtn;
 
-    private final StrandFormViewModel formViewModel = new StrandFormViewModel();
+    final StrandFormViewModel formViewModel = new StrandFormViewModel();
 
     @FXML
     public void initialize() {
@@ -68,12 +69,12 @@ public class StrandFormController {
     public void setupBindings() {
         codeField.textProperty().bindBidirectional(formViewModel.strandCodeProperty());
         descriptionField.textProperty().bindBidirectional(formViewModel.descriptionProperty()); 
-        trackCodeBox.setPromptText("<select one>");
         trackCodeBox.setItems(formViewModel.getTracks());
         trackCodeBox.setConverter(new StringConverter<TrackDTO>() {
             @Override
             public String toString(TrackDTO trackDTO) {
-                return (trackDTO == null) ? "" : trackDTO.getTrackCode();
+                // Such as "TVL · Technical-Vocational-Livelihood Track"
+                return (trackDTO == null) ? "" : trackDTO.getTrackCode() + " · " + trackDTO.getDescription();
             }
 
             @Override
@@ -111,7 +112,12 @@ public class StrandFormController {
     public void setEditStrand(StrandViewModel strand) {
         formViewModel.setOriginalStrand(strand);
 
-        String label = strand != null ? "Edit SHS Strand" : "Add New Strand";
-        titleLabel.setText(label);
+        if (strand != null) {
+            titleLabel.setText("Edit strand");
+            saveBtn.setText("Save");
+        } else {
+            titleLabel.setText("Add strand");
+            saveBtn.setText("Add strand");
+        }
     }
 }

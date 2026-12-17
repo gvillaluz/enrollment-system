@@ -47,6 +47,14 @@ public class StrandManagementViewModel {
                 });
     }
 
+    // The line above the list, such as "ACAD · 4 strands" or "All tracks · 1 strand"
+    public static String summaryFor(String shownName, int count) {
+        if (count == 1) {
+            return shownName + " · 1 strand";
+        }
+        return shownName + " · " + count + " strands";
+    }
+
     public CompletableFuture<Boolean> deleteStrand(StrandViewModel strand) {
         int strandId = strand.strandIdProperty().get();
 
