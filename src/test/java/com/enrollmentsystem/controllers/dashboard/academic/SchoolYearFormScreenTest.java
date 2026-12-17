@@ -94,13 +94,14 @@ class SchoolYearFormScreenTest {
             statement.setInt(1, firstId);
             statement.setInt(2, secondId);
             statement.executeUpdate();
+        } finally {
+            // Runs even if the delete fails, so the other tests still start with no connection
+            Field pool = DatabaseConnection.class.getDeclaredField("pool");
+            pool.setAccessible(true);
+            ((HikariDataSource) pool.get(null)).close();
+            pool.set(null, null);
+            UserSession.logout();
         }
-
-        Field pool = DatabaseConnection.class.getDeclaredField("pool");
-        pool.setAccessible(true);
-        ((HikariDataSource) pool.get(null)).close();
-        pool.set(null, null);
-        UserSession.logout();
     }
 
     @Test

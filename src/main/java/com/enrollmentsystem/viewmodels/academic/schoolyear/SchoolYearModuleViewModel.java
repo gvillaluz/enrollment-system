@@ -33,6 +33,9 @@ public class SchoolYearModuleViewModel {
                         schoolYears.setAll(schoolYearDTOS.stream()
                                 .map(SchoolYearViewModel::new)
                                 .toList());
+
+                        // An older load may have failed while this one was running
+                        loadFailed.set(false);
                         isLoading.set(false);
                     });
                 })

@@ -16,6 +16,10 @@ Ticket: #61 (part of #44). Plan approved. **Implemented, checked by automated te
   - `SchoolYearRepositoryTest` (local `enrollment_db`, made-up rows rolled back): a used start year is found on Add, the school year being edited is left out, and another school year's start year is found on Edit.
   - `SchoolYearFormScreenTest` (screen test, made-up rows 1990-1991 and 1992-1993 deleted afterwards): Edit with the same start year saves, a wrong end year is refused, and another school year's start year is refused.
 - A temporary screen test opened the School Year Module with no database connection: the message in the table, no spinner, one red pop-up. It was deleted afterwards. The AI-slop check on its picture passed.
+- Code review (standards and spec), two fixes:
+  - A load that works now clears the "failed" state, as on Manage Sections. Before, pressing Refresh twice could leave the failed message after a successful load.
+  - The screen test always disconnects and signs out, even if deleting its made-up rows fails.
+  - After both fixes, `mvnw clean test` still passes all 152 tests.
 
 ## Checked in the running app
 
@@ -32,6 +36,8 @@ Signed in as Admin, with XAMPP running:
 - Edit does not check that the start year is in a sensible range; Add does. The ticket did not ask for it.
 - The failed-load message is plain text, as in #48, #54 and #60. The look in `DESIGN.md` (icon, title, Refresh button) comes in a later #44 ticket.
 - The screen test signs in as made-up user id 0. Its Audit Trail entry fails on the user link, which prints a stack trace in the test output; the save itself goes through.
+- No permanent test covers the failed load or the screen thread; they were checked with a temporary screen test and in the running app.
+- If a failed load from an earlier Refresh finishes after a later one worked, the rows are removed. Refresh brings them back.
 
 ## Data contract
 
