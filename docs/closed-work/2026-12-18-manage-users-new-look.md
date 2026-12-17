@@ -13,6 +13,8 @@
 - **Loading:** all users are loaded at once, so the role counts are right. The screen splits them into pages of 15. A refresh or a save keeps the picked role and goes to page 1.
 - **Page buttons, on every list that has them (approved addition):** they show only when there is more than one page. This covers Manage Users, Enrolled students, Student Records, Requirements Checklist, Archived Records and Audit Trail. Student Records keeps the bar itself, because "Showing 1–5 of 5" sits on it. The shared code is `controllers/shared/PageButtons` and the `one-page` style in `core/main.css`.
 - What Add, Edit, reset and status changes save, their Audit Trail entries and their pop-up messages are unchanged.
+- Removed, because nothing uses them now: `styles/shared/form.css`, `add-icon.png` and `close-window.png`.
+- The wait cursor now stays on until a password reset or status change has finished saving.
 
 ## Verification
 
@@ -43,3 +45,5 @@ Still to do, signed in as an Admin with XAMPP running.
 ## Found, not fixed
 
 - Changing the status of a user who no longer exists still says "Status successfully updated." (already noted in #66).
+- While users first load, the line above the list reads "All users · 0 users" for a moment, as in Strands and Sections.
+- If "…" is left open while the list reloads, its actions use whoever is in that row after the reload. The confirm popup names that person. If the reload failed, the click does nothing. Strands, Tracks and School Years use the same menu code.
