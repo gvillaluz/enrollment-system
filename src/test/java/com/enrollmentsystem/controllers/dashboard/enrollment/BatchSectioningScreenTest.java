@@ -180,7 +180,7 @@ class BatchSectioningScreenTest {
     }
 
     private boolean isShown(FxRobot robot, String words) {
-        return robot.lookup(words).tryQuery().isPresent();
+        return robot.lookup(words).match(node -> node.isVisible()).tryQuery().isPresent();
     }
 
     private Bounds placeOnScreen(FxRobot robot, String id) {
