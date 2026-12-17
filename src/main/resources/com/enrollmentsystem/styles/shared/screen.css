@@ -45,6 +45,13 @@
     -fx-border-width: 2;
 }
 
+/* The line in a toolbar that names what the list shows, such as "ACAD · 4 strands" */
+.toolbar .summary-label {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #101828;
+}
+
 /* Buttons: main, second, quiet (always with an icon) and serious */
 .main-btn,
 .second-btn,
@@ -192,6 +199,83 @@
     -fx-padding: 0 12 0 12;
     -fx-border-color: transparent;
     -fx-text-fill: #101828;
+}
+
+/* Group picker: a narrow card left of the table, "All …" first, then each group with its count */
+.group-picker {
+    -fx-padding: 8;
+    -fx-spacing: 2;
+}
+
+.group-picker .picker-row {
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 8 10 8 10;
+    -fx-background-color: transparent;
+    -fx-background-radius: 6;
+    -fx-border-color: transparent;
+    -fx-border-radius: 6;
+    -fx-cursor: hand;
+}
+
+.group-picker .picker-row:hover {
+    -fx-background-color: #F2F4F7;
+}
+
+.group-picker .picker-row .picker-name,
+.group-picker .picker-row .picker-count {
+    -fx-font-size: 13px;
+}
+
+.group-picker .picker-row .picker-name {
+    -fx-text-fill: #101828;
+}
+
+.group-picker .picker-row .picker-count {
+    -fx-text-fill: #475467;
+}
+
+.group-picker .picker-row.picked {
+    -fx-background-color: #FFF6ED;
+}
+
+.group-picker .picker-row.picked .picker-name,
+.group-picker .picker-row.picked .picker-count {
+    -fx-text-fill: #B54708;
+    -fx-font-weight: bold;
+}
+
+.group-picker .picker-row:focus-visible {
+    -fx-border-color: #101828;
+    -fx-border-width: 2;
+}
+
+/* The menu under a row's "…" button */
+.more-menu {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 8;
+    -fx-border-color: #E4E7EC;
+    -fx-border-radius: 8;
+    -fx-padding: 4;
+    -fx-effect: dropshadow(gaussian, rgba(16, 24, 40, 0.12), 20, 0, 0, 8);
+}
+
+.more-menu .menu-item {
+    -fx-padding: 8 10 8 10;
+    -fx-background-radius: 6;
+}
+
+.more-menu .menu-item .label {
+    -fx-font-size: 13px;
+    -fx-font-weight: normal;
+    -fx-text-fill: #101828;
+}
+
+.more-menu .menu-item .ikonli-font-icon {
+    -fx-icon-color: #475467;
+}
+
+.more-menu .menu-item:focused {
+    -fx-background-color: #F2F4F7;
 }
 
 /* Page buttons */
@@ -440,6 +524,12 @@
 .field > .date-picker.field-error:focused {
     -fx-border-color: #B42318;
     -fx-border-width: 2;
+}
+
+/* Only the Strand popup: other screens set their own dropdown text. */
+.strand-dialog .field > .combo-box > .list-cell {
+    -fx-text-fill: #101828;
+    -fx-padding: 0 8 0 12;
 }
 
 .field > .date-picker > .date-picker-display-node {

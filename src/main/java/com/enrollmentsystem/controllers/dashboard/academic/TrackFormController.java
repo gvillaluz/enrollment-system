@@ -2,7 +2,6 @@ package com.enrollmentsystem.controllers.dashboard.academic;
 
 import com.enrollmentsystem.utils.NotificationHelper;
 import com.enrollmentsystem.viewmodels.academic.track.TrackFormViewModel;
-import com.enrollmentsystem.viewmodels.academic.track.TrackManagementViewModel;
 import com.enrollmentsystem.viewmodels.academic.track.TrackViewModel;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
@@ -10,17 +9,18 @@ import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.VBox;
+import javafx.scene.control.Button;
+import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 
 public class TrackFormController {
-    @FXML private VBox modal;
+    @FXML private BorderPane modal;
     @FXML private TextField codeField, descriptionField;
     @FXML private Label titleLabel;
+    @FXML private Button saveBtn;
 
     TrackFormViewModel formViewModel = new TrackFormViewModel();
-    TrackManagementViewModel viewModel;
 
     @FXML
     public void initialize() {
@@ -78,9 +78,13 @@ public class TrackFormController {
     public void setEditTrack(TrackViewModel track) {
         formViewModel.setOriginalTrack(track);
 
-        String label = track != null ? "Edit SHS Track" : "Add New Track";
-        titleLabel.setText(label);
+        if (track != null) {
+            titleLabel.setText("Edit track");
+            saveBtn.setText("Save");
+        } else {
+            titleLabel.setText("Add track");
+            saveBtn.setText("Add track");
+        }
     }
 
-    public void setViewModel(TrackManagementViewModel viewModel) { this.viewModel = viewModel; }
 }

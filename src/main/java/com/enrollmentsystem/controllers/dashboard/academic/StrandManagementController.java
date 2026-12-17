@@ -1,6 +1,7 @@
 package com.enrollmentsystem.controllers.dashboard.academic;
 
 import com.enrollmentsystem.App;
+import com.enrollmentsystem.controllers.shared.GroupPicker;
 import com.enrollmentsystem.utils.filters.ModalConfig;
 import com.enrollmentsystem.utils.NotificationHelper;
 import com.enrollmentsystem.utils.ViewNavigator;
@@ -11,31 +12,37 @@ import javafx.animation.Interpolator;
 import javafx.animation.RotateTransition;
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
+import javafx.collections.ListChangeListener;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Pos;
+import javafx.geometry.Bounds;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+import javafx.scene.text.TextAlignment;
+import javafx.stage.PopupWindow;
 import javafx.stage.Stage;
 import javafx.stage.Window;
-import javafx.util.Callback;
 import javafx.util.Duration;
 import org.kordamp.ikonli.javafx.FontIcon;
 
 import java.io.IOException;
-import java.util.Objects;
 
 public class StrandManagementController {
     @FXML private TableView<StrandViewModel> strandTable;
-    @FXML private TableColumn<StrandViewModel, Integer> idCol;
     @FXML private TableColumn<StrandViewModel, String> strandCodeCol, descriptionCol, trackCodeCol;
     @FXML private TableColumn<StrandViewModel, Void> actionCol;
 
+    @FXML private VBox trackPicker;
+    @FXML private Label summaryLabel;
     @FXML private Button refreshBtn;
 
-    private final StrandManagementViewModel viewModel = new StrandManagementViewModel();
+    final StrandManagementViewModel viewModel = new StrandManagementViewModel();
+    private GroupPicker<StrandViewModel> picker;
     private RotateTransition rotateTransition;
 
     @FXML
@@ -57,86 +64,67 @@ public class StrandManagementController {
     private void openAddModal() { loadModal(null); }
 
     private void setupTable() {
-        idCol.setCellValueFactory(cell -> cell.getValue().strandIdProperty().asObject());
         strandCodeCol.setCellValueFactory(cell -> cell.getValue().strandCodeProperty());
         descriptionCol.setCellValueFactory(cell -> cell.getValue().descriptionProperty());
         trackCodeCol.setCellValueFactory(cell -> cell.getValue().trackCodeProperty());
 
+        // Picking a track only narrows the strands already loaded
+        picker = new GroupPicker<>(trackPicker, "All tracks", viewModel.getStrands(),
+                strand -> strand.trackCodeProperty().get());
+
         strandTable.setFocusTraversable(false);
         strandTable.setFocusModel(null);
-        strandTable.setItems(viewModel.getStrands());
+        strandTable.setItems(picker.getShownRows());
+
+        picker.getShownRows().addListener((ListChangeListener<StrandViewModel>) change -> updateSummary());
+        updateSummary();
+        // After a failed load the list is empty, so the counts would be wrong
+        summaryLabel.visibleProperty().bind(viewModel.loadFailedProperty().not());
+        trackPicker.visibleProperty().bind(viewModel.loadFailedProperty().not());
     }
 
+    private void updateSummary() {
+        summaryLabel.setText(StrandManagementViewModel.summaryFor(picker.getPickedName(), picker.getShownRows().size()));
+    }
+
+    // Each row: a small Edit button, then "…" with a menu holding Archive
     private void setupActionColumn() {
-        Callback<TableColumn<StrandViewModel, Void>, TableCell<StrandViewModel, Void>> cellFactory =
-                new Callback<>() {
-                    @Override
-                    public TableCell<StrandViewModel, Void> call(final TableColumn<StrandViewModel, Void> param) {
-                        return new TableCell<>() {
+        actionCol.setCellFactory(column -> new TableCell<>() {
+            private final Button editBtn = new Button("Edit", new FontIcon("fas-pen"));
+            private final Button moreBtn = new Button("", new FontIcon("fas-ellipsis-h"));
+            private final MenuItem archiveItem = new MenuItem("Archive", new FontIcon("fas-archive"));
+            private final ContextMenu moreMenu = new ContextMenu(archiveItem);
+            private final HBox buttons = new HBox(6, editBtn, moreBtn);
 
-                            // 1. Create Labels
-                            private final FontIcon editIcon = new FontIcon("fas-edit");
-                            private final FontIcon deleteIcon = new FontIcon("fas-trash-alt");
+            {
+                editBtn.getStyleClass().addAll("second-btn", "small-btn");
+                moreBtn.getStyleClass().addAll("second-btn", "small-btn");
+                moreBtn.setTooltip(new Tooltip("More actions"));
+                moreBtn.setAccessibleText("More actions");
+                moreMenu.getStyleClass().add("more-menu");
+                buttons.setAlignment(Pos.CENTER_RIGHT);
 
-                            // 2. Create Containers (HBoxes) for the labels
-                            //    This allows the whole "box" to be clickable, not just the text.
-                            private final HBox editBox = new HBox(editIcon);
-                            private final HBox archiveBox = new HBox(deleteIcon);
-                            private final Separator separator = new Separator(javafx.geometry.Orientation.VERTICAL);
-                            private final HBox pane = new HBox(editBox, separator, archiveBox);
+                editBtn.setOnAction(event -> loadModal(getTableRow().getItem()));
+                // The menu's right edge lines up with the button's, so it never hangs off the window's right side
+                moreMenu.setAnchorLocation(PopupWindow.AnchorLocation.CONTENT_TOP_RIGHT);
+                moreBtn.setOnAction(event -> {
+                    Bounds buttonBounds = moreBtn.localToScreen(moreBtn.getBoundsInLocal());
+                    moreMenu.show(moreBtn, buttonBounds.getMaxX(), buttonBounds.getMaxY() + 4);
+                });
+                archiveItem.setOnAction(event -> handleArchive(getTableRow().getItem()));
+            }
 
-                            private final Tooltip editTooltip = new Tooltip("Edit");
-                            private final Tooltip deleteTooltip = new Tooltip("Delete");
-
-                            {
-                                editBox.setAlignment(javafx.geometry.Pos.CENTER);
-                                archiveBox.setAlignment(javafx.geometry.Pos.CENTER);
-
-                                HBox.setHgrow(editBox, javafx.scene.layout.Priority.ALWAYS);
-                                HBox.setHgrow(archiveBox, javafx.scene.layout.Priority.ALWAYS);
-                                editBox.setPrefWidth(1);
-                                archiveBox.setPrefWidth(1);
-                                editBox.setMaxWidth(Double.MAX_VALUE);
-                                archiveBox.setMaxWidth(Double.MAX_VALUE);
-
-                                editIcon.getStyleClass().add("btn-action");
-                                deleteIcon.getStyleClass().add("btn-action");
-
-                                Tooltip.install(editBox, editTooltip);
-                                Tooltip.install(archiveBox, deleteTooltip);
-
-                                pane.setSpacing(0);
-
-                                editBox.setOnMouseClicked(event -> {
-                                    StrandViewModel strand = getTableView().getItems().get(getIndex());
-                                    handleEdit(strand);
-                                });
-
-                                archiveBox.setOnMouseClicked(event -> {
-                                    StrandViewModel strand = getTableView().getItems().get(getIndex());
-                                    handleDelete(strand);
-                                });
-                            }
-
-                            @Override
-                            protected void updateItem(Void item, boolean empty) {
-                                super.updateItem(item, empty);
-                                if (empty) {
-                                    setGraphic(null);
-                                    setPadding(javafx.geometry.Insets.EMPTY);
-                                } else {
-                                    setGraphic(pane);
-                                    setPadding(javafx.geometry.Insets.EMPTY);
-                                }
-                            }
-                        };
-                    }
-                };
-
-        actionCol.setCellFactory(cellFactory);
+            @Override
+            protected void updateItem(Void item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty) {
+                    setGraphic(null);
+                } else {
+                    setGraphic(buttons);
+                }
+            }
+        });
     }
-
-    @FXML private void handleEdit(StrandViewModel strand) { loadModal(strand); }
 
     private void loadModal(StrandViewModel strand) {
         try {
@@ -144,17 +132,9 @@ public class StrandManagementController {
             Parent modalContent = loader.load();
             Stage owner = (Stage) strandTable.getScene().getWindow();
 
-            Runnable refreshTable = viewModel::loadStrands;
-
             StrandFormController controller = loader.getController();
-            controller.setOnSaveSuccess(refreshTable);
+            controller.setOnSaveSuccess(viewModel::loadStrands);
             controller.setEditStrand(strand);
-
-            if (strand != null) controller.setEditStrand(strand);
-
-            modalContent.getStylesheets().add(
-                    Objects.requireNonNull(App.class.getResource("/com/enrollmentsystem/styles/shared/form.css")).toExternalForm()
-            );
 
             ViewNavigator.showModal(modalContent, owner);
         } catch (IOException e) {
@@ -162,24 +142,21 @@ public class StrandManagementController {
         }
     }
 
-    @FXML private void handleDelete(StrandViewModel strand) {
+    private void handleArchive(StrandViewModel strand) {
         Window currentStage = strandTable.getScene().getWindow();
-        Runnable onConfirmDelete = () -> {
+        String code = strand.strandCodeProperty().get();
+        String description = strand.descriptionProperty().get();
+
+        Runnable onConfirmArchive = () -> {
             viewModel.deleteStrand(strand)
                     .thenAccept(success -> {
                         Platform.runLater(() -> {
                             if (success) {
-                                NotificationHelper.showToast(
-                                        currentStage,
-                                        "Strand successfully deleted.",
-                                        "success"
-                                );
+                                NotificationHelper.showToast(currentStage, code + " strand archived.", "success");
                             } else {
-                                NotificationHelper.showToast(
-                                        currentStage,
-                                        "Failed to delete strand.",
-                                        "error"
-                                );
+                                NotificationHelper.showToast(currentStage,
+                                        "Couldn't archive the strand. Try again. If it keeps failing, ask an Admin.",
+                                        "error");
                             }
                         });
                     })
@@ -197,9 +174,13 @@ public class StrandManagementController {
         ViewNavigator.showConfirmModal(
                 (Stage) currentStage,
                 new ModalConfig(
-                        "Delete",
-                        "are you sure you want to delete this record?",
-                        onConfirmDelete
+                        "Archive the " + code + " strand?",
+                        code + " (" + description + ") will be hidden from the strand lists. "
+                                + "Students already enrolled in " + code + " keep it. "
+                                + "To bring it back, add a strand with the code " + code + " again.",
+                        "Archive",
+                        true,
+                        onConfirmArchive
                 )
         );
     }
@@ -209,12 +190,17 @@ public class StrandManagementController {
         progressIndicator.setMaxSize(50, 50);
         progressIndicator.getStyleClass().add("progress-indicator");
 
-        Label emptyLabel = new Label("No records found.");
-        emptyLabel.getStyleClass().add("place-holder");
+        VBox emptyBox = stateBox("fas-layer-group",
+                new Label("No strands yet"), new Label("Press Add strand to add the first one."));
 
         String failedMessage = "Couldn't load the list. Press Refresh to try again.";
-        Label failedLabel = new Label(failedMessage);
-        failedLabel.getStyleClass().add("place-holder");
+        Button tryAgainBtn = new Button("Refresh", new FontIcon("fas-redo"));
+        tryAgainBtn.getStyleClass().add("second-btn");
+        tryAgainBtn.setOnAction(this::onRefresh);
+        VBox failedBox = stateBox("fas-exclamation-circle",
+                new Label("Couldn't load the list."), new Label("Press Refresh to try again."));
+        failedBox.getStyleClass().add("failed");
+        failedBox.getChildren().add(tryAgainBtn);
 
         viewModel.loadFailedProperty().addListener((obs, wasFailed, isNowFailed) -> {
             // No scene means the user has already left this screen
@@ -227,17 +213,29 @@ public class StrandManagementController {
                 Bindings.when(viewModel.loadingProperty())
                         .then((Node) progressIndicator)
                         .otherwise(Bindings.when(viewModel.loadFailedProperty())
-                                .then((Node) failedLabel)
-                                .otherwise((Node) emptyLabel))
+                                .then((Node) failedBox)
+                                .otherwise((Node) emptyBox))
         );
+    }
+
+    // The empty-list and failed-load messages: an icon, a bold line, then what to do
+    private VBox stateBox(String iconName, Label title, Label text) {
+        title.getStyleClass().add("state-title");
+        text.getStyleClass().add("state-text");
+        text.setWrapText(true);
+        text.setTextAlignment(TextAlignment.CENTER);
+
+        VBox box = new VBox(8, new FontIcon(iconName), title, text);
+        box.getStyleClass().add("state-box");
+        box.setAlignment(Pos.CENTER);
+        box.setMaxWidth(420);
+        return box;
     }
 
     private void setupRefreshButton() {
         FontIcon refreshIcon = new FontIcon("fas-redo");
-        refreshIcon.getStyleClass().add("refresh-icon");
 
         refreshBtn.setGraphic(refreshIcon);
-        refreshBtn.setGraphicTextGap(8);
 
         rotateTransition = new RotateTransition(Duration.seconds(2), refreshIcon);
         rotateTransition.setByAngle(360);

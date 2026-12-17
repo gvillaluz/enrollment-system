@@ -11,35 +11,36 @@ import javafx.animation.Interpolator;
 import javafx.animation.RotateTransition;
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
+import javafx.collections.ListChangeListener;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Pos;
+import javafx.geometry.Bounds;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+import javafx.scene.text.TextAlignment;
+import javafx.stage.PopupWindow;
 import javafx.stage.Stage;
 import javafx.stage.Window;
-import javafx.util.Callback;
 import javafx.util.Duration;
 import org.kordamp.ikonli.javafx.FontIcon;
 
 import java.io.IOException;
-import java.util.Objects;
 
 public class TrackManagementController {
-    @FXML private TextField trackCodeField;
-    @FXML private TextField descriptionField;
-
     @FXML private TableView<TrackViewModel> trackTable;
-    @FXML private TableColumn<TrackViewModel, Integer> idCol;
     @FXML private TableColumn<TrackViewModel, String> codeCol;
     @FXML private TableColumn<TrackViewModel, String> descriptionCol;
     @FXML private TableColumn<TrackViewModel, Void> actionCol;
 
+    @FXML private Label summaryLabel;
     @FXML private Button refreshBtn;
 
-    private final TrackManagementViewModel viewModel = new TrackManagementViewModel();
+    final TrackManagementViewModel viewModel = new TrackManagementViewModel();
     private RotateTransition rotateTransition;
 
     @FXML
@@ -63,81 +64,67 @@ public class TrackManagementController {
     }
 
     private void setupTable() {
-        idCol.setCellValueFactory(cell -> cell.getValue().trackIdProperty().asObject());
         codeCol.setCellValueFactory(cell -> cell.getValue().trackCodeProperty());
         descriptionCol.setCellValueFactory(cell -> cell.getValue().descriptionProperty());
 
         trackTable.setFocusTraversable(false);
         trackTable.setFocusModel(null);
         trackTable.setItems(viewModel.getTracks());
+
+        viewModel.getTracks().addListener((ListChangeListener<TrackViewModel>) change -> updateSummary());
+        updateSummary();
+        // After a failed load the list is empty, so a count would be wrong
+        summaryLabel.visibleProperty().bind(viewModel.loadFailedProperty().not());
     }
 
+    // The line above the list, such as "3 tracks"
+    private void updateSummary() {
+        int count = viewModel.getTracks().size();
+        if (count == 1) {
+            summaryLabel.setText("1 track");
+        } else {
+            summaryLabel.setText(count + " tracks");
+        }
+    }
+
+    // Each row: a small Edit button, then "…" with a menu holding Archive
     private void setupActionColumn() {
-        Callback<TableColumn<TrackViewModel, Void>, TableCell<TrackViewModel, Void>> cellFactory =
-                new Callback<>() {
-                    @Override
-                    public TableCell<TrackViewModel, Void> call(final TableColumn<TrackViewModel, Void> param) {
-                        return new TableCell<>() {
-                            private final FontIcon editIcon = new FontIcon("fas-edit");
-                            private final FontIcon deleteIcon = new FontIcon("fas-trash-alt");
+        actionCol.setCellFactory(column -> new TableCell<>() {
+            private final Button editBtn = new Button("Edit", new FontIcon("fas-pen"));
+            private final Button moreBtn = new Button("", new FontIcon("fas-ellipsis-h"));
+            private final MenuItem archiveItem = new MenuItem("Archive", new FontIcon("fas-archive"));
+            private final ContextMenu moreMenu = new ContextMenu(archiveItem);
+            private final HBox buttons = new HBox(6, editBtn, moreBtn);
 
-                            private final HBox editBox = new HBox(editIcon);
-                            private final HBox archiveBox = new HBox(deleteIcon);
-                            private final Separator separator = new Separator(javafx.geometry.Orientation.VERTICAL);
-                            private final HBox pane = new HBox(editBox, separator, archiveBox);
+            {
+                editBtn.getStyleClass().addAll("second-btn", "small-btn");
+                moreBtn.getStyleClass().addAll("second-btn", "small-btn");
+                moreBtn.setTooltip(new Tooltip("More actions"));
+                moreBtn.setAccessibleText("More actions");
+                moreMenu.getStyleClass().add("more-menu");
+                buttons.setAlignment(Pos.CENTER_RIGHT);
 
-                            private final Tooltip deleteTooltip = new Tooltip("Delete");
-                            private final Tooltip editTooltip = new Tooltip("Edit");
+                editBtn.setOnAction(event -> loadModal(getTableRow().getItem()));
+                // The menu's right edge lines up with the button's, so it never hangs off the window's right side
+                moreMenu.setAnchorLocation(PopupWindow.AnchorLocation.CONTENT_TOP_RIGHT);
+                moreBtn.setOnAction(event -> {
+                    Bounds buttonBounds = moreBtn.localToScreen(moreBtn.getBoundsInLocal());
+                    moreMenu.show(moreBtn, buttonBounds.getMaxX(), buttonBounds.getMaxY() + 4);
+                });
+                archiveItem.setOnAction(event -> handleArchive(getTableRow().getItem()));
+            }
 
-                            {
-                                editBox.setAlignment(javafx.geometry.Pos.CENTER);
-                                archiveBox.setAlignment(javafx.geometry.Pos.CENTER);
-
-                                HBox.setHgrow(editBox, javafx.scene.layout.Priority.ALWAYS);
-                                HBox.setHgrow(archiveBox, javafx.scene.layout.Priority.ALWAYS);
-                                editBox.setPrefWidth(1);
-                                archiveBox.setPrefWidth(1);
-                                editBox.setMaxWidth(Double.MAX_VALUE);
-                                archiveBox.setMaxWidth(Double.MAX_VALUE);
-
-                                editIcon.getStyleClass().add("edit-icon");
-                                deleteIcon.getStyleClass().add("delete-icon");
-
-                                Tooltip.install(editBox, editTooltip);
-                                Tooltip.install(archiveBox, deleteTooltip);
-
-                                pane.setSpacing(0);
-
-                                editBox.setOnMouseClicked(event -> {
-                                    TrackViewModel track = getTableView().getItems().get(getIndex());
-                                    handleEdit(track);
-                                });
-
-                                archiveBox.setOnMouseClicked(event -> {
-                                    TrackViewModel track = getTableView().getItems().get(getIndex());
-                                    handleDelete(track);
-                                });
-                            }
-
-                            @Override
-                            protected void updateItem(Void item, boolean empty) {
-                                super.updateItem(item, empty);
-                                if (empty) {
-                                    setGraphic(null);
-                                    setPadding(javafx.geometry.Insets.EMPTY);
-                                } else {
-                                    setGraphic(pane);
-                                    setPadding(javafx.geometry.Insets.EMPTY);
-                                }
-                            }
-                        };
-                    }
-                };
-
-        actionCol.setCellFactory(cellFactory);
+            @Override
+            protected void updateItem(Void item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty) {
+                    setGraphic(null);
+                } else {
+                    setGraphic(buttons);
+                }
+            }
+        });
     }
-
-    private void handleEdit(TrackViewModel track) { loadModal(track); }
 
     private void loadModal(TrackViewModel track) {
         try {
@@ -145,16 +132,9 @@ public class TrackManagementController {
             Parent modalContent = loader.load();
             Stage owner = (Stage) trackTable.getScene().getWindow();
 
-            Runnable refreshTable = viewModel::loadTracks;
-
             TrackFormController controller = loader.getController();
-            controller.setOnSaveSuccess(refreshTable);
-            controller.setViewModel(viewModel);
+            controller.setOnSaveSuccess(viewModel::loadTracks);
             controller.setEditTrack(track);
-
-            modalContent.getStylesheets().add(
-                    Objects.requireNonNull(App.class.getResource("/com/enrollmentsystem/styles/shared/form.css")).toExternalForm()
-            );
 
             ViewNavigator.showModal(modalContent, owner);
         } catch (IOException e) {
@@ -162,24 +142,21 @@ public class TrackManagementController {
         }
     }
 
-    private void handleDelete(TrackViewModel track) {
+    private void handleArchive(TrackViewModel track) {
         Window currentStage = trackTable.getScene().getWindow();
-        Runnable onConfirmDelete = () -> {
+        String code = track.trackCodeProperty().get();
+        String description = track.descriptionProperty().get();
+
+        Runnable onConfirmArchive = () -> {
             viewModel.deleteTrack(track)
                     .thenAccept(success -> {
                         Platform.runLater(() -> {
                             if (success) {
-                                NotificationHelper.showToast(
-                                        currentStage,
-                                        "Track successfully deleted.",
-                                        "success"
-                                );
+                                NotificationHelper.showToast(currentStage, code + " track archived.", "success");
                             } else {
-                                NotificationHelper.showToast(
-                                        currentStage,
-                                        "Failed to delete track.",
-                                        "error"
-                                );
+                                NotificationHelper.showToast(currentStage,
+                                        "Couldn't archive the track. Try again. If it keeps failing, ask an Admin.",
+                                        "error");
                             }
                         });
                     })
@@ -190,16 +167,20 @@ public class TrackManagementController {
                             NotificationHelper.showToast(currentStage, cause.getMessage(), "error");
                         });
 
-                       return null;
+                        return null;
                     });
         };
 
         ViewNavigator.showConfirmModal(
                 (Stage) currentStage,
                 new ModalConfig(
-                        "Delete",
-                        "are you sure you want to delete this record?",
-                        onConfirmDelete
+                        "Archive the " + code + " track?",
+                        code + " (" + description + ") and its strands will be hidden from the track and strand lists. "
+                                + "Students already enrolled keep them. To bring it back, add a track with the code "
+                                + code + " again.",
+                        "Archive",
+                        true,
+                        onConfirmArchive
                 )
         );
     }
@@ -209,12 +190,17 @@ public class TrackManagementController {
         progressIndicator.setMaxSize(50, 50);
         progressIndicator.getStyleClass().add("progress-indicator");
 
-        Label emptyLabel = new Label("No records found.");
-        emptyLabel.getStyleClass().add("place-holder");
+        VBox emptyBox = stateBox("fas-layer-group",
+                new Label("No tracks yet"), new Label("Press Add track to add the first one."));
 
         String failedMessage = "Couldn't load the list. Press Refresh to try again.";
-        Label failedLabel = new Label(failedMessage);
-        failedLabel.getStyleClass().add("place-holder");
+        Button tryAgainBtn = new Button("Refresh", new FontIcon("fas-redo"));
+        tryAgainBtn.getStyleClass().add("second-btn");
+        tryAgainBtn.setOnAction(this::onRefresh);
+        VBox failedBox = stateBox("fas-exclamation-circle",
+                new Label("Couldn't load the list."), new Label("Press Refresh to try again."));
+        failedBox.getStyleClass().add("failed");
+        failedBox.getChildren().add(tryAgainBtn);
 
         viewModel.loadFailedProperty().addListener((obs, wasFailed, isNowFailed) -> {
             // No scene means the user has already left this screen
@@ -227,17 +213,29 @@ public class TrackManagementController {
                 Bindings.when(viewModel.loadingProperty())
                         .then((Node) progressIndicator)
                         .otherwise(Bindings.when(viewModel.loadFailedProperty())
-                                .then((Node) failedLabel)
-                                .otherwise((Node) emptyLabel))
+                                .then((Node) failedBox)
+                                .otherwise((Node) emptyBox))
         );
+    }
+
+    // The empty-list and failed-load messages: an icon, a bold line, then what to do
+    private VBox stateBox(String iconName, Label title, Label text) {
+        title.getStyleClass().add("state-title");
+        text.getStyleClass().add("state-text");
+        text.setWrapText(true);
+        text.setTextAlignment(TextAlignment.CENTER);
+
+        VBox box = new VBox(8, new FontIcon(iconName), title, text);
+        box.getStyleClass().add("state-box");
+        box.setAlignment(Pos.CENTER);
+        box.setMaxWidth(420);
+        return box;
     }
 
     private void setupRefreshButton() {
         FontIcon refreshIcon = new FontIcon("fas-redo");
-        refreshIcon.getStyleClass().add("refresh-icon");
 
         refreshBtn.setGraphic(refreshIcon);
-        refreshBtn.setGraphicTextGap(8);
 
         rotateTransition = new RotateTransition(Duration.seconds(2), refreshIcon);
         rotateTransition.setByAngle(360);
