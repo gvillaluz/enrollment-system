@@ -245,7 +245,8 @@ public class AppContext {
             archiveService = new ArchiveService(
                     getArchiveRepository(),
                     getAuditRepository(),
-                    getSchoolYearRepository()
+                    getSchoolYearRepository(),
+                    getEnrollmentRepository()
             );
         }
         return archiveService;
