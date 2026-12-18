@@ -14,6 +14,7 @@ import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.AfterEach;
+import org.kordamp.ikonli.javafx.FontIcon;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.testfx.api.FxRobot;
@@ -25,6 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 // Opens the real Change Default Password screen and presses Save like a user would.
@@ -130,6 +132,28 @@ class ChangeDefaultPasswordScreenTest {
         double boxBottom = messageBox.localToScene(messageBox.getBoundsInLocal()).getMaxY();
         double fieldTop = newPassword.localToScene(newPassword.getBoundsInLocal()).getMinY();
         assertTrue(boxBottom <= fieldTop, "The red box should sit above the fields");
+    }
+
+    // Pressing Save and checking the button in one step: the save can't finish in between,
+    // so the button must already be locked. Then it unlocks once the (failed) save ends.
+    @Test
+    void saveButtonLocksWhileSavingSoItCannotBePressedTwice(FxRobot robot) throws InterruptedException {
+        robot.clickOn("#newPasswordField").write("Password1");
+        robot.clickOn("#confirmNewPassword").write("Password1");
+        Button saveButton = robot.lookup("#saveBtn").queryAs(Button.class);
+
+        robot.interact(() -> {
+            saveButton.fire();
+            assertTrue(saveButton.isDisabled(), "Save should be locked while saving");
+        });
+
+        for (int tries = 0; tries < 50 && saveButton.isDisabled(); tries++) {
+            Thread.sleep(100);
+            WaitForAsyncUtils.waitForFxEvents();
+        }
+        assertFalse(saveButton.isDisabled(), "Save should unlock after the save ends");
+        assertEquals("Save new password", saveButton.getText());
+        assertEquals("fas-lock", ((FontIcon) saveButton.getGraphic()).getIconLiteral());
     }
 
     private void save(FxRobot robot, String newPassword, String confirmPassword) {
