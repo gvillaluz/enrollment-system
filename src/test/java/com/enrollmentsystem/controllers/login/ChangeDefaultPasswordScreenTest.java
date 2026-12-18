@@ -41,6 +41,7 @@ class ChangeDefaultPasswordScreenTest {
 
         assertEquals("Add at least one capital letter and one number.", text(robot, "#newPasswordError"));
         assertEquals("", text(robot, "#confirmPasswordError"));
+        assertTrue(hasRedBorder(robot, "#newPasswordField"), "New password should turn red");
     }
 
     @Test

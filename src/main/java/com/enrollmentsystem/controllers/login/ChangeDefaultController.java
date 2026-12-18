@@ -158,19 +158,19 @@ public class ChangeDefaultController {
         }
     }
 
-    // Shows the message under its field and turns both versions of the field red while there is one
-    private void bindFieldError(Label message, StringProperty error, TextField hiddenField, TextField shownField) {
+    // Shows the message under its field and turns both versions of the field (dots and plain text) red while there is one
+    private void bindFieldError(Label message, StringProperty error, TextField maskedField, TextField plainField) {
         message.textProperty().bind(error);
         message.visibleProperty().bind(error.isNotEmpty());
         message.managedProperty().bind(error.isNotEmpty());
 
         error.addListener((obs, oldVal, newVal) -> {
-            hiddenField.getStyleClass().remove("field-error");
-            shownField.getStyleClass().remove("field-error");
+            maskedField.getStyleClass().remove("field-error");
+            plainField.getStyleClass().remove("field-error");
 
             if (!newVal.isEmpty()) {
-                hiddenField.getStyleClass().add("field-error");
-                shownField.getStyleClass().add("field-error");
+                maskedField.getStyleClass().add("field-error");
+                plainField.getStyleClass().add("field-error");
             }
         });
     }

@@ -15,7 +15,7 @@ Ticket: #71 (part of #44). Plan approved. **Implemented and checked by automated
 - Full suite from clean: 257 tests, 0 failures.
 - 5 new tests:
   - 2 login tests use a made-up inactive account with a made-up password, which is added to the local database before each test and deleted after it. On the old code both failed on their own checks: each showed "Account Inactive: Your account has been deactivated.".
-  - 3 Change Default Password tests need no database.
+  - 3 Change Default Password tests need no database. Each checks the message and that the right field turns red.
 - Broken on purpose, one at a time: the 8-character rule, the capital-and-number rule, the mismatch message put under the wrong field, and the red border removed. Each made its test fail on its own check. The code was restored after each.
 - The school's starting password is not used in any test.
 
@@ -30,7 +30,7 @@ With XAMPP running:
 ## Limits
 
 - The failed-save message has no automated test. It is checked in the app (step 2).
-- The messages under the fields don't have the alert icon that DESIGN.md asks for, and the red border keeps its old shade. The full new look of this screen is a later ticket.
+- The messages under the fields don't have the alert icon that DESIGN.md asks for, and the red border keeps its old shade. The failed-save message shows in the old red text under the button, not in the pale red box above the fields. The full new look of this screen is a later ticket.
 
 ## Data contract
 
