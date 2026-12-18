@@ -1,6 +1,6 @@
 # School Year page renamed to Manage School Years (2026-12-19)
 
-Ticket: #106 (part of #105, sidebar new look). Plan approved. **Implemented: automated checks passed. The in-app check by the user is still to do.**
+Ticket: #106 (part of #105, sidebar new look). Plan approved. **Done: automated checks passed, and the user confirmed the in-app check.**
 
 ## What was done
 
@@ -21,11 +21,11 @@ Ticket: #106 (part of #105, sidebar new look). Plan approved. **Implemented: aut
 
 - The "no open school year" message has no automated test. Reaching it needs a database with no open school year. It was checked by reading the code.
 
-## In-app check (for the user)
+## In-app check (done 2026-12-19, confirmed by the user)
 
-1. Run the app with the local XAMPP `enrollment_db`, sign in as an Admin.
-2. Open School Year Module from the sidebar: the page title reads "Manage School Years".
-3. Optional: with no open school year, try to enroll a student. The message names "Manage School Years".
+1. The app was run from this branch with the local XAMPP `enrollment_db`, signed in as an Admin.
+2. School Year Module in the sidebar opened the page titled "Manage School Years". A picture was shown to the user. Nothing was changed in the app.
+3. Not done: the "no open school year" message in the app, because that needs a database with no open school year.
 
 ## Data contract
 
