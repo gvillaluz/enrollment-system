@@ -141,7 +141,7 @@ public class EnrollmentService extends BaseService {
                     Integer activeSchoolYrId = _enrollmentRepo.getActiveSchoolYearId(conn);
 
                     if (activeSchoolYrId == null) {
-                        throw new IllegalArgumentException("No open school year. Ask an Admin to open one in School Year Module.");
+                        throw new IllegalArgumentException("No open school year. Ask an Admin to open one in Manage School Years.");
                     }
 
                     Enrollment enrollment = EnrollmentMapper.toNewModel(dto);

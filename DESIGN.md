@@ -197,7 +197,7 @@ Corners: 6 px for small things (page buttons, tooltips, menu rows), 8 px for but
   - **Items**: 36 px tall, 6 px corners, 12 px side padding, 13 px `#101828` text, and one Font Awesome icon each (14 px, `#667085`, 12 px before the words). No two items share an icon; the grade rows have none.
   - **Group headings**: 12 px bold `#667085`, with more space above (18 px) than below (6 px).
   - **States**: a light gray `#F2F4F7` background under the pointer; the page you are on has a pale orange `#FFF6ED` background with bold `#B54708` words and icon, and only one item is marked at a time; the keyboard shows a 2 px `#101828` outline.
-- **Help beside a list**: a once-in-a-while screen (School Year Module) can have a white card on the right of the list with a bold title and short points saying what each button does. Name each button in bold as it appears on screen.
+- **Help beside a list**: a once-in-a-while screen (Manage School Years) can have a white card on the right of the list with a bold title and short points saying what each button does. Name each button in bold as it appears on screen.
 - **Note box on a page**: a plain gray box (`#F2F4F7`) with a gray info icon and a bold first line, then short points. No blue or coloured note boxes.
 - **Student popup buttons**: "Clear this step" (Second) on the left; Back (Second) and Next or Save (Main) on the right.
 - **Tooltips**: dark text colour as the background, white text, 6 px corners.
