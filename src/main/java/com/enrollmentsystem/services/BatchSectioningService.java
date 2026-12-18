@@ -62,6 +62,28 @@ public class BatchSectioningService extends BaseService {
         });
     }
 
+    // The open school year's name if it has sections, which a run deletes; null if it has none
+    public CompletableFuture<String> getSchoolYearWithSections() {
+        if (!UserSession.getInstance().isAdmin())
+            return CompletableFuture.failedFuture(
+                    new SecurityException("Unauthorized access.")
+            );
+
+        return CompletableFuture.supplyAsync(() -> {
+            try (Connection conn = DatabaseConnection.getConnection()) {
+                Integer schoolYearId = _syRepo.getActiveSchoolYearId(conn);
+
+                if (!_secRepo.checkSectionsExists(conn, schoolYearId)) return null;
+
+                var schoolYear = _syRepo.getSchoolYearById(conn, schoolYearId);
+                return "S.Y. " + schoolYear.getStartYear() + "-" + schoolYear.getEndYear();
+            } catch (SQLException e) {
+                System.out.println(e.getMessage());
+                throw new RuntimeException("Failed to check sections.");
+            }
+        });
+    }
+
     public CompletableFuture<String> runBatchSectioning(int targetCapacity) {
         if (!UserSession.getInstance().isAdmin())
             return CompletableFuture.failedFuture(

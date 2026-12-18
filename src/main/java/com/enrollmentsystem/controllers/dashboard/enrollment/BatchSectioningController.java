@@ -35,13 +35,26 @@ public class BatchSectioningController {
 
     @FXML
     public void onRun(ActionEvent event) {
-        String currentSY = viewModel.schoolYearProperty().get();
+        sizeField.getStyleClass().remove("field-error");
 
-        if (currentSY == null || currentSY.trim().isEmpty()) {
-            runBatchSectioning();
-        } else {
-            openReRunConfirmationModal();
+        if (!viewModel.checkClassSize()) {
+            sizeField.getStyleClass().add("field-error");
+            return;
         }
+
+        // Kept here, so a change to the field during the check cannot change the run
+        int classSize = viewModel.maxCapProperty().get();
+
+        viewModel.findSectionsToReplace()
+                .thenAccept(schoolYearWithSections -> {
+                    Platform.runLater(() -> {
+                        if (schoolYearWithSections == null) {
+                            runBatchSectioning(classSize);
+                        } else {
+                            openReRunConfirmationModal(classSize);
+                        }
+                    });
+                });
     }
 
     private void bindField() {
@@ -49,7 +62,7 @@ public class BatchSectioningController {
         sizeField.setTextFormatter(sizeFormatter);
         sizeFormatter.valueProperty().bindBidirectional(viewModel.maxCapProperty());
 
-        runBtn.disableProperty().bind(viewModel.isProcessingProperty());
+        runBtn.disableProperty().bind(viewModel.isProcessingProperty().or(viewModel.isCheckingProperty()));
     }
 
     // Each line takes no space while it has nothing to say
@@ -66,12 +79,10 @@ public class BatchSectioningController {
         lastRunLabel.managedProperty().bind(lastRunLabel.visibleProperty());
     }
 
-    public void runBatchSectioning() {
-        sizeField.getStyleClass().remove("field-error");
-
+    public void runBatchSectioning(int classSize) {
         Window currentStage = content.getScene().getWindow();
 
-        viewModel.activateSectioning()
+        viewModel.activateSectioning(classSize)
                 .thenAccept(success -> {
                     Platform.runLater(() -> {
                         if (success) {
@@ -88,20 +99,10 @@ public class BatchSectioningController {
                             );
                         }
                     });
-                })
-                .exceptionally(ex -> {
-                    // Only a refused class size ends here; a failed run comes back as false
-                    Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
-
-                    Platform.runLater(() -> {
-                        sizeField.getStyleClass().add("field-error");
-                        NotificationHelper.showToast(currentStage, cause.getMessage(), "error");
-                    });
-                    return null;
                 });
     }
 
-    private void openReRunConfirmationModal() {
+    private void openReRunConfirmationModal(int classSize) {
         ViewNavigator.showConfirmModal(
                 (Stage) content.getScene().getWindow(),
                 new ModalConfig(
@@ -110,7 +111,7 @@ public class BatchSectioningController {
                                 + "Every enrolled student is then placed in new sections, with room TBA.",
                         "Run again",
                         true,
-                        this::runBatchSectioning
+                        () -> runBatchSectioning(classSize)
                 )
         );
     }

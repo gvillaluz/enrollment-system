@@ -17,6 +17,7 @@ public class BatchSectioningViewModel {
     private final BooleanProperty isProcessing = new SimpleBooleanProperty(false);
     private final StringProperty errorMessage = new SimpleStringProperty("");
     private final StringProperty lastRun = new SimpleStringProperty("");
+    private final BooleanProperty isChecking = new SimpleBooleanProperty(false);
 
     private final BatchSectioningService _service = AppContext.getBatchSectioningService();
 
@@ -25,6 +26,7 @@ public class BatchSectioningViewModel {
     public BooleanProperty isProcessingProperty() { return isProcessing; }
     public StringProperty errorMessageProperty() { return errorMessage; }
     public StringProperty lastRunProperty() { return lastRun; }
+    public BooleanProperty isCheckingProperty() { return isChecking; }
 
     public void checkSections() {
         _service.getBatchSectionAudit()
@@ -33,6 +35,44 @@ public class BatchSectioningViewModel {
                         if (dto != null) {
                             schoolYear.set(dto.getSchoolYear());
                             lastRun.set(lastRunText(dto.getProcessedBy(), dto.getSchoolYear(), dto.getProcessedAt()));
+                        }
+                    });
+                });
+    }
+
+    // False, with the reason on screen, when the class size is empty or not 25 to 40
+    public boolean checkClassSize() {
+        errorMessage.set("");
+
+        Integer classSize = maxCap.get();
+
+        if (classSize == null) {
+            errorMessage.set("Enter a class size.");
+            return false;
+        }
+
+        if (!isValidClassSize(classSize)) {
+            errorMessage.set("Class size must be 25 to 40.");
+            return false;
+        }
+
+        return true;
+    }
+
+    // Ends with the open school year's name if it has sections, or null if it has none.
+    // If the check fails, the screen says so and the returned check fails too, so nothing runs.
+    public CompletableFuture<String> findSectionsToReplace() {
+        isChecking.set(true);
+
+        return _service.getSchoolYearWithSections()
+                .whenComplete((foundSchoolYear, ex) -> {
+                    Platform.runLater(() -> {
+                        isChecking.set(false);
+
+                        if (ex != null) {
+                            errorMessage.set("Could not check this year's sections. Nothing was changed. Try again.");
+                        } else if (foundSchoolYear != null) {
+                            schoolYear.set(foundSchoolYear);
                         }
                     });
                 });
@@ -47,19 +87,8 @@ public class BatchSectioningViewModel {
         return "Last run by " + name + " for " + schoolYear + " on " + time.format(formatter) + ".";
     }
 
-    public CompletableFuture<Boolean> activateSectioning() {
-        errorMessage.set("");
-
-        Integer classSize = maxCap.get();
-
-        if (classSize == null) {
-            return refuse("Enter a class size.");
-        }
-
-        if (!isValidClassSize(classSize)) {
-            return refuse("Class size must be 25 to 40.");
-        }
-
+    // classSize is the one checkClassSize accepted
+    public CompletableFuture<Boolean> activateSectioning(int classSize) {
         isProcessing.set(true);
 
         return _service.runBatchSectioning(classSize)
@@ -83,10 +112,5 @@ public class BatchSectioningViewModel {
                     });
                     return false;
                 });
-    }
-
-    private CompletableFuture<Boolean> refuse(String message) {
-        errorMessage.set(message);
-        return CompletableFuture.failedFuture(new IllegalArgumentException(message));
     }
 }
