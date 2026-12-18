@@ -1,6 +1,6 @@
 # Filters on the Grade 11 and Grade 12 enrolled students lists (2026-12-19)
 
-Ticket: #110. Plan approved. **Implemented and checked by automated tests. Not yet checked in the running app.**
+Ticket: #110. Plan approved. **Implemented, checked by automated tests, and checked in the running app.**
 
 ## What was done
 
@@ -31,17 +31,29 @@ Files: `views/dashboard/enrollment/Enrollment.fxml`, `controllers/dashboard/enro
 - impeccable AI-slop check (fallback mode): passed. No new colours or wording; the controls copy Student Records.
 - Code review (standards and ticket): no missing requirements, no SQL injection risk. Fixed after the review: the older-load guard, the style move, an unused `fx:id`, and the search pattern built once per query.
 
-## Still to check in the running app
+## Checked in the running app
 
-1. Grade 11: open Filters, try each dropdown, two together, and a filter plus a search; check "Showing … of N" and the page buttons.
-2. Clear filters empties the dropdowns and keeps the search; the badge hides.
-3. Refresh keeps the filters; leaving and reopening Grade 11 starts empty.
-4. Grade 12: the same button and panel.
-5. Tab through the Filters button, the dropdowns and Clear filters with the keyboard.
-6. Student Records: Filters button, badge, panel and grey "Any" look the same as before. One form with dropdowns (Add student) looks unchanged.
-7. The row Edit and More buttons on the enrolled list look as they did before #110.
+Done on 2026-12-19, local XAMPP `enrollment_db` only, from the worktree with `mvnw javafx:run`, signed in as Admin by the user. Expected counts were worked out from a read-only query before each step.
+
+1. Grade 11 opened with the plain Filters button, "Showing 1–17 of 905". Filters opened the four "Any" dropdowns and Clear filters; the chevron turned up.
+2. Semester 2nd: "of 454", 27 pages, badge "1 on", every row 2nd Sem; the heading still said 905 students.
+3. Semester 2nd + Strand STEM: "of 42", 3 pages, badge "2 on".
+4. Search "Castro" with Strand STEM: "of 3" (expected 3). Clear filters: all four back to "Any", badge gone, "Castro" kept, "of 9" (expected 9).
+5. A search with no match ("Castrox") with a filter set showed the search message, not the filters message.
+6. From page 3 of STEM ("35–51 of 85"), choosing Semester 2nd went back to page 1, "1–17 of 42". Refresh kept both filters and "of 42".
+7. Grade 12 with Semester 2nd: "of 450" (expected 450). Back to Grade 11: filters empty, panel closed, "of 905".
+8. Track Acad: "of 263", 16 pages. Track Acad + Section STEM 12-1 (a Grade 12 section): empty list with "No students match these filters" / "Change or clear the filters.". Track Acad + Section STEM 11-1: "of 29" (expected 29).
+9. Keyboard: Tab goes Search, Filters (dark outline), Refresh, Add student, Semester. Down on the focused Semester dropdown chose "1st" and reloaded: "of 451" (expected 451).
+10. Row Edit and More buttons look as before. Student Records: Filters panel, "1 on" badge, open state and grey "Any" look as before. The Add student form's "Select one" dropdown looks as before (opened and closed without saving).
+11. impeccable AI-slop check on a picture of the open panel: passed. Same orange accent, white panel and type as Student Records; no new colours or decoration.
+
+The check changed no data. It added one login row to `audit_log` (794, the user's sign-in).
+
+Seen once and not reproduced: while typing in the search box, Strand changed from STEM to the next strand (BE) by itself. Two exact repeats did not do it again. Pressing Down on a focused dropdown picks the next item (step 9), so a stray Down key from the screen-control tool reaching the Strand dropdown is the likely cause.
 
 ## Limits
 
 - The Section filter lists both grades' sections (sections have no grade); picking the other grade's section shows an empty list. Accepted in the ticket.
 - Out-of-scope items and pre-existing problems found in review are in `backlog.md`.
+- Each arrow key press in a focused dropdown reloads the list (Student Records waits for Show records instead). Only the newest load is shown, so the list always matches the dropdowns.
+- Grade 12's heading says 914 students while its list says 915: one test student is enrolled in both semesters, and the heading counts students while the list counts enrollments. Older than #110.
