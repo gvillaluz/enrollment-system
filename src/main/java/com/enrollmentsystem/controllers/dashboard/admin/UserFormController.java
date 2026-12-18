@@ -27,7 +27,7 @@ public class UserFormController {
     @FXML private VBox passwordContainer;
     @FXML private TextField lastNameField, firstNameField, middleNameField, usernameField, passwordTextField;
     @FXML private PasswordField passwordField;
-    @FXML private Button showPasswordBtn, saveBtn;
+    @FXML private Button saveBtn;
     @FXML private FontIcon showPasswordIcon;
     @FXML private ComboBox<Role> roleField;
 
@@ -65,10 +65,8 @@ public class UserFormController {
         passwordTextField.setVisible(show);
 
         if (show) {
-            showPasswordBtn.setText("Hide");
             showPasswordIcon.setIconLiteral("fas-eye-slash");
         } else {
-            showPasswordBtn.setText("Show");
             showPasswordIcon.setIconLiteral("fas-eye");
         }
     }

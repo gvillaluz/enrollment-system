@@ -47,8 +47,10 @@ public class ChangeDefaultViewModel {
             return CompletableFuture.completedFuture(false);
         }
 
+        isLoading.set(true);
         return _service.updateDefaultPassword(newPassword.get())
                 .whenComplete((saved, ex) -> {
+                    Platform.runLater(() -> isLoading.set(false));
                     if (ex != null || !saved) {
                         Platform.runLater(() -> errorLabel.set(
                                 "Couldn't save your new password. Try again. If it keeps failing, ask an Admin."));

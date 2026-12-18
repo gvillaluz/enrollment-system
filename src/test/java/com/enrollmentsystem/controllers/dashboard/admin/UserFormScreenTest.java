@@ -17,6 +17,7 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.kordamp.ikonli.javafx.FontIcon;
 import org.testfx.api.FxRobot;
 import org.testfx.framework.junit5.ApplicationExtension;
 import org.testfx.framework.junit5.Start;
@@ -56,27 +57,34 @@ class UserFormScreenTest {
     }
 
     @Test
-    void passwordStartsAsDotsAndShowRevealsWhatWasTyped(FxRobot robot) {
+    void passwordStartsAsDotsAndTheEyeRevealsWhatWasTyped(FxRobot robot) {
         robot.interact(() -> controller.setEditUser(null));
         Node dots = robot.lookup("#passwordField").query();
         assertTrue(dots instanceof PasswordField, "The password should show as dots");
         assertTrue(dots.isVisible());
 
+        Button eye = robot.lookup("#showPasswordBtn").queryAs(Button.class);
+        FontIcon eyeIcon = robot.lookup("#showPasswordIcon").queryAs(FontIcon.class);
+        assertEquals("", eye.getText(), "The button should show only the eye, no word");
+        assertEquals("fas-eye", eyeIcon.getIconLiteral());
+
         robot.clickOn(dots).write("made-up-1");
-        robot.clickOn("Show");
+        robot.clickOn(eye);
 
         TextField plain = robot.lookup("#passwordTextField").queryAs(TextField.class);
         assertTrue(plain.isVisible(), "Show should reveal the password");
         assertFalse(dots.isVisible(), "The dots should be gone while it is shown");
         assertEquals("made-up-1", plain.getText());
+        assertEquals("fas-eye-slash", eyeIcon.getIconLiteral(), "The eye should be crossed out while shown");
 
         robot.interact(() -> plain.setText("made-up-22"));
-        robot.clickOn("Hide");
+        robot.clickOn(eye);
 
         assertTrue(dots.isVisible(), "Hide should bring the dots back");
         assertFalse(plain.isVisible());
         assertEquals("made-up-22", ((PasswordField) dots).getText(), "What was typed while shown should be kept");
-        assertTrue(robot.lookup("Show").tryQuery().isPresent(), "The button should say Show again");
+        assertEquals("fas-eye", eyeIcon.getIconLiteral(), "The eye should be plain again");
+        assertEquals("", eye.getText(), "Still no word on the button");
     }
 
     @Test
