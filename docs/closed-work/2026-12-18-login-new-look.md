@@ -1,6 +1,6 @@
 # Login and Change Default Password new look (2026-12-18)
 
-Ticket: #72 (part of #44). Plan approved. **Implemented and checked by automated tests. The check in the running app is still to do (see below).**
+Ticket: #72 (part of #44). Plan approved. **Implemented, checked by automated tests and in the running app (see below).**
 
 ## What was done
 
@@ -11,11 +11,18 @@ Ticket: #72 (part of #44). Plan approved. **Implemented and checked by automated
 - **Show button.** The eye sits in a small quiet button inside the field. It shows the eye only, with no word, and switches to a crossed-out eye while the password is readable. A first version said "Show"/"Hide"; the user preferred the eye alone after trying it in the app.
 - **Shared style.** `shared/screen.css` now lets a password field turn red. Before, only plain fields could. The only other password field (the user popup) never turns red, so it doesn't change.
 - `login/login.css` keeps only what is special to these two screens.
-- The splash picture is not touched.
+- The splash picture is not touched by the screens themselves (see Extra fixes).
+
+## Extra fixes (asked for by the user after the checks)
+
+- **Save can't be pressed twice.** Change Default Password's Save button now locks and shows its spinner while saving, then comes back as "Save new password" with the lock icon. Before, its "loading" switch was never turned on.
+- **Splash picture.** `pom.xml` now tells `mvnw javafx:run` to show the start-up picture; the Login screen already closed it. This covers `mvnw javafx:run` only, not however the app is installed at the school.
+- **User popup eye.** The Add user popup's eye button shows the eye only, like Login, with "Show or hide password" for screen readers.
+- **Tidy.** Four unused lines at the top of the Login screen's code were removed.
 
 ## Checks
 
-- Full suite from clean: 280 tests, 0 failures (279 before the failed-save test was added) (was 257 after #71; other tickets added tests since).
+- Full suite from clean: 281 tests, 0 failures (279 before the failed-save test, 280 before the Save-lock test) (was 257 after #71; other tickets added tests since).
 - 6 new tests. All of them failed on their own checks against the old screens before the change:
   - Login: a message shows in the box, and the box sits above the Username field. The box is hidden while there is no message.
   - Login: the button says "Log in".
@@ -35,16 +42,22 @@ Checked by the user on 2026-12-18 with `mvnw javafx:run`:
 4. Change Default Password says "Logged in as <that username>", with the help line under New password. Passed.
 5. A short password after Save: the message under its field with a red border. Passed.
 6. A good new password goes to the Dashboard. Passed.
-7. The splash picture did not show. Expected: it is not set up in the project (see Limits); this was already the case before this work.
+7. The splash picture did not show at first, because it was not set up in the project. Fixed under Extra fixes, then seen by the user.
 
 Save with the database unreachable: checked by a new screen test instead of stopping MySQL. The test saves a good password with no database connected and checks that "Couldn't save your new password…" shows in the pale red box above the fields. Removing the box's show rule made it fail on its own check. It covers no database at all rather than a stopped one; both end in the same message.
+
+Extra fixes:
+
+- Save lock: a new screen test presses Save with a good password and checks, in the same instant, that the button is locked; then that it unlocks with its words and lock icon. It failed on its own check before the fix. Removing the unlock line made it fail on "Save should unlock after the save ends".
+- User popup eye: its existing test now checks for no word and the eye switching to crossed-out and back. It failed on "no word" before the change; breaking the switch made it fail on its own check.
+- Unused lines: checked by the build.
+- Splash picture: checked by the user in the running app with `mvnw javafx:run` on 2026-12-18. It showed before the Login card. (It was missed on the first try: it shows only briefly and can open behind other windows when started in the background.)
 
 ## Limits
 
 - The eye buttons on Change Default Password have no automated test (checked by the user in the app and by picture).
-- The splash picture isn't set up in the project's files; the app only closes it once Login is ready. It shows only when the app is launched the way that sets it up, which may not include `mvnw javafx:run`.
-- Found, not fixed: Change Default Password's Save button never shows its spinner while saving, because its "loading" switch is never turned on. This was already like this.
+- The splash picture is set up for `mvnw javafx:run` only. A packaged or installed copy of the app needs its own setting.
 
 ## Data contract
 
-No tables, columns or repository methods changed. Screens affected: Login, Change Default Password.
+No tables, columns or repository methods changed. Screens affected: Login, Change Default Password, Add user popup.
