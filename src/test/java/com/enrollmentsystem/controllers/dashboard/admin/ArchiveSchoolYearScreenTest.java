@@ -12,10 +12,14 @@ import com.zaxxer.hikari.HikariDataSource;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
+import javafx.scene.control.ToggleButton;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,6 +36,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.TimeUnit;
@@ -40,11 +45,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 // Opens the real Archived Records screen against the local XAMPP enrollment_db.
-// One made-up student with an archived enrollment in 1990-1991 and in 1992-1993 is added
-// before each test and deleted after it. Nothing on the screen is restored or deleted.
+// Made-up rows are added before each test and deleted after it. Nothing on the screen is restored or deleted.
+// 1990-1991: Juan has an archived 1st semester and a dropped 2nd semester; Maria has a dropped 1st semester.
+// 1992-1993: Juan has an archived 1st semester.
 @ExtendWith(ApplicationExtension.class)
 class ArchiveSchoolYearScreenTest {
     private static final String LRN = "TEST-67-ARCHIVE";
+    private static final String SECOND_LRN = "TEST-69-ARCHIVE";
 
     private final UserDTO admin = new UserDTO(0, "Admin", "Test", null, "test-admin", null, Role.ADMIN, UserStatus.ACTIVE);
     private final UserDTO staff = new UserDTO(0, "Staff", "Test", null, "test-staff", null, Role.ENROLLMENT_STAFF, UserStatus.ACTIVE);
@@ -79,8 +86,11 @@ class ArchiveSchoolYearScreenTest {
             strandId = insertRow(conn, "INSERT INTO shs_strand (strand_code, strand_description, shs_track_id, is_archived) VALUES ('TSTS67', 'Test Strand 67', " + trackId + ", 1)");
             userId = insertRow(conn, "INSERT INTO users (last_name, first_name, middle_name, username, password, role, status) VALUES ('Tester', 'Tina', 'T', 'test_user_67', 'not-a-real-hash', 'Enrollment Staff', 'Inactive')");
             insertRow(conn, "INSERT INTO student (student_lrn, last_name, first_name, middle_name, birthdate, age, sex) VALUES ('" + LRN + "', 'Dela Prueba', 'Juan', 'Santos', '1974-05-01', 16, 'Male')");
-            insertArchivedEnrollment(conn, firstYearId);
-            insertArchivedEnrollment(conn, secondYearId);
+            insertRow(conn, "INSERT INTO student (student_lrn, last_name, first_name, middle_name, birthdate, age, sex) VALUES ('" + SECOND_LRN + "', 'Dela Muestra', 'Maria', '', '1974-06-01', 16, 'Female')");
+            insertEnrollment(conn, LRN, firstYearId, "1st", "Archived");
+            insertEnrollment(conn, LRN, firstYearId, "2nd", "Dropped");
+            insertEnrollment(conn, SECOND_LRN, firstYearId, "1st", "Dropped");
+            insertEnrollment(conn, LRN, secondYearId, "1st", "Archived");
             conn.commit();
         }
     }
@@ -90,8 +100,8 @@ class ArchiveSchoolYearScreenTest {
     void deleteMadeUpRowsAndDisconnect() throws SQLException, ReflectiveOperationException {
         try (Connection conn = DatabaseConnection.getConnection();
              Statement statement = conn.createStatement()) {
-            statement.executeUpdate("DELETE FROM enrollments WHERE student_lrn = '" + LRN + "'");
-            statement.executeUpdate("DELETE FROM student WHERE student_lrn = '" + LRN + "'");
+            statement.executeUpdate("DELETE FROM enrollments WHERE student_lrn IN ('" + LRN + "', '" + SECOND_LRN + "')");
+            statement.executeUpdate("DELETE FROM student WHERE student_lrn IN ('" + LRN + "', '" + SECOND_LRN + "')");
             statement.executeUpdate("DELETE FROM users WHERE user_id = " + userId);
             statement.executeUpdate("DELETE FROM shs_strand WHERE shs_strand_id = " + strandId);
             statement.executeUpdate("DELETE FROM shs_track WHERE shs_track_id = " + trackId);
@@ -107,8 +117,35 @@ class ArchiveSchoolYearScreenTest {
     }
 
     @Test
+    void eachTabCountsAndListsOnlyItsOwnRecords(FxRobot robot) throws Exception {
+        openScreen(robot);
+        pickSchoolYear(robot, "1990-1991");
+
+        // Dropped is picked when the screen opens. The 1992-1993 archived row is left out of the count.
+        assertEquals("Dropped · 2", robot.lookup("#droppedTab").queryAs(ToggleButton.class).getText());
+        assertEquals("Archived · 1", robot.lookup("#archivedTab").queryAs(ToggleButton.class).getText());
+        assertEquals("Enrollments for the semester a student left school. Restore one if it was marked as dropped by mistake.",
+                robot.lookup("#tabLine").queryAs(Label.class).getText());
+        assertEquals(List.of(LRN + " 2nd", SECOND_LRN + " 1st"), madeUpRowsInTheTable(robot));
+        assertEquals(List.of(false, false), moreButtonsShown(robot), "Dropped rows have no Delete for good");
+
+        robot.interact(() -> robot.lookup("#archivedTab").queryAs(ToggleButton.class).fire());
+        waitForTheLoad();
+
+        assertEquals("Enrollments put away because they were entered by mistake or twice. Restore one if it was archived by mistake.",
+                robot.lookup("#tabLine").queryAs(Label.class).getText());
+        assertEquals(List.of(LRN + " 1st"), madeUpRowsInTheTable(robot));
+        assertEquals(List.of(true), moreButtonsShown(robot), "Archived rows have Delete for good");
+        TableView<ArchiveViewModel> table = robot.lookup("#archiveTable").queryTableView();
+        assertEquals("Dela Prueba, Juan Santos", table.getColumns().get(1).getCellData(0));
+    }
+
+    @Test
     void allSchoolYearsShowsEveryYearAgain(FxRobot robot) throws Exception {
         openScreen(robot);
+        // Both of Juan's archived enrollments are on the Archived tab
+        robot.interact(() -> robot.lookup("#archivedTab").queryAs(ToggleButton.class).fire());
+        waitForTheLoad();
 
         pickSchoolYear(robot, "1990-1991");
         assertEquals(List.of("1990-1991"), madeUpYearsInTheTable(robot));
@@ -150,8 +187,8 @@ class ArchiveSchoolYearScreenTest {
         waitForTheLoad();
 
         TableView<ArchiveViewModel> table = robot.lookup("#archiveTable").queryTableView();
-        Label label = assertInstanceOf(Label.class, table.getPlaceholder());
-        assertEquals("No records found.", label.getText());
+        assertInstanceOf(VBox.class, table.getPlaceholder());
+        assertEquals("No records found.", robot.from(table.getPlaceholder()).lookup(".state-title").queryAs(Label.class).getText());
     }
 
     private void openScreen(FxRobot robot) throws Exception {
@@ -188,6 +225,32 @@ class ArchiveSchoolYearScreenTest {
                 .toList();
     }
 
+    // Each made-up row on the page as "<LRN> <semester>", in the order shown
+    private List<String> madeUpRowsInTheTable(FxRobot robot) {
+        TableView<ArchiveViewModel> table = robot.lookup("#archiveTable").queryTableView();
+        return table.getItems().stream()
+                .filter(row -> LRN.equals(row.lrnProperty().get()) || SECOND_LRN.equals(row.lrnProperty().get()))
+                .map(row -> row.lrnProperty().get() + " " + row.semesterProperty().get().getSem())
+                .sorted()
+                .toList();
+    }
+
+    // Whether each row on the page shows its "…" button
+    private List<Boolean> moreButtonsShown(FxRobot robot) {
+        List<TableRow<ArchiveViewModel>> rows = robot.lookup("#archiveTable .table-row-cell").queryAllAs(TableRow.class)
+                .stream()
+                .filter(row -> row.getItem() != null)
+                .map(row -> (TableRow<ArchiveViewModel>) row)
+                .toList();
+
+        List<Boolean> shown = new ArrayList<>();
+        for (TableRow<ArchiveViewModel> row : rows) {
+            Button moreBtn = robot.from(row).lookup((Button button) -> "More actions".equals(button.getAccessibleText())).queryAs(Button.class);
+            shown.add(moreBtn.isVisible());
+        }
+        return shown;
+    }
+
     private ComboBox<SchoolYearDTO> schoolYearSelect(FxRobot robot) {
         return robot.lookup("#schoolYearSelect").queryComboBox();
     }
@@ -197,10 +260,10 @@ class ArchiveSchoolYearScreenTest {
         WaitForAsyncUtils.waitForFxEvents();
     }
 
-    // Dated far ahead, so both made-up rows are on the first page
-    private void insertArchivedEnrollment(Connection conn, int schoolYearId) throws SQLException {
+    // Dated far ahead, so the made-up rows are on the first page
+    private void insertEnrollment(Connection conn, String lrn, int schoolYearId, String semester, String status) throws SQLException {
         insertRow(conn, "INSERT INTO enrollments (student_lrn, sem_term, shs_track_id, shs_strand_id, school_year_id, grade_level, enrollment_status, date_enrolled, user_id) " +
-                "VALUES ('" + LRN + "', '1st', " + trackId + ", " + strandId + ", " + schoolYearId + ", 11, 'Archived', '2099-01-01', " + userId + ")");
+                "VALUES ('" + lrn + "', '" + semester + "', " + trackId + ", " + strandId + ", " + schoolYearId + ", 11, '" + status + "', '2099-01-01', " + userId + ")");
     }
 
     // Runs one INSERT and returns the new row's id (0 when the table has no auto id).

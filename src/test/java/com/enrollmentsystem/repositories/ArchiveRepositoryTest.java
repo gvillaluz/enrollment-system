@@ -62,8 +62,8 @@ class ArchiveRepositoryTest {
         insertRow("INSERT INTO enrollments (student_lrn, sem_term, shs_track_id, shs_strand_id, school_year_id, grade_level, enrollment_status, date_enrolled, user_id) " +
                 "VALUES ('TEST-0000000001', '1st', " + trackId + ", " + strandId + ", " + schoolYearId + ", 11, 'Archived', '1990-06-01', " + userId + ")");
 
-        ArchiveFilter onlyTheTestSchoolYear = new ArchiveFilter(0, schoolYearId, null, null, 0);
-        List<ArchiveDTO> records = new ArchiveRepository().getArchiveEnrollments(conn, onlyTheTestSchoolYear);
+        ArchiveFilter archivedInTheTestSchoolYear = new ArchiveFilter(0, schoolYearId, null, EnrollmentStatus.ARCHIVED, 0);
+        List<ArchiveDTO> records = new ArchiveRepository().getArchiveEnrollments(conn, archivedInTheTestSchoolYear);
 
         assertEquals(1, records.size());
         assertEquals("TEST-0000000001", records.get(0).getLrn());
@@ -99,12 +99,8 @@ class ArchiveRepositoryTest {
         insertTestEnrollment("Enrolled");
         ArchiveRepository repository = new ArchiveRepository();
 
-        ArchiveFilter both = new ArchiveFilter(0, testSchoolYearId, null, null, 0);
         ArchiveFilter onlyDropped = new ArchiveFilter(0, testSchoolYearId, null, EnrollmentStatus.DROPPED, 0);
         ArchiveFilter onlyArchived = new ArchiveFilter(0, testSchoolYearId, null, EnrollmentStatus.ARCHIVED, 0);
-
-        assertEquals(2, repository.getArchiveEnrollments(conn, both).size());
-        assertEquals(2, repository.getTotalRows(conn, both));
 
         List<ArchiveDTO> droppedRecords = repository.getArchiveEnrollments(conn, onlyDropped);
         assertEquals(1, droppedRecords.size());

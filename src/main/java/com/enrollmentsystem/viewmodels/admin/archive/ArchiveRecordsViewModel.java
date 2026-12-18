@@ -21,7 +21,9 @@ public class ArchiveRecordsViewModel {
     private final BooleanProperty loadFailed = new SimpleBooleanProperty(false);
     private final IntegerProperty gradeLevel = new SimpleIntegerProperty();
     private final IntegerProperty schoolYearId = new SimpleIntegerProperty();
-    private final ObjectProperty<EnrollmentStatus> status = new SimpleObjectProperty<>(); // null means both
+    private final ObjectProperty<EnrollmentStatus> status = new SimpleObjectProperty<>(EnrollmentStatus.DROPPED); // the picked tab
+    private final IntegerProperty droppedCount = new SimpleIntegerProperty();
+    private final IntegerProperty archivedCount = new SimpleIntegerProperty();
 
     private final int PAGE_LIMIT = 15;
 
@@ -40,6 +42,8 @@ public class ArchiveRecordsViewModel {
     public IntegerProperty gradeLevelProperty() { return gradeLevel; }
     public IntegerProperty schoolYearIdProperty() { return schoolYearId; }
     public ObjectProperty<EnrollmentStatus> statusProperty() { return status; }
+    public IntegerProperty droppedCountProperty() { return droppedCount; }
+    public IntegerProperty archivedCountProperty() { return archivedCount; }
 
     public ObservableList<ArchiveViewModel> getArchiveRecords() { return archiveRecords; }
     public ObservableList<SchoolYearDTO> getSchoolYearList() { return schoolYearList; }
@@ -63,22 +67,29 @@ public class ArchiveRecordsViewModel {
         isLoading.set(true);
         loadFailed.set(false);
 
-        var filter = new ArchiveFilter(
-                gradeLevel.get(),
-                schoolYearId.get(),
-                searchValue.get(),
-                status.get(),
-                pageIndex * PAGE_LIMIT
-        );
+        int offset = pageIndex * PAGE_LIMIT;
+        var filter = new ArchiveFilter(gradeLevel.get(), schoolYearId.get(), searchValue.get(), status.get(), offset);
+        // Each tab's count uses the same name, school year and grade as the list
+        var droppedFilter = new ArchiveFilter(gradeLevel.get(), schoolYearId.get(), searchValue.get(), EnrollmentStatus.DROPPED, offset);
+        var archivedFilter = new ArchiveFilter(gradeLevel.get(), schoolYearId.get(), searchValue.get(), EnrollmentStatus.ARCHIVED, offset);
 
-        CompletableFuture<Integer> countTask = _service.getRowCount(filter);
+        CompletableFuture<Integer> droppedTask = _service.getRowCount(droppedFilter);
+        CompletableFuture<Integer> archivedTask = _service.getRowCount(archivedFilter);
         CompletableFuture<List<ArchiveDTO>> archiveTask = _service.getArchiveRecords(filter);
 
-        CompletableFuture.allOf(countTask, archiveTask).thenAccept(v -> {
-                    Integer totalRows = countTask.join();
+        CompletableFuture.allOf(droppedTask, archivedTask, archiveTask).thenAccept(v -> {
+                    int dropped = droppedTask.join();
+                    int archived = archivedTask.join();
                     List<ArchiveDTO> archiveDTOS = archiveTask.join();
 
                     Platform.runLater(() -> {
+                        droppedCount.set(dropped);
+                        archivedCount.set(archived);
+
+                        int totalRows = archived;
+                        if (filter.getStatus() == EnrollmentStatus.DROPPED) {
+                            totalRows = dropped;
+                        }
                         int pages = (int) Math.ceil((double) totalRows / PAGE_LIMIT);
                         totalPages.set(Math.max(pages, 1));
 

@@ -6,7 +6,7 @@ public class ArchiveFilter {
     private int gradeLevel;
     private int schoolYearId;
     private String searchValue;
-    private EnrollmentStatus status; // null means both Dropped and Archived
+    private EnrollmentStatus status; // Dropped or Archived
     private int offset;
 
     public ArchiveFilter(int gradeLevel, int schoolYearId, String searchValue, EnrollmentStatus status, int offset) {
