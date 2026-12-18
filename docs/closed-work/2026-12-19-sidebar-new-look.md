@@ -1,6 +1,6 @@
 # Sidebar new look, grouped by work (2026-12-19)
 
-Ticket: #107 (part of #105). Plan approved. **Implemented and checked by automated tests. Not yet checked by the user in the running app (see below).**
+Ticket: #107 (part of #105). Plan approved. **Implemented, checked by automated tests, and checked in the running app.**
 
 ## What was done
 
@@ -29,13 +29,21 @@ Files: `views/dashboard/core/Main.fxml`, `controllers/dashboard/core/MainControl
 
 ## Checked in the running app
 
-Not yet. Steps for the user (local XAMPP `enrollment_db` only), with `mvnw javafx:run`:
+Done on 2026-12-19, local XAMPP `enrollment_db` only, from the worktree with `mvnw javafx:run`, on a full-size maximized window:
 
-1. Log in as Staff: the Staff list in order, Grade 11 and 12 showing, no Admin headings.
-2. Click Grade 11, then Grade 12, then another item: each opens its page as before, and only the clicked item is orange.
-3. Log in as Admin on a laptop-size screen: School Setup and Users and Records showing, the menu scrolls, and name, role and Logout stay at the bottom.
-4. Press Tab: a dark outline moves through the items.
-5. Logout works.
+1. Staff (`jazzlyncruz`): Dashboard, Enrollment, Enrolled Students, Grade 11, Grade 12, Requirements Checklist, Student Records, Classlist Generator, in that order. No Admin headings. Name, role and Logout at the bottom.
+2. Clicking Grade 11, Grade 12, then Student Records opened each page as before, and only the clicked item was orange.
+3. Tab: the dark outline showed on the focused item (Grade 12).
+4. Logout returned to the login screen.
+5. Admin (`kiangabriel`): School Setup and Users and Records showed in order. Manage School Years and Audit Trail opened their pages, with only the clicked item marked. Logout worked.
+
+Not seen in the app: the scrolling menu on a laptop-size (1366×768) screen, because this screen fits the whole Admin menu. The screen test covers it at 1366×689.
+
+The check changed no data. It added two login rows to `audit_log` (727 `jazzlyncruz`, 728 `kiangabriel`). One login as `check71` was refused (wrong password) and added no row.
+
+## Leftover clean-up
+
+Done at the user's request after the review: deleted the unused `logout-icon.png` and `down-icon.png`; removed `MainController`'s unused `scrollPane` and `userInfoContainer` fields, the `User` and `ScrollPane` imports, and their `fx:id`s in `Main.fxml`; removed the 14 deleted icons from `graphify-out/manifest.json` (its other stale entries from earlier tickets were left). Full suite after: 294 tests, 0 failures.
 
 ## Limits
 
