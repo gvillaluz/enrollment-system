@@ -137,13 +137,13 @@ Chosen in round 1 of the shared-design prototype (option A, "Tidy cards", with w
 
 It follows `PRODUCT.md`: make mistakes hard, use plain words and visible buttons, the same thing looks the same everywhere, and loading, empty and failed each look different.
 
-The title bar and the sidebar stay as they are today. They are not part of this design.
+The title bar stays as it is today. It is not part of this design.
 
 ## Colors
 
 - **School orange (`#EF7707`)** is the brand colour. It stays in the title bar and marks the current page button.
 - **Action orange (`#C4520A`)** is the main button's colour, with white text. White on school orange reads at only 2.9 to 1; action orange reads at 4.6 to 1. When the pointer is over the button it turns to `#B54708`. Action orange also marks the field being typed in.
-- **One red (`#B42318`)** for every error, error message and serious action, with `#FEF3F2` behind it where a background is needed. The Dashboard red (`#D92D20`), the old error red (`#C53434`) and the other reds go away. (The sidebar's Logout colour is part of the sidebar and stays.)
+- **One red (`#B42318`)** for every error, error message and serious action, with `#FEF3F2` behind it where a background is needed. The Dashboard red (`#D92D20`), the old error red (`#C53434`) and the other reds go away.
 - **One green (`#067647`)** for success and "Enrolled", with `#ECFDF3` behind it.
 - **One family of grays**: text `#101828`, softer text `#475467`, hints `#667085`, lines `#E4E7EC`, field borders `#D0D5DD`, page `#F4F5F7`. The old grays (`#333333`, `#B9B9B9`) go away.
 
@@ -192,6 +192,11 @@ Corners: 6 px for small things (page buttons, tooltips, menu rows), 8 px for but
 - **Status tabs**: when one list holds two statuses that mean different things (Dropped and Archived), each gets a tab with its count, and a gray line under the tabs says what that tab holds. The picked tab has orange text and a 2 px action-orange line under it. The list then needs no Status column or dropdown.
 - **Password field**: shows dots, with a small quiet Show button inside the field on the right. When a new password has rules, one gray help line under the field says them ("At least 8 characters, with a capital letter and a number."); the reason a password is refused shows in red under it after Save. No green or red borders while typing.
 - **Login and Change Default Password**: no title bar or sidebar. One white card in the middle of the gray page, with the school's logo, the school's name and "Enrollment System Management Access" (the same words as the splash picture), then labelled fields and one full-width main button ("Log in", "Save new password"). A message that isn't about one field, such as "Invalid username or password.", shows in a pale red box (`#FEF3F2`, no border) with the red alert icon above the fields. The splash picture stays as the picture shown while the app opens.
+- **Sidebar**: white, 250 px wide, with a 1 px `#E4E7EC` line on its right edge. Only the menu scrolls, with a thin gray scroll bar; the user's name (13 px bold), role (12 px, `#667085`) and Logout sit below it, above a 1 px `#E4E7EC` line, and always stay in sight. Logout is a full-width Second button with the logout icon.
+  - **Order**: Dashboard; **Enrollment**: the "Enrolled Students" label (13 px, `#475467`, not a button) with Grade 11 and Grade 12 always showing, indented 40 px under it, then Requirements Checklist, Student Records, Classlist Generator. Admin only: **School Setup** (Manage School Years, Manage Tracks, Manage Strands, Manage Sections, Run Batch Sectioning), then **Users and Records** (Manage Users, Archived Records, Audit Trail).
+  - **Items**: 36 px tall, 6 px corners, 12 px side padding, 13 px `#101828` text, and one Font Awesome icon each (14 px, `#667085`, 12 px before the words). No two items share an icon; the grade rows have none.
+  - **Group headings**: 12 px bold `#667085`, with more space above (18 px) than below (6 px).
+  - **States**: a light gray `#F2F4F7` background under the pointer; the page you are on has a pale orange `#FFF6ED` background with bold `#B54708` words and icon, and only one item is marked at a time; the keyboard shows a 2 px `#101828` outline.
 - **Help beside a list**: a once-in-a-while screen (School Year Module) can have a white card on the right of the list with a bold title and short points saying what each button does. Name each button in bold as it appears on screen.
 - **Note box on a page**: a plain gray box (`#F2F4F7`) with a gray info icon and a bold first line, then short points. No blue or coloured note boxes.
 - **Student popup buttons**: "Clear this step" (Second) on the left; Back (Second) and Next or Save (Main) on the right.
@@ -212,4 +217,4 @@ Corners: 6 px for small things (page buttons, tooltips, menu rows), 8 px for but
 - **Don't** put a glow around fields or buttons.
 - **Do** write messages staff can act on, and use names instead of "he" or "she".
 - **Don't** put white text on school orange (`#EF7707`); it is too faint to read.
-- **Don't** change the title bar or the sidebar as part of this design.
+- **Don't** change the title bar as part of this design.

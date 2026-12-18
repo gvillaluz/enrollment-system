@@ -14,41 +14,152 @@
     -fx-font-weight: bold;
 }
 
+/* Sidebar: a scrolling menu above the user box, which always stays in sight */
 .sidebar-container {
-    -fx-background-color: #FAFAFA;
-    -fx-border-color: rgba(0, 0, 0, 0.25);
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E4E7EC;
     -fx-border-width: 0 1 0 0;
 }
 
-.sidebar {
-    -fx-background-color: #FAFAFA;
+.sidebar-scroll,
+.sidebar-scroll > .viewport {
+    -fx-background-color: #FFFFFF;
 }
 
-.sidebar-btns {
-    -fx-padding: 0.5em 1em 0.5em 1.2em;
+.sidebar-scroll .scroll-bar:vertical .thumb {
+    -fx-background-color: #D0D5DD;
+    -fx-background-radius: 4;
+}
+
+.sidebar-scroll .scroll-bar .increment-button,
+.sidebar-scroll .scroll-bar .decrement-button,
+.sidebar-scroll .scroll-bar .increment-arrow,
+.sidebar-scroll .scroll-bar .decrement-arrow {
+    -fx-padding: 0;
+}
+
+.sidebar-menu {
+    -fx-padding: 12 8 12 8;
+}
+
+/* The 2 px clear border is where the keyboard outline goes, so nothing moves when it shows */
+.sidebar-item {
+    -fx-min-height: 36;
+    -fx-pref-height: 36;
+    -fx-padding: 0 10 0 10;
     -fx-background-color: transparent;
+    -fx-background-radius: 6;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-border-width: 2;
+    -fx-border-radius: 6;
+    -fx-font-size: 13px;
+    -fx-text-fill: #101828;
+    -fx-graphic-text-gap: 12;
     -fx-cursor: hand;
 }
 
-.dropdown {
-    -fx-padding: 0.7em 1.5em 0.7em 1.5em;
+.sidebar-item.grade-item {
+    -fx-padding: 0 10 0 38;
 }
 
-.sidebar-btns.add-grade-student {
-    -fx-padding: 0.5em 1em 0.5em 2em;
+.sidebar-item:hover {
+    -fx-background-color: #F2F4F7;
 }
 
-.sidebar-btns:hover {
-    -fx-background-color: #D9D9D9;
+.sidebar-item:focus-visible {
+    -fx-border-color: #101828;
+}
+
+/* "You are here" */
+.sidebar-item.active {
+    -fx-background-color: #FFF6ED;
+    -fx-text-fill: #B54708;
+    -fx-font-weight: bold;
+}
+
+.sidebar-icon {
+    -fx-min-width: 16;
+    -fx-pref-width: 16;
+    -fx-max-width: 16;
+}
+
+.sidebar-icon .ikonli-font-icon {
+    -fx-icon-size: 14;
+    -fx-icon-color: #667085;
+}
+
+.sidebar-item.active .ikonli-font-icon {
+    -fx-icon-color: #B54708;
+}
+
+.sidebar-heading {
+    -fx-padding: 18 12 6 12;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #667085;
+}
+
+/* "Enrolled Students" names the grade rows under it; it is not a button */
+.sidebar-label {
+    -fx-min-height: 32;
+    -fx-padding: 0 12 0 12;
+    -fx-font-size: 13px;
+    -fx-text-fill: #475467;
+    -fx-graphic-text-gap: 12;
+}
+
+.user-box {
+    -fx-padding: 12 16 16 16;
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E4E7EC;
+    -fx-border-width: 1 0 0 0;
+}
+
+.username-label {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #101828;
+}
+
+.role-label {
+    -fx-font-size: 12px;
+    -fx-text-fill: #667085;
+}
+
+/* Logout looks like the Second button in shared/screen.css, which this window doesn't load */
+.logout-btn {
+    -fx-min-height: 36;
+    -fx-pref-height: 36;
+    -fx-padding: 0 14 0 14;
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 8;
+    -fx-background-insets: 0;
+    -fx-border-color: #D0D5DD;
+    -fx-border-radius: 8;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #101828;
+    -fx-graphic-text-gap: 8;
+    -fx-cursor: hand;
+}
+
+.logout-btn .ikonli-font-icon {
+    -fx-icon-color: #101828;
+}
+
+.logout-btn:hover {
+    -fx-background-color: #F2F4F7;
+}
+
+.logout-btn:focus-visible {
+    -fx-border-color: #101828;
+    -fx-border-width: 2;
 }
 
 .button:pressed {
     -fx-scale-x: 0.97;
     -fx-scale-y: 0.97;
-}
-
-.sidebarScroll {
-    -fx-background-color: #FAFAFA;
 }
 
 .scroll-pane {
@@ -67,50 +178,10 @@
     -fx-pref-width: 10;
 }
 
-.admin-container,
-.user-container {
-    -fx-background-color: #FAFAFA;
-}
-
-.active {
-    -fx-background-color: #C4C4C4;
-}
-
-.administration-label {
-    -fx-font-size: 14;
-    -fx-font-weight: bold;
-    -fx-text-fill: #0466C8;
-}
-
 .separator .line {
     -fx-border-color: #03002e;
     -fx-border-width: 0.5;
     -fx-opacity: 30%;
-}
-
-.username-label,
-.role-label {
-    -fx-font-size: 14;
-}
-
-.username-label {
-    -fx-font-weight: bold;
-}
-
-.logout-btn {
-    -fx-background-color: transparent;
-    -fx-border-color: #780000;
-    -fx-border-radius: 0;
-    -fx-text-fill: #780000;
-    -fx-font-size: 14;
-    -fx-padding: 0;
-    -fx-font-weight: bold;
-    -fx-cursor: hand;
-}
-
-.logout-btn:hover {
-    -fx-background-color: #780000;
-    -fx-text-fill: #FAFAFA;
 }
 
 .notification-bar {
