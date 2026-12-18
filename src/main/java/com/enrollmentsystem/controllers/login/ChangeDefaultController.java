@@ -1,6 +1,7 @@
 package com.enrollmentsystem.controllers.login;
 
 import com.enrollmentsystem.App;
+import com.enrollmentsystem.models.UserSession;
 import com.enrollmentsystem.viewmodels.login.ChangeDefaultViewModel;
 import javafx.animation.FadeTransition;
 import javafx.animation.Interpolator;
@@ -11,7 +12,9 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
+import javafx.scene.text.Text;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 import org.kordamp.ikonli.javafx.FontIcon;
@@ -20,15 +23,16 @@ import java.io.IOException;
 import java.util.Objects;
 
 public class ChangeDefaultController {
-    @FXML
-    private StackPane root, passwordContainer;
+    @FXML private StackPane root;
+    @FXML private HBox messageBox;
+    @FXML private Text usernameText;
     @FXML private TextField newTextField, confirmTextField;
     @FXML private PasswordField newPasswordField, confirmNewPassword;
     @FXML private Button saveBtn, newEyeBtn, reEnterEyeBtn;
+    @FXML private FontIcon newEyeIcon, reEnterEyeIcon, saveIcon;
     @FXML private Label errorLabel, newPasswordError, confirmPasswordError;
 
     private final ChangeDefaultViewModel viewModel = new ChangeDefaultViewModel();
-    private final FontIcon eyeIcon = new FontIcon("fas-eye");
     private final ProgressIndicator indicator = new ProgressIndicator();
 
     @FXML
@@ -37,16 +41,10 @@ public class ChangeDefaultController {
         root.setFocusTraversable(true);
         root.setOnMouseClicked(event -> root.requestFocus());
 
-        setupPasswordField();
+        // On a shared computer, this says whose password is being changed
+        usernameText.setText(UserSession.getInstance().getUser().getUsername());
+
         setupBindings();
-
-        newEyeBtn.setGraphic(new FontIcon("fas-eye"));
-        reEnterEyeBtn.setGraphic(new FontIcon("fas-eye"));
-
-        newEyeBtn.setOnAction(e -> toggleVisibility(newPasswordField, newTextField, newEyeBtn));
-        reEnterEyeBtn.setOnAction(e -> toggleVisibility(confirmNewPassword, confirmTextField, reEnterEyeBtn));
-
-        saveBtn.setDefaultButton(true);
     }
 
     @FXML
@@ -58,6 +56,16 @@ public class ChangeDefaultController {
                         Platform.runLater(() -> goToDashboard());
                     }
                 });
+    }
+
+    @FXML
+    public void onShowNewPassword() {
+        showOrHide(newPasswordField, newTextField, newEyeBtn, newEyeIcon);
+    }
+
+    @FXML
+    public void onShowConfirmPassword() {
+        showOrHide(confirmNewPassword, confirmTextField, reEnterEyeBtn, reEnterEyeIcon);
     }
 
     private void goToDashboard() {
@@ -91,11 +99,15 @@ public class ChangeDefaultController {
 
         confirmNewPassword.textProperty().bindBidirectional(viewModel.confirmNewPassword());
         confirmTextField.textProperty().bindBidirectional(confirmNewPassword.textProperty());
+
         errorLabel.textProperty().bind(viewModel.errorLabelProperty());
+        messageBox.visibleProperty().bind(viewModel.errorLabelProperty().isNotEmpty());
+        messageBox.managedProperty().bind(viewModel.errorLabelProperty().isNotEmpty());
 
         bindFieldError(newPasswordError, viewModel.newPasswordErrorProperty(), newPasswordField, newTextField);
         bindFieldError(confirmPasswordError, viewModel.confirmPasswordErrorProperty(), confirmNewPassword, confirmTextField);
 
+        // While saving, the button shows only the spinner
         viewModel.loadingProperty().addListener((obs, oldVal, isLoading) -> {
             if (isLoading){
                 saveBtn.setDisable(true);
@@ -103,58 +115,28 @@ public class ChangeDefaultController {
                 saveBtn.setText(null);
             } else {
                 saveBtn.setDisable(false);
-                saveBtn.setGraphic(indicator);
-                saveBtn.setText("Update Password");
+                saveBtn.setGraphic(saveIcon);
+                saveBtn.setText("Save new password");
             }
         });
     }
 
-    private void setupPasswordField() {
-        newPasswordField.setVisible(true);
-        newPasswordField.setManaged(true);
-        newTextField.setVisible(false);
-        newTextField.setManaged(false);
+    // Swaps the dots for the plain password, and back. Both fields hold the same text.
+    private void showOrHide(PasswordField maskedField, TextField plainField, Button button, FontIcon icon) {
+        boolean show = maskedField.isVisible();
+        maskedField.setVisible(!show);
+        plainField.setVisible(show);
 
-        confirmNewPassword.setVisible(true);
-        confirmNewPassword.setManaged(true);
-        confirmTextField.setVisible(false);
-        confirmTextField.setManaged(false);
-
-        eyeIcon.setIconSize(16);
-        eyeIcon.getStyleClass().add("password-eye-icon");
-        newEyeBtn.setGraphic(eyeIcon);
-        reEnterEyeBtn.setGraphic(eyeIcon);
-
-        StackPane.setAlignment(newEyeBtn, javafx.geometry.Pos.CENTER_RIGHT);
-        StackPane.setMargin(newEyeBtn, new javafx.geometry.Insets(0, 12, 0, 0));
-
-        StackPane.setAlignment(reEnterEyeBtn, javafx.geometry.Pos.CENTER_RIGHT);
-        StackPane.setMargin(reEnterEyeBtn, new javafx.geometry.Insets(0, 12, 0, 0));
-
-        newEyeBtn.toFront();
-        reEnterEyeBtn.toFront();
-    }
-
-    private void toggleVisibility(PasswordField pf, TextField tf, Button btn) {
-        boolean isMasked = pf.isVisible();
-        FontIcon icon = (FontIcon) btn.getGraphic();
-
-        if (isMasked) {
-            pf.setVisible(false);
-            pf.setManaged(false);
-            tf.setVisible(true);
-            tf.setManaged(true);
+        if (show) {
+            button.setText("Hide");
             icon.setIconLiteral("fas-eye-slash");
-            tf.requestFocus();
-            tf.selectEnd();
+            plainField.requestFocus();
+            plainField.selectEnd();
         } else {
-            tf.setVisible(false);
-            tf.setManaged(false);
-            pf.setVisible(true);
-            pf.setManaged(true);
+            button.setText("Show");
             icon.setIconLiteral("fas-eye");
-            pf.requestFocus();
-            pf.selectEnd();
+            maskedField.requestFocus();
+            maskedField.selectEnd();
         }
     }
 

@@ -1,10 +1,19 @@
 package com.enrollmentsystem.controllers.login;
 
 import com.enrollmentsystem.App;
+import com.enrollmentsystem.dtos.UserDTO;
+import com.enrollmentsystem.enums.Role;
+import com.enrollmentsystem.enums.UserStatus;
+import com.enrollmentsystem.models.UserSession;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
+import javafx.scene.Node;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.text.Text;
+import javafx.scene.text.TextFlow;
 import javafx.stage.Stage;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.testfx.api.FxRobot;
@@ -16,14 +25,57 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 // Opens the real Change Default Password screen and presses Save like a user would.
 // Every password here is refused before saving, so no database is needed.
+// A made-up user "areyes" is logged in, as the Login screen would do before opening this one.
 @ExtendWith(ApplicationExtension.class)
 class ChangeDefaultPasswordScreenTest {
 
     @Start
     void start(Stage stage) throws Exception {
+        UserSession.login(new UserDTO(0, "Reyes", "Ana", null, "areyes", null, Role.ENROLLMENT_STAFF, UserStatus.ACTIVE));
         FXMLLoader loader = new FXMLLoader(App.class.getResource("views/login/ChangeDefaultPassword.fxml"));
         stage.setScene(new Scene(loader.load()));
         stage.show();
+    }
+
+    @AfterEach
+    void logOut() {
+        UserSession.logout();
+    }
+
+    @Test
+    void saysWhichAccountIsLoggedIn(FxRobot robot) {
+        assertTrue(robot.lookup("#whoLine").tryQuery().isPresent(), "The screen should have a 'Logged in as' line");
+        TextFlow whoLine = robot.lookup("#whoLine").queryAs(TextFlow.class);
+
+        StringBuilder words = new StringBuilder();
+        for (Node part : whoLine.getChildren()) {
+            words.append(((Text) part).getText());
+        }
+
+        assertTrue(words.toString().startsWith("Logged in as areyes."), "Was: " + words);
+    }
+
+    @Test
+    void passwordRulesShowAsOneLineUnderNewPassword(FxRobot robot) {
+        assertTrue(robot.lookup("#newPasswordHelp").tryQuery().isPresent(), "The screen should have a help line");
+        Label help = robot.lookup("#newPasswordHelp").queryAs(Label.class);
+        assertEquals("At least 8 characters, with a capital letter and a number.", help.getText());
+
+        Node newPassword = robot.lookup("#newPasswordField").query();
+        double fieldBottom = newPassword.localToScene(newPassword.getBoundsInLocal()).getMaxY();
+        double helpTop = help.localToScene(help.getBoundsInLocal()).getMinY();
+        Node confirm = robot.lookup("#confirmNewPassword").query();
+        double confirmTop = confirm.localToScene(confirm.getBoundsInLocal()).getMinY();
+        assertTrue(fieldBottom <= helpTop && helpTop < confirmTop, "The help line should sit between New password and Type it again");
+    }
+
+    @Test
+    void newWordingIsInPlace(FxRobot robot) {
+        assertTrue(robot.lookup(".field > .label").queryAll().stream()
+                .anyMatch(label -> ((Label) label).getText().equals("New password")), "A field should be labelled 'New password'");
+        assertTrue(robot.lookup(".field > .label").queryAll().stream()
+                .anyMatch(label -> ((Label) label).getText().equals("Type it again")), "A field should be labelled 'Type it again'");
+        assertEquals("Save new password", robot.lookup("#saveBtn").queryAs(Button.class).getText());
     }
 
     @Test

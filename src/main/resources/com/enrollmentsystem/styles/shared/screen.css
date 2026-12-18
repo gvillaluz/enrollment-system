@@ -530,12 +530,14 @@
 }
 
 .field > .text-field.field-error,
+.field > .password-box > .text-field.field-error,
 .field > .combo-box.field-error,
 .field > .date-picker.field-error {
     -fx-border-color: #B42318;
 }
 
 .field > .text-field.field-error:focused,
+.field > .password-box > .text-field.field-error:focused,
 .field > .combo-box.field-error:focused,
 .field > .date-picker.field-error:focused {
     -fx-border-color: #B42318;

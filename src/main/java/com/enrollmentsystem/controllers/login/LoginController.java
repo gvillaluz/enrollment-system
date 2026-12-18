@@ -15,6 +15,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import javafx.util.Duration;
@@ -24,14 +25,15 @@ import java.io.IOException;
 import java.util.Objects;
 
 public class LoginController {
-    @FXML private StackPane root, passwordContainer;
+    @FXML private StackPane root;
+    @FXML private HBox messageBox;
     @FXML private TextField usernameField, passwordTextField;
     @FXML private PasswordField passwordField;
     @FXML private Button loginBtn, eyeBtn;
+    @FXML private FontIcon eyeIcon, loginIcon;
     @FXML private Label errorLabel;
 
     private final LoginViewModel viewModel = new LoginViewModel();
-    private final FontIcon eyeIcon = new FontIcon("fas-eye");
     private final ProgressIndicator indicator = new ProgressIndicator();
 
     @FXML
@@ -40,16 +42,7 @@ public class LoginController {
         root.setFocusTraversable(true);
         root.setOnMouseClicked(event -> root.requestFocus());
 
-        setupPasswordField();
-
-        loginBtn.setContentDisplay(ContentDisplay.TEXT_ONLY);
-        loginBtn.setDefaultButton(true);
-        eyeBtn.setOnAction(event -> toggleMasking());
-        indicator.getStyleClass().add("spinner");
-        loginBtn.setGraphic(indicator);
-
         setupBindings();
-
     }
 
     @FXML
@@ -119,53 +112,37 @@ public class LoginController {
         passwordField.textProperty().bindBidirectional(viewModel.passwordProperty());
         passwordTextField.textProperty().bindBidirectional(passwordField.textProperty());
         errorLabel.textProperty().bind(viewModel.errorMessageProperty());
+        messageBox.visibleProperty().bind(viewModel.errorMessageProperty().isNotEmpty());
+        messageBox.managedProperty().bind(viewModel.errorMessageProperty().isNotEmpty());
 
         loginBtn.disableProperty().bind(viewModel.isLoadingProperty());
 
+        // While logging in, the button shows only the spinner
         viewModel.isLoadingProperty().addListener((obs, oldVal, isLoading) -> {
             if (isLoading){
+                loginBtn.setGraphic(indicator);
                 loginBtn.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
             } else {
-                loginBtn.setContentDisplay(ContentDisplay.TEXT_ONLY);
+                loginBtn.setGraphic(loginIcon);
+                loginBtn.setContentDisplay(ContentDisplay.LEFT);
             }
         });
     }
 
-    private void setupPasswordField() {
-        passwordField.setVisible(true);
-        passwordField.setManaged(true);
-        passwordTextField.setVisible(false);
-        passwordTextField.setManaged(false);
+    // Swaps the dots for the plain password, and back. Both fields hold the same text.
+    @FXML
+    public void onShowPassword() {
+        boolean show = passwordField.isVisible();
+        passwordField.setVisible(!show);
+        passwordTextField.setVisible(show);
 
-        eyeIcon.setIconSize(16);
-        eyeIcon.getStyleClass().add("password-eye-icon");
-        eyeBtn.setGraphic(eyeIcon);
-
-        StackPane.setAlignment(eyeBtn, javafx.geometry.Pos.CENTER_RIGHT);
-        StackPane.setMargin(eyeBtn, new javafx.geometry.Insets(0, 12, 0, 0));
-
-        eyeBtn.toFront();
-    }
-
-    private void toggleMasking() {
-        boolean wasMasked = passwordField.isVisible();
-
-        if (wasMasked) {
-            passwordField.setVisible(false);
-            passwordField.setManaged(false);
-            passwordTextField.setVisible(true);
-            passwordTextField.setManaged(true);
-
+        if (show) {
+            eyeBtn.setText("Hide");
             eyeIcon.setIconLiteral("fas-eye-slash");
             passwordTextField.requestFocus();
             passwordTextField.selectEnd();
         } else {
-
-            passwordTextField.setVisible(false);
-            passwordTextField.setManaged(false);
-            passwordField.setVisible(true);
-            passwordField.setManaged(true);
-
+            eyeBtn.setText("Show");
             eyeIcon.setIconLiteral("fas-eye");
             passwordField.requestFocus();
             passwordField.selectEnd();
