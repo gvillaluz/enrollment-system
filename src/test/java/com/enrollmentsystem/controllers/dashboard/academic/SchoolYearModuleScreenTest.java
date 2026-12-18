@@ -67,6 +67,11 @@ class SchoolYearModuleScreenTest {
     }
 
     @Test
+    void pageTitleIsManageSchoolYears(FxRobot robot) {
+        assertEquals("Manage School Years", robot.lookup(".page-title").queryAs(Label.class).getText());
+    }
+
+    @Test
     void screenUsesTheSharedStyleWithNoIdColumn(FxRobot robot) {
         assertTrue(screen.getStyleClass().contains("screen"), "Root should use the shared screen style");
         assertTrue(screen.getStylesheets().stream().anyMatch(s -> s.endsWith("styles/shared/screen.css")),

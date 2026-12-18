@@ -19,7 +19,7 @@
          <children>
             <HBox alignment="CENTER_LEFT" spacing="16.0">
                <children>
-                  <Label styleClass="page-title" text="School Year Module" />
+                  <Label styleClass="page-title" text="Manage School Years" />
                   <Region HBox.hgrow="ALWAYS" />
                   <Button mnemonicParsing="false" onAction="#openAddModal" styleClass="main-btn" text="Add school year">
                      <graphic>
