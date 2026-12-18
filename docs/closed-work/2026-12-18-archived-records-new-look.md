@@ -1,6 +1,6 @@
 # Archived Records new look
 
-[Ticket #69](https://github.com/gvillaluz/enrollment-system/issues/69) is part of #44. Plan approved. **Implemented. Automated tests and the look check passed. The check in the running app is still to do.**
+[Ticket #69](https://github.com/gvillaluz/enrollment-system/issues/69) is part of #44. Plan approved. **Implemented. Automated tests, the look check and the check in the running app passed.**
 
 ## Changes
 
@@ -40,16 +40,7 @@
 
 ## Check in the running app
 
-Still to do by the user. Steps:
-
-1. Open Archived Records. Dropped is picked, both tabs show a count, and the Dropped line shows under the tabs.
-2. Click Archived. The line changes and only archived enrollments are listed.
-3. Type part of a name, then pick a school year and a grade. The list and both counts change. Pick "All school years" again.
-4. On the Dropped tab, the rows have Restore and no "…". On the Archived tab, "…" opens **Delete for good**.
-5. Restore one record from each tab. The popup names the person, and the record leaves the list.
-6. Use Delete for good on an archived record. The popup names the person, and the record leaves the list.
-7. Check Audit Trail for the restore and delete entries.
-8. Stop MySQL, press Refresh: "Couldn't load the list." shows, and the tabs show only their names. Start MySQL and press Refresh again.
+The user checked it in the running app and reported it done on December 18, 2026, with no problems raised. The steps given were: the tabs and their counts, the line under the tabs, the filters, "…" only on Archived rows, Restore from each tab and Delete for good with their Audit Trail entries, and the failed load with MySQL stopped.
 
 ## Limits
 
