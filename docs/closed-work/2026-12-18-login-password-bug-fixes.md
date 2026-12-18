@@ -1,6 +1,6 @@
 # Login and Change Default Password bug fixes (2026-12-18)
 
-Ticket: #71 (part of #44). Plan approved. **Implemented and checked by automated tests. The in-app checks below are still waiting for the user.**
+Ticket: #71 (part of #44). Plan approved. **Implemented, checked by automated tests and checked in the running app.**
 
 ## What was done
 
@@ -19,17 +19,24 @@ Ticket: #71 (part of #44). Plan approved. **Implemented and checked by automated
 - Broken on purpose, one at a time: the 8-character rule, the capital-and-number rule, the mismatch message put under the wrong field, and the red border removed. Each made its test fail on its own check. The code was restored after each.
 - The school's starting password is not used in any test.
 
-## Checked in the running app (waiting for the user)
+## Checked in the running app
 
-With XAMPP running:
+Live check on 2026-12-18, against the local XAMPP database, with a made-up Enrollment Staff account `check71`:
 
-1. Log in with an account that still has the starting password. On Change Default Password, press Save with a short password, then with one that has no capital or number, then with two that differ. Each time the message shows under the right field and only that field is red. Nothing turns green or red while typing.
-2. On that screen, stop MySQL in XAMPP and press Save with a good password. "Couldn't save your new password…" shows under the button. Start MySQL again.
-3. Deactivate a test account in Manage Users. Log in with it using the wrong password: "Invalid username or password.". With the right password: "This account is inactive…".
+1. Login with both fields empty: "Enter your username and password.". Pass.
+2. Change Default Password, short password: "Use at least 8 characters." under New password, only that field red. Pass.
+3. No capital or number: "Add at least one capital letter and one number." under New password, only that field red. Pass.
+4. Passwords that differ: "The two passwords don't match." under Confirm, only that field red, and New password's red cleared. Pass.
+5. Nothing turned red while typing (picture taken before pressing the button). Pass.
+6. Save with MySQL stopped: the message showed but was cut off ("…If it keeps failing, ..."). **Fixed:** the message line now wraps. A throwaway screen test showed the cut-off text without the fix and the whole sentence with it; it was deleted after the check. Full suite after the fix: 257 tests, 0 failures.
+7. Deactivated account, wrong password: "Invalid username or password.". Pass.
+8. Deactivated account, right password: "This account is inactive. Ask an Admin to activate it.". Pass.
+
+Left in the local database by the check: the account `check71` (deactivated), and audit_log rows 574, 583 and 590 to 595 (logins, add, password reset, password change, deactivate). Adding, resetting and deactivating were done by the user by hand, because those pop-up windows can't be driven by the screen-control tool.
 
 ## Limits
 
-- The failed-save message has no automated test. It is checked in the app (step 2).
+- The failed-save message has no automated test. It was checked in the app (step 6), after MySQL was stopped.
 - The messages under the fields don't have the alert icon that DESIGN.md asks for, and the red border keeps its old shade. The failed-save message shows in the old red text under the button, not in the pale red box above the fields. The full new look of this screen is a later ticket.
 
 ## Data contract
