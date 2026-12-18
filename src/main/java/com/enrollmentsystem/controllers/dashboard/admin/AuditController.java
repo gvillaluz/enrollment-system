@@ -13,15 +13,17 @@ import javafx.animation.Interpolator;
 import javafx.animation.RotateTransition;
 import javafx.beans.binding.Bindings;
 import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.text.TextAlignment;
 import javafx.util.Duration;
 import javafx.util.StringConverter;
 import org.controlsfx.control.textfield.CustomTextField;
@@ -29,6 +31,7 @@ import org.kordamp.ikonli.javafx.FontIcon;
 
 import java.time.LocalDateTime;
 import java.util.Objects;
+import java.util.function.Function;
 
 public class AuditController {
     @FXML private VBox userFilterContainer;
@@ -41,15 +44,15 @@ public class AuditController {
     @FXML private Button clearFilterBtn, applyFilterBtn;
 
     @FXML private TableView<AuditViewModel> auditTable;
-    @FXML private TableColumn<AuditViewModel, Integer> logIdCol;
     @FXML private TableColumn<AuditViewModel, LocalDateTime> timestampCol;
     @FXML private TableColumn<AuditViewModel, String> userCol, descriptionCol;
     @FXML private TableColumn<AuditViewModel, AuditModule> moduleCol;
     @FXML private TableColumn<AuditViewModel, AuditAction> actionCol;
 
     @FXML private Button refreshBtn;
+    @FXML private Label summaryLabel;
 
-    private final AuditTrailViewModel viewModel = new AuditTrailViewModel();
+    final AuditTrailViewModel viewModel = new AuditTrailViewModel();
 
     @FXML
     private void initialize() {
@@ -72,13 +75,6 @@ public class AuditController {
     @FXML
     public void clearFilters() {
         viewModel.clearFilters();
-        actionSelect.getSelectionModel().clearSelection();
-        actionSelect.setValue(null);
-        actionSelect.setPromptText("<select one>");
-
-        moduleSelect.getSelectionModel().clearSelection();
-        moduleSelect.setValue(null);
-        moduleSelect.setPromptText("<select one>");
 
         if (pagination.getCurrentPageIndex() == 0) {
             viewModel.loadAuditList(0);
@@ -98,13 +94,8 @@ public class AuditController {
 
     private void setupUserSearchbar() {
         CustomTextField searchField = new CustomTextField();
-        searchField.setPromptText("Enter username");
-        searchField.getStyleClass().add("searchbar");
-        searchField.setMinWidth(Region.USE_COMPUTED_SIZE);
-        searchField.setMinHeight(27);
-        searchField.setPrefWidth(236);
-        searchField.setMaxWidth(Region.USE_COMPUTED_SIZE);
-        searchField.setMaxHeight(27);
+        searchField.setPromptText("Username");
+        searchField.setMaxWidth(Double.MAX_VALUE);
 
         ImageView searchIcon = new ImageView(
                 new Image(Objects.requireNonNull(
@@ -114,7 +105,7 @@ public class AuditController {
         searchIcon.setFitHeight(15);
         searchIcon.setFitWidth(15);
         StackPane iconContainer = new StackPane(searchIcon);
-        iconContainer.setPadding(new javafx.geometry.Insets(0, 5, 0, 5));
+        iconContainer.setPadding(new javafx.geometry.Insets(0, 6, 0, 4));
 
         searchField.setLeft(iconContainer);
 
@@ -124,11 +115,18 @@ public class AuditController {
     }
 
     private void setupFilters() {
+        // "Any" is the empty choice at the top of each list, so picking it clears only that filter
+        ObservableList<AuditAction> actions = FXCollections.observableArrayList();
+        actions.add(null);
+        actions.addAll(AuditAction.values());
+        actionSelect.setItems(actions);
         actionSelect.valueProperty().bindBidirectional(viewModel.actionFilterProperty());
-        actionSelect.setItems(FXCollections.observableArrayList(AuditAction.values()));
 
+        ObservableList<AuditModule> modules = FXCollections.observableArrayList();
+        modules.add(null);
+        modules.addAll(AuditModule.values());
+        moduleSelect.setItems(modules);
         moduleSelect.valueProperty().bindBidirectional(viewModel.moduleFilterProperty());
-        moduleSelect.setItems(FXCollections.observableArrayList(AuditModule.values()));
 
         actionSelect.setConverter(new StringConverter<AuditAction>() {
             @Override
@@ -141,17 +139,8 @@ public class AuditController {
                 return null;
             }
         });
-        actionSelect.setButtonCell(new ListCell<AuditAction>(){
-            @Override
-            protected void updateItem(AuditAction action, boolean empty) {
-                super.updateItem(action, empty);
-                if (empty || action == null) {
-                    setText("<select one>");
-                } else {
-                    setText(action.getValue());
-                }
-            }
-        });
+        actionSelect.setCellFactory(list -> dropdownListCell(AuditAction::getValue));
+        actionSelect.setButtonCell(dropdownButtonCell(AuditAction::getValue));
 
         moduleSelect.setConverter(new StringConverter<AuditModule>() {
             @Override
@@ -164,18 +153,8 @@ public class AuditController {
                 return null;
             }
         });
-
-        moduleSelect.setButtonCell(new ListCell<AuditModule>(){
-            @Override
-            protected void updateItem(AuditModule module, boolean empty) {
-                super.updateItem(module, empty);
-                if (empty || module == null) {
-                    setText("<select one>");
-                } else {
-                    setText(module.getDisplayName());
-                }
-            }
-        });
+        moduleSelect.setCellFactory(list -> dropdownListCell(AuditModule::getDisplayName));
+        moduleSelect.setButtonCell(dropdownButtonCell(AuditModule::getDisplayName));
 
         dateFromPicker.valueProperty().bindBidirectional(viewModel.dateFromFilterProperty());
         dateToPicker.valueProperty().bindBidirectional(viewModel.dateToFilterProperty());
@@ -184,8 +163,41 @@ public class AuditController {
         dateToPicker.setSkin(new ModernDatePickerSkin(dateToPicker));
     }
 
+    // A choice in an open list; the empty choice at the top reads "Any"
+    private <T> ListCell<T> dropdownListCell(Function<T, String> labelFor) {
+        return new ListCell<>() {
+            @Override
+            protected void updateItem(T item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty) {
+                    setText(null);
+                } else if (item == null) {
+                    setText("Any");
+                } else {
+                    setText(labelFor.apply(item));
+                }
+            }
+        };
+    }
+
+    // The closed dropdown; it reads "Any" in gray when nothing is picked
+    private <T> ListCell<T> dropdownButtonCell(Function<T, String> labelFor) {
+        return new ListCell<>() {
+            @Override
+            protected void updateItem(T item, boolean empty) {
+                super.updateItem(item, empty);
+                getStyleClass().remove("empty-choice");
+                if (empty || item == null) {
+                    setText("Any");
+                    getStyleClass().add("empty-choice");
+                } else {
+                    setText(labelFor.apply(item));
+                }
+            }
+        };
+    }
+
     private void setupTable() {
-        logIdCol.setCellValueFactory(cell -> cell.getValue().logIdProperty().asObject());
         timestampCol.setCellValueFactory(cell -> cell.getValue().timestampProperty());
         userCol.setCellValueFactory(cell -> cell.getValue().usernameProperty());
         descriptionCol.setCellValueFactory(cell -> cell.getValue().descriptionProperty());
@@ -230,6 +242,7 @@ public class AuditController {
             }
         });
 
+        summaryLabel.textProperty().bind(viewModel.summaryProperty());
         auditTable.setItems(viewModel.getAuditList());
         auditTable.setFocusTraversable(false);
         auditTable.setFocusModel(null);
@@ -250,16 +263,25 @@ public class AuditController {
         progressIndicator.setMaxSize(50, 50);
         progressIndicator.getStyleClass().add("progress-indicator");
 
-        Label emptyLabel = new Label("No records found.");
-        emptyLabel.getStyleClass().add("place-holder");
+        VBox emptyBox = stateBox("fas-search",
+                new Label("No entries match these filters"),
+                new Label("Change a filter, or press Clear filters."));
 
-        Label failedLabel = new Label("Couldn't load the list. Press Refresh to try again.");
-        failedLabel.getStyleClass().add("place-holder");
+        String failedTitle = "Couldn't load the list.";
+        String failedHelp = "Press Refresh to try again.";
+        String failedMessage = failedTitle + " " + failedHelp;
+
+        Button tryAgainBtn = new Button("Refresh", new FontIcon("fas-redo"));
+        tryAgainBtn.getStyleClass().add("second-btn");
+        tryAgainBtn.setOnAction(this::onRefresh);
+        VBox failedBox = stateBox("fas-exclamation-circle", new Label(failedTitle), new Label(failedHelp));
+        failedBox.getStyleClass().add("failed");
+        failedBox.getChildren().add(tryAgainBtn);
 
         viewModel.loadFailedProperty().addListener((obs, wasFailed, isNowFailed) -> {
             // No scene means the user has already left this screen
             if (isNowFailed && auditTable.getScene() != null) {
-                NotificationHelper.showToast(auditTable.getScene().getWindow(), failedLabel.getText(), "error");
+                NotificationHelper.showToast(auditTable.getScene().getWindow(), failedMessage, "error");
             }
         });
 
@@ -267,19 +289,35 @@ public class AuditController {
                 Bindings.when(viewModel.loadingProperty())
                         .then((Node) progressIndicator)
                         .otherwise(Bindings.when(viewModel.loadFailedProperty())
-                                .then((Node) failedLabel)
-                                .otherwise((Node) emptyLabel))
+                                .then((Node) failedBox)
+                                .otherwise((Node) emptyBox))
         );
 
+        // Only one load runs at a time, so an older load can't finish last and replace a newer list
         pagination.disableProperty().bind(viewModel.loadingProperty());
+        applyFilterBtn.disableProperty().bind(viewModel.loadingProperty());
+        clearFilterBtn.disableProperty().bind(viewModel.loadingProperty());
+        refreshBtn.disableProperty().bind(viewModel.loadingProperty());
+    }
+
+    // The empty-list and failed-load messages: an icon, a bold line, then what to do
+    private VBox stateBox(String iconName, Label title, Label text) {
+        title.getStyleClass().add("state-title");
+        text.getStyleClass().add("state-text");
+        text.setWrapText(true);
+        text.setTextAlignment(TextAlignment.CENTER);
+
+        VBox box = new VBox(8, new FontIcon(iconName), title, text);
+        box.getStyleClass().add("state-box");
+        box.setAlignment(Pos.CENTER);
+        box.setMaxWidth(420);
+        return box;
     }
 
     private void setupRefreshButton() {
         FontIcon refreshIcon = new FontIcon("fas-redo");
-        refreshIcon.getStyleClass().add("refresh-icon");
 
         refreshBtn.setGraphic(refreshIcon);
-        refreshBtn.setGraphicTextGap(8);
 
         RotateTransition rotateTransition = new RotateTransition(Duration.seconds(2), refreshIcon);
         rotateTransition.setByAngle(360);

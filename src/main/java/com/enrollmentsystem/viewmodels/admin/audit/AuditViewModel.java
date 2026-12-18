@@ -8,8 +8,6 @@ import javafx.beans.property.*;
 import java.time.LocalDateTime;
 
 public class AuditViewModel {
-    private final IntegerProperty logId;
-    private final IntegerProperty userId;
     private final StringProperty username;
     private final ObjectProperty<AuditAction> action;
     private final ObjectProperty<AuditModule> module;
@@ -17,8 +15,6 @@ public class AuditViewModel {
     private final ObjectProperty<LocalDateTime> timestamp;
 
     public AuditViewModel(AuditDTO dto) {
-        this.logId = new SimpleIntegerProperty(dto.getLogId());
-        this.userId = new SimpleIntegerProperty(dto.getUserId());
         this.username = new SimpleStringProperty(dto.getUsername());
         this.action = new SimpleObjectProperty<>(dto.getAction());
         this.module = new SimpleObjectProperty<>(dto.getModule());
@@ -26,8 +22,6 @@ public class AuditViewModel {
         this.timestamp = new SimpleObjectProperty<>(dto.getTimestamp());
     }
 
-    public IntegerProperty logIdProperty() { return logId; }
-    public IntegerProperty userIdProperty() { return userId; }
     public StringProperty usernameProperty() { return username; }
     public ObjectProperty<AuditAction> actionProperty() { return action; }
     public ObjectProperty<AuditModule> moduleProperty() { return module; }
