@@ -16,13 +16,16 @@ import javafx.scene.control.Label;
 import javafx.scene.control.Pagination;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.PopupWindow;
 import javafx.stage.Stage;
 import javafx.stage.Window;
+import org.controlsfx.control.textfield.CustomTextField;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.kordamp.ikonli.javafx.FontIcon;
 import org.testfx.api.FxRobot;
 import org.testfx.framework.junit5.ApplicationExtension;
 import org.testfx.framework.junit5.Start;
@@ -98,6 +101,14 @@ class ArchiveScreenTest {
         assertEquals(List.of("LRN", "Name", "School year", "Grade", "Semester", "Track", "Strand", "Actions"), headers);
         // School year and Grade only: the Status dropdown is gone
         assertEquals(2, robot.lookup(".combo-box").queryAll().size());
+    }
+
+    @Test
+    void theNameSearchHasAMagnifierInside(FxRobot robot) {
+        CustomTextField search = robot.lookup("#searchField").queryAs(CustomTextField.class);
+        FontIcon icon = (FontIcon) ((StackPane) search.getLeft()).getChildren().get(0);
+
+        assertEquals("fas-search", icon.getIconLiteral());
     }
 
     private void waitForTheLoad() {

@@ -46,3 +46,13 @@
     -fx-text-fill: #101828;
     -fx-padding: 0 8 0 12;
 }
+
+/* The magnifier inside the name search. The field's own padding already leaves a gap before the text. */
+.search-icon {
+    -fx-padding: 0 0 0 6;
+}
+
+.search-icon .ikonli-font-icon {
+    -fx-icon-color: #667085;
+    -fx-icon-size: 13;
+}

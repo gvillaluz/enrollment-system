@@ -9,7 +9,7 @@
 - **The line under the tabs:**
   - Dropped: "Enrollments for the semester a student left school. Restore one if it was marked as dropped by mistake."
   - Archived: "Enrollments put away because they were entered by mistake or twice. Restore one if it was archived by mistake."
-- **Filters:** Student name, School year (with "All school years") and Grade, each with a label above it. The list updates as you type or choose.
+- **Filters:** Student name (with a magnifier inside, as before), School year (with "All school years") and Grade, each with a label above it. The list updates as you type or choose.
 - **Columns:** LRN, Name (last, first, middle), School year ("2025-2026"), Grade, Semester, Track, Strand and Actions. The Status column is gone. The last, first and middle name columns are now one Name column. Every other column is kept.
 - **Wording:** "A.Y." is now "School year", "Year level" is now "Grade", "Term" is now "Semester" and "Permanent Delete" is now "Delete for good".
 - **Row actions:** every row has **Restore**. Only Archived rows have "…" with **Delete for good** (red).
@@ -23,18 +23,20 @@
 
 ## Verification
 
-- `mvnw.cmd clean test` with local XAMPP `enrollment_db` (December 18, 2026): 257 tests, 1 failure and 2 errors, all in tests this work does not touch (see Found, not fixed). Those 3 pass when run alone, on this branch and on `main`. A second full run: 257 tests, no failures.
+- `mvnw.cmd clean test` with local XAMPP `enrollment_db` (December 18, 2026): 257 tests, 1 failure and 2 errors, all in tests this work does not touch (see Found, not fixed). Those 3 pass when run alone, on this branch and on `main`. A second full run: 257 tests, no failures. After the review fix: 258 tests, no failures.
 - `ArchiveConfirmTest` (3 new tests, no database): the restore popup for a Dropped and an Archived row, and the Delete for good popup. All 3 failed on their own checks against the old wording.
-- `ArchiveScreenTest` (no database): the columns are exactly the ones above, with no Status column and only 2 dropdowns. The failed load shows its message.
+- `ArchiveScreenTest` (no database): the columns are exactly the ones above, with no Status column and only 2 dropdowns. The name search has its magnifier. The failed load shows its message.
 - `ArchiveSchoolYearScreenTest` (made-up rows in the database, deleted after each test) has one new test: each tab shows its count, its line and only its own rows. "…" shows only on Archived rows.
 - `ArchiveRepositoryTest` and `ArchiveServiceTest` pass. The 2 checks that used the removed "both statuses" option were updated.
-- The new code was then broken on purpose in 5 ways, and the tests caught all 5 on their own checks:
+- The new code was then broken on purpose in 6 ways, and the tests caught all 6 on their own checks:
   - a column renamed;
   - "It no longer counts as dropped." put on the wrong tab;
   - "…" shown on Dropped rows;
   - the Archived count counting Dropped rows;
-  - the list no longer filtering by status.
+  - the list no longer filtering by status;
+  - the magnifier swapped for another icon.
 - impeccable AI-slop check at 1116×650 with made-up rows: both tabs, the "…" menu, the Delete for good popup, the restore popup and the failed load. One problem was found and fixed: the School year dropdown was blank instead of saying "All school years".
+- Code review (coding rules, and ticket #69 against the prototype): no rule broken. One fix: the magnifier in the name search was missing from layout B. It is back, and a second look check confirmed its spacing.
 
 ## Check in the running app
 
@@ -67,4 +69,6 @@ Still to do by the user. Steps:
 - In the first full test run, 3 tests outside this work failed but passed when run alone and in the second full run. They seem to depend on what earlier tests leave behind:
   - `SchoolYearRepositoryTest.editIgnoresTheSchoolYearBeingEdited` found another school year starting in 1990 in the database;
   - `UserManagementScreenTest.pickerCountsEachRoleAndShowsOnlyItsUsersWithoutLoadingAgain` and `UserStatusPromptScreenTest.deactivatePromptSaysTheyCannotLogIn` found no logged-in user.
-- If "…" is left open while the list reloads, Delete for good uses whatever record is in that row after the reload. The confirm popup names that person. If the row is now empty, the click does nothing. Manage Users, Strands, Tracks and School Years use the same menu code.
+- If "…" is left open while the list reloads, Delete for good uses whatever record is in that row after the reload. The confirm popup names that person. If the row is now empty, nothing happens on screen and an error is written to the console. Nothing is deleted. Manage Users, Strands, Tracks and School Years use the same menu code.
+- An older load can overwrite a newer one. If you click Dropped and then Archived quickly, and the Dropped list arrives last, the Archived tab shows Dropped rows until the next load. This could already happen with the search and filters; the tabs make it easier. Nothing wrong can be deleted, because "…" follows each row's own status. Student Records already guards against this (`latestLoad` in `StudentRecordViewModel`); that guard has no test yet.
+- The empty list always says "Try another name, school year or grade.", even when no filter is set and the tab is simply empty.
