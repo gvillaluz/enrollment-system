@@ -52,7 +52,7 @@ public class AuditController {
     @FXML private Button refreshBtn;
     @FXML private Label summaryLabel;
 
-    private final AuditTrailViewModel viewModel = new AuditTrailViewModel();
+    final AuditTrailViewModel viewModel = new AuditTrailViewModel();
 
     @FXML
     private void initialize() {
@@ -293,7 +293,11 @@ public class AuditController {
                                 .otherwise((Node) emptyBox))
         );
 
+        // Only one load runs at a time, so an older load can't finish last and replace a newer list
         pagination.disableProperty().bind(viewModel.loadingProperty());
+        applyFilterBtn.disableProperty().bind(viewModel.loadingProperty());
+        clearFilterBtn.disableProperty().bind(viewModel.loadingProperty());
+        refreshBtn.disableProperty().bind(viewModel.loadingProperty());
     }
 
     // The empty-list and failed-load messages: an icon, a bold line, then what to do

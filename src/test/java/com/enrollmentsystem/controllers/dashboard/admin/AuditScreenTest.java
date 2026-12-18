@@ -55,6 +55,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @ExtendWith(ApplicationExtension.class)
 class AuditScreenTest {
 
+    private AuditController controller;
+
     @Start
     void start(Stage stage) throws Exception {
         UserDTO admin = new UserDTO();
@@ -66,7 +68,9 @@ class AuditScreenTest {
                 .toList()
                 .forEach(Window::hide);
 
-        Parent screen = new FXMLLoader(App.class.getResource("views/dashboard/admin/AuditTrail.fxml")).load();
+        FXMLLoader loader = new FXMLLoader(App.class.getResource("views/dashboard/admin/AuditTrail.fxml"));
+        Parent screen = loader.load();
+        controller = loader.getController();
         stage.setScene(new Scene(screen, 1116, 620));
         stage.show();
     }
@@ -74,6 +78,22 @@ class AuditScreenTest {
     @AfterEach
     void signOut() {
         UserSession.logout();
+    }
+
+    @Test
+    void theButtonsThatLoadAreLockedWhileAListLoads(FxRobot robot) {
+        waitForTheLoad();
+        robot.interact(() -> controller.viewModel.loadingProperty().set(true));
+
+        assertTrue(robot.lookup("#applyFilterBtn").queryButton().isDisabled(), "Apply filters should be locked");
+        assertTrue(robot.lookup("#clearFilterBtn").queryButton().isDisabled(), "Clear filters should be locked");
+        assertTrue(robot.lookup("#refreshBtn").queryButton().isDisabled(), "Refresh should be locked");
+
+        robot.interact(() -> controller.viewModel.loadingProperty().set(false));
+
+        assertFalse(robot.lookup("#applyFilterBtn").queryButton().isDisabled(), "Apply filters should unlock");
+        assertFalse(robot.lookup("#clearFilterBtn").queryButton().isDisabled(), "Clear filters should unlock");
+        assertFalse(robot.lookup("#refreshBtn").queryButton().isDisabled(), "Refresh should unlock");
     }
 
     @Test

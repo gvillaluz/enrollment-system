@@ -12,11 +12,13 @@
 - **Empty list:** "No entries match these filters" / "Change a filter, or press Clear filters." (approved).
 - **Failed load:** "Couldn't load the list." / "Press Refresh to try again." with a **Refresh** button in the table (approved), plus the red pop-up message as before.
 - Filtering and paging (15 per page) work as before. Their code is unchanged.
-- Removed because nothing uses it now: the `logId` value in `AuditViewModel`.
+- Apply filters, Clear filters and Refresh are locked while a list loads, like the page buttons. Before, a second load could start, and if the older one finished last it replaced the newer list (fixed on request after review).
+- Removed because nothing uses them: the `logId` and `userId` values in `AuditViewModel`.
 
 ## Verification
 
-- `mvnw.cmd clean test` with local XAMPP `enrollment_db`: 260 tests, no failures (December 18, 2026), before and after the review fixes.
+- `mvnw.cmd clean test` with local XAMPP `enrollment_db`: 260 tests, no failures (December 18, 2026), before and after the review fixes. After the button lock: 261 tests, no failures.
+- One run had an Archive test error ("Duplicate entry 'TEST-67-ARCHIVE'"), because the Archived Records worktree was running its tests against the same database at the same time. Once that run ended, the full suite passed.
 - `AuditScreenTest` (9 tests) and `AuditTrailViewModelTest` (4) are the Audit Trail checks. Every new test failed on its own check against the old screen first.
 - The review fixes were broken on purpose, and each new check caught its break: the line above the table not shown, and Clear filters in the wrong style.
 - impeccable AI-slop check at 1116×650: the list, an open Action list and the failed load. Fixed: the When column cut off "PM", and the search icon sat badly in the User field.
@@ -42,9 +44,7 @@ Waiting for the user. Steps: each filter and Apply, "Any" in Action and Module (
 
 ## Found, not fixed
 
-- `AuditViewModel.userId` is never used.
-- The `clearFilterBtn` and `applyFilterBtn` fields in `AuditController` are never used.
-- A failed load is only printed to the console (`System.out.println`), not logged properly.
-- The stored Module value "Section Manangement" in `AuditModule` is misspelled. The screen already shows "Section Management" in its place.
-- If two loads overlap, the one that finishes last wins. Apply, Clear filters and Refresh stay clickable while a load runs.
+- A failed load is only printed to the console (`System.out.println`), not logged properly. About ten other screens do the same, and the project has no logging set up, so fixing it is its own task.
+- The stored Module value "Section Manangement" in `AuditModule` is misspelled. The screen already shows "Section Management". Correcting it would hide the entries already saved with that spelling, unless those saved rows are updated too.
+- Two tests share made-up rows in the one local database, so test runs from two worktrees at once can collide.
 - The filter-panel styles are now copied in three screen style files (Classlist Generator, Student Records, Audit Trail). Moving them to the shared style would change shared code.
