@@ -3,21 +3,26 @@ package com.enrollmentsystem.controllers.dashboard.enrollment;
 import com.enrollmentsystem.App;
 import com.enrollmentsystem.controllers.base.BaseController;
 import com.enrollmentsystem.dtos.EnrollmentDTO;
+import com.enrollmentsystem.dtos.TrackDTO;
 import com.enrollmentsystem.dtos.UserDTO;
 import com.enrollmentsystem.enums.EnrollmentStatus;
 import com.enrollmentsystem.enums.Semester;
 import com.enrollmentsystem.models.UserSession;
+import com.enrollmentsystem.utils.DatabaseConnection;
+import com.zaxxer.hikari.HikariDataSource;
 import com.enrollmentsystem.viewmodels.enrollment.addstudent.EnrollmentSummaryViewModel;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.stage.PopupWindow;
 import javafx.stage.Stage;
@@ -30,6 +35,7 @@ import org.testfx.framework.junit5.ApplicationExtension;
 import org.testfx.framework.junit5.Start;
 import org.testfx.util.WaitForAsyncUtils;
 
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ForkJoinPool;
@@ -37,6 +43,7 @@ import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 // Opens the real Grade 11 Enrolled students list. The database may or may not answer,
@@ -130,6 +137,89 @@ class EnrollmentScreenTest {
         assertTrue(pageButtons.getChildren().isEmpty(), "One page needs no page buttons");
         TableView<?> table = robot.lookup("#enrollmentTable").queryTableView();
         assertTrue(table.isVisible() && table.getHeight() > 100, "The list itself should stay");
+    }
+
+    @Test
+    void filtersButtonOpensAndClosesTheFourDropdowns(FxRobot robot) {
+        List<String> dropdowns = List.of("#semesterDropdown", "#trackDropdown", "#strandDropdown", "#sectionDropdown");
+        for (String dropdown : dropdowns) {
+            assertFalse(isShown(robot.lookup(dropdown).query()), dropdown + " should start hidden");
+        }
+
+        robot.clickOn("#filtersBtn");
+        for (String dropdown : dropdowns) {
+            assertTrue(isShown(robot.lookup(dropdown).query()), dropdown + " should show after pressing Filters");
+        }
+
+        robot.clickOn("#filtersBtn");
+        for (String dropdown : dropdowns) {
+            assertFalse(isShown(robot.lookup(dropdown).query()), dropdown + " should hide after pressing Filters again");
+        }
+    }
+
+    @Test
+    void twoFiltersShowTwoOnAndClearFiltersKeepsTheSearch(FxRobot robot) {
+        robot.clickOn("#filtersBtn");
+        ComboBox<Semester> semesterDropdown = robot.lookup("#semesterDropdown").query();
+        ComboBox<TrackDTO> trackDropdown = robot.lookup("#trackDropdown").query();
+        Label badge = robot.lookup(".on-count").queryAs(Label.class);
+        assertFalse(badge.isVisible(), "With no filter set, the button should show no badge");
+
+        robot.interact(() -> {
+            semesterDropdown.setValue(Semester.SECOND);
+            trackDropdown.setValue(new TrackDTO(1, "ACAD", "Academic", false));
+        });
+        assertTrue(badge.isVisible(), "Two filters set should show the badge");
+        assertEquals("2 on", badge.getText());
+
+        TextField searchField = robot.lookup(".searchbar").queryAs(TextField.class);
+        robot.interact(() -> searchField.setText("Dela Cruz"));
+        robot.clickOn("Clear filters");
+
+        assertNull(semesterDropdown.getValue(), "Clear filters should empty Semester");
+        assertNull(trackDropdown.getValue(), "Clear filters should empty Track");
+        assertFalse(badge.isVisible(), "Clear filters should hide the badge");
+        assertEquals("Dela Cruz", searchField.getText(), "Clear filters should leave the search as it is");
+    }
+
+    // Only reads from the local database: the message is chosen when a load succeeds
+    @Test
+    void aFilterWithNoMatchingRowsSaysNoStudentsMatchTheseFilters(FxRobot robot) throws Exception {
+        waitForTheDatabaseWork();
+        robot.clickOn("#filtersBtn");
+        ComboBox<Semester> semesterDropdown = robot.lookup("#semesterDropdown").query();
+
+        DatabaseConnection.validate();
+        try {
+            robot.interact(() -> semesterDropdown.setValue(Semester.SECOND));
+            waitForTheDatabaseWork();
+
+            // The database can't be told what to return, so any rows it found are taken away
+            TableView<EnrollmentSummaryViewModel> table = robot.lookup("#enrollmentTable").queryTableView();
+            robot.interact(() -> table.getItems().clear());
+
+            Node placeholder = table.getPlaceholder();
+            assertEquals("No students match these filters", robot.from(placeholder).lookup(".state-title").queryAs(Label.class).getText());
+            assertEquals("Change or clear the filters.", robot.from(placeholder).lookup(".state-text").queryAs(Label.class).getText());
+        } finally {
+            // Other tests expect no database connection, so this one is closed and removed again
+            Field pool = DatabaseConnection.class.getDeclaredField("pool");
+            pool.setAccessible(true);
+            ((HikariDataSource) pool.get(null)).close();
+            pool.set(null, null);
+        }
+    }
+
+    // A node is on screen only when it and every box around it are shown
+    private boolean isShown(Node node) {
+        Node current = node;
+        while (current != null) {
+            if (!current.isVisible()) {
+                return false;
+            }
+            current = current.getParent();
+        }
+        return true;
     }
 
     private void showMadeUpRows(FxRobot robot) {
