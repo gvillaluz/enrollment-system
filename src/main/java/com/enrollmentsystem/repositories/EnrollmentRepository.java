@@ -28,9 +28,10 @@ public class EnrollmentRepository {
 
         if (searchValue != null) {
             query.append("AND (s.student_lrn LIKE ? OR LOWER(s.last_name) LIKE LOWER(?) OR LOWER(s.first_name) LIKE (?)) ");
-            params.add("%" + searchValue + "%");
-            params.add("%" + searchValue + "%");
-            params.add("%" + searchValue + "%");
+            String pattern = "%" + searchValue + "%";
+            params.add(pattern);
+            params.add(pattern);
+            params.add(pattern);
         }
 
         appendFilterConditions(query, params, filter);
@@ -72,9 +73,10 @@ public class EnrollmentRepository {
 
         if (searchValue != null) {
             query.append("AND (s.student_lrn LIKE ? OR LOWER(s.last_name) LIKE (?) OR LOWER(s.first_name) LIKE LOWER(?)) ");
-            params.add("%" + searchValue + "%");
-            params.add("%" + searchValue + "%");
-            params.add("%" + searchValue + "%");
+            String pattern = "%" + searchValue + "%";
+            params.add(pattern);
+            params.add(pattern);
+            params.add(pattern);
         }
 
         appendFilterConditions(query, params, filter);

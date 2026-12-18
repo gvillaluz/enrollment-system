@@ -14,7 +14,7 @@
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
 
-<AnchorPane styleClass="screen" stylesheets="@../../../styles/shared/screen.css, @../../../styles/enrollment/studentrecords.css" xmlns="http://javafx.com/javafx/24.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.enrollmentsystem.controllers.dashboard.enrollment.EnrollmentController">
+<AnchorPane styleClass="screen" stylesheets="@../../../styles/shared/screen.css" xmlns="http://javafx.com/javafx/24.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.enrollmentsystem.controllers.dashboard.enrollment.EnrollmentController">
    <children>
       <VBox prefHeight="631.0" prefWidth="778.0" spacing="16.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
          <children>
@@ -70,7 +70,7 @@
                               <ComboBox fx:id="sectionDropdown" maxWidth="1.7976931348623157E308" promptText="Any" />
                            </children>
                         </VBox>
-                        <Button fx:id="clearFiltersBtn" mnemonicParsing="false" onAction="#clearFilters" styleClass="second-btn" text="Clear filters" GridPane.columnIndex="4" />
+                        <Button mnemonicParsing="false" onAction="#clearFilters" styleClass="second-btn" text="Clear filters" GridPane.columnIndex="4" />
                      </children>
                   </GridPane>
                   <TableView fx:id="enrollmentTable" VBox.vgrow="ALWAYS">

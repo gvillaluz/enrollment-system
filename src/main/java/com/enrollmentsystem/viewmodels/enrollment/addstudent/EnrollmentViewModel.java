@@ -38,6 +38,8 @@ public class EnrollmentViewModel {
     private final IntegerProperty activeFilterCount = new SimpleIntegerProperty(0);
     // True while Clear filters empties the dropdowns, so the list reloads once, not four times
     private boolean clearingFilters = false;
+    // Only the newest load may change the list, so a slow older load never overwrites it
+    private int latestLoad;
 
     private int gradeLevel;
     private static final int PAGE_LIMIT = 17;
@@ -127,6 +129,7 @@ public class EnrollmentViewModel {
     }
 
     public void loadData(int pageIndex) {
+        int load = ++latestLoad;
         isLoading.set(true);
         loadFailed.set(false);
 
@@ -160,6 +163,9 @@ public class EnrollmentViewModel {
             List<EnrollmentDTO> enrollmentDTOS = enrollmentTask.join();
 
             Platform.runLater(() -> {
+                if (load != latestLoad) {
+                    return;
+                }
                 int pages = (int) Math.ceil((double) totalRows / PAGE_LIMIT);
                 // The page emptied since it was picked, such as after archiving its only row: show the new last page
                 if (enrollmentDTOS.isEmpty() && pageIndex > 0 && totalRows > 0) {
@@ -173,8 +179,6 @@ public class EnrollmentViewModel {
                         .map(EnrollmentSummaryViewModel::new)
                         .toList());
 
-                // An older load may have failed while this one was running
-                loadFailed.set(false);
                 isLoading.set(false);
 
                 totalPages.set(Math.max(pages, 1));
@@ -184,6 +188,9 @@ public class EnrollmentViewModel {
         })
         .exceptionally(ex -> {
             Platform.runLater(() -> {
+                if (load != latestLoad) {
+                    return;
+                }
                 // The table only shows its message when it has no rows
                 enrollmentList.clear();
                 pageRange.set("");
