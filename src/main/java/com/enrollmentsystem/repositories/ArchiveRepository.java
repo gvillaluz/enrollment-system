@@ -22,10 +22,8 @@ public class ArchiveRepository {
                 "WHERE e.enrollment_status IN ('Archived', 'Dropped') "
         );
 
-        if (filter.getStatus() != null) {
-            query.append("AND e.enrollment_status = ? ");
-            params.add(filter.getStatus().getStatus());
-        }
+        query.append("AND e.enrollment_status = ? ");
+        params.add(filter.getStatus().getStatus());
 
         if (filter.getGradeLevel() != 0) {
             query.append("AND e.grade_level = ? ");
@@ -76,10 +74,8 @@ public class ArchiveRepository {
                         "WHERE e.enrollment_status IN ('Archived', 'Dropped') "
         );
 
-        if (filter.getStatus() != null) {
-            query.append("AND e.enrollment_status = ? ");
-            params.add(filter.getStatus().getStatus());
-        }
+        query.append("AND e.enrollment_status = ? ");
+        params.add(filter.getStatus().getStatus());
 
         if (filter.getGradeLevel() != 0) {
             query.append("AND e.grade_level = ? ");

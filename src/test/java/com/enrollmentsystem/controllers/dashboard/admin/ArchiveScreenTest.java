@@ -14,18 +14,24 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.control.Pagination;
+import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.stage.PopupWindow;
 import javafx.stage.Stage;
 import javafx.stage.Window;
+import org.controlsfx.control.textfield.CustomTextField;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.kordamp.ikonli.javafx.FontIcon;
 import org.testfx.api.FxRobot;
 import org.testfx.framework.junit5.ApplicationExtension;
 import org.testfx.framework.junit5.Start;
 import org.testfx.util.WaitForAsyncUtils;
 
+import java.util.List;
 import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.TimeUnit;
 
@@ -64,8 +70,9 @@ class ArchiveScreenTest {
 
         String message = "Couldn't load the list. Press Refresh to try again.";
         Node placeholder = table(robot).getPlaceholder();
-        Label label = assertInstanceOf(Label.class, placeholder, "The table should show words, not a spinner");
-        assertEquals(message, label.getText());
+        assertInstanceOf(VBox.class, placeholder, "The table should show words, not a spinner");
+        assertEquals("Couldn't load the list.", robot.from(placeholder).lookup(".state-title").queryAs(Label.class).getText());
+        assertEquals("Press Refresh to try again.", robot.from(placeholder).lookup(".state-text").queryAs(Label.class).getText());
         assertFalse(robot.lookup("#pagination").queryAs(Pagination.class).isDisabled(), "Page buttons should be unlocked");
 
         long popUps = robot.lookup(".notification-bar.error .label").queryAllAs(Label.class).stream()
@@ -85,6 +92,23 @@ class ArchiveScreenTest {
         waitForTheLoad();
 
         assertEquals(0, table(robot).getItems().size());
+    }
+
+    @Test
+    void theColumnsAreTheOnesStaffUseWithNoStatus(FxRobot robot) {
+        List<String> headers = table(robot).getColumns().stream().map(TableColumn::getText).toList();
+
+        assertEquals(List.of("LRN", "Name", "School year", "Grade", "Semester", "Track", "Strand", "Actions"), headers);
+        // School year and Grade only: the Status dropdown is gone
+        assertEquals(2, robot.lookup(".combo-box").queryAll().size());
+    }
+
+    @Test
+    void theNameSearchHasAMagnifierInside(FxRobot robot) {
+        CustomTextField search = robot.lookup("#searchField").queryAs(CustomTextField.class);
+        FontIcon icon = (FontIcon) ((StackPane) search.getLeft()).getChildren().get(0);
+
+        assertEquals("fas-search", icon.getIconLiteral());
     }
 
     private void waitForTheLoad() {
