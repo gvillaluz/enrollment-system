@@ -13,102 +13,90 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<AnchorPane xmlns="http://javafx.com/javafx/24.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.enrollmentsystem.controllers.dashboard.admin.AuditController">
+<AnchorPane styleClass="screen" stylesheets="@../../../styles/shared/screen.css" xmlns="http://javafx.com/javafx/24.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.enrollmentsystem.controllers.dashboard.admin.AuditController">
    <children>
-      <VBox prefHeight="595.0" prefWidth="1060.0" spacing="10.0" styleClass="main-vbox" AnchorPane.bottomAnchor="20.0" AnchorPane.leftAnchor="20.0" AnchorPane.rightAnchor="20.0" AnchorPane.topAnchor="20.0">
+      <VBox spacing="16.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
          <children>
-            <HBox alignment="CENTER">
-               <VBox.margin>
-                  <Insets />
-               </VBox.margin>
+            <VBox spacing="2.0">
                <children>
-                  <Label styleClass="title-label" text="Audit Logs" />
-                  <Region prefHeight="0.0" prefWidth="200.0" HBox.hgrow="ALWAYS" />
-                  <Button fx:id="refreshBtn" mnemonicParsing="false" onAction="#onRefresh" prefHeight="40.0" prefWidth="106.0" styleClass="refresh-btn" text="Refresh" />
+                  <Label styleClass="page-title" text="Audit Trail" />
+                  <Label styleClass="soft-text" text="Who did what, newest first." />
+               </children>
+            </VBox>
+            <HBox spacing="16.0" VBox.vgrow="ALWAYS">
+               <children>
+                  <VBox minWidth="260.0" prefWidth="260.0" spacing="12.0" styleClass="card, side-panel">
+                     <children>
+                        <Label styleClass="panel-title" text="Filters" />
+                        <VBox fx:id="userFilterContainer" styleClass="field">
+                           <children>
+                              <Label text="User" />
+                           </children>
+                        </VBox>
+                        <VBox styleClass="field">
+                           <children>
+                              <Label text="Action" />
+                              <ComboBox fx:id="actionSelect" maxWidth="1.7976931348623157E308" />
+                           </children>
+                        </VBox>
+                        <VBox styleClass="field">
+                           <children>
+                              <Label text="Module" />
+                              <ComboBox fx:id="moduleSelect" maxWidth="1.7976931348623157E308" />
+                           </children>
+                        </VBox>
+                        <VBox styleClass="field">
+                           <children>
+                              <Label text="From" />
+                              <DatePicker fx:id="dateFromPicker" maxWidth="1.7976931348623157E308" promptText="Any date" />
+                           </children>
+                        </VBox>
+                        <VBox styleClass="field">
+                           <children>
+                              <Label text="To" />
+                              <DatePicker fx:id="dateToPicker" maxWidth="1.7976931348623157E308" promptText="Any date" />
+                           </children>
+                        </VBox>
+                        <HBox spacing="8.0">
+                           <children>
+                              <Button fx:id="clearFilterBtn" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#clearFilters" styleClass="second-btn" text="Clear filters" HBox.hgrow="ALWAYS" />
+                              <Button fx:id="applyFilterBtn" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#applyFilters" styleClass="main-btn" text="Apply filters" HBox.hgrow="ALWAYS" />
+                           </children>
+                           <VBox.margin>
+                              <Insets top="4.0" />
+                           </VBox.margin>
+                        </HBox>
+                     </children>
+                  </VBox>
+                  <VBox styleClass="card" HBox.hgrow="ALWAYS">
+                     <children>
+                        <HBox alignment="CENTER_LEFT" spacing="8.0" styleClass="toolbar">
+                           <children>
+                              <Label fx:id="summaryLabel" styleClass="summary-label" />
+                              <Region HBox.hgrow="ALWAYS" />
+                              <Button fx:id="refreshBtn" mnemonicParsing="false" onAction="#onRefresh" styleClass="quiet-btn" text="Refresh" />
+                           </children>
+                        </HBox>
+                        <TableView fx:id="auditTable" VBox.vgrow="ALWAYS">
+                           <columns>
+                              <TableColumn fx:id="timestampCol" minWidth="170.0" prefWidth="180.0" sortable="false" text="When" />
+                              <TableColumn fx:id="userCol" minWidth="100.0" prefWidth="120.0" sortable="false" text="User" />
+                              <TableColumn fx:id="actionCol" minWidth="80.0" prefWidth="90.0" sortable="false" text="Action" />
+                              <TableColumn fx:id="moduleCol" minWidth="120.0" prefWidth="150.0" sortable="false" text="Module" />
+                              <TableColumn fx:id="descriptionCol" minWidth="160.0" prefWidth="320.0" sortable="false" text="What happened" />
+                           </columns>
+                           <columnResizePolicy>
+                              <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                           </columnResizePolicy>
+                        </TableView>
+                        <Pagination fx:id="pagination" VBox.vgrow="ALWAYS" />
+                     </children>
+                  </VBox>
                </children>
             </HBox>
-            <VBox prefHeight="87.0" prefWidth="1040.0" spacing="10.0" styleClass="filter-container">
-               <children>
-                  <HBox prefHeight="64.0" prefWidth="1269.0" spacing="20.0" styleClass="filter-row">
-                     <children>
-                        <VBox fx:id="userFilterContainer" alignment="CENTER_LEFT" prefHeight="200.0" prefWidth="100.0" spacing="5.0" HBox.hgrow="ALWAYS">
-                           <children>
-                              <Label styleClass="labels" text="Users" />
-                           </children>
-                        </VBox>
-                        <VBox alignment="CENTER_LEFT" prefHeight="200.0" prefWidth="100.0" spacing="5.0" HBox.hgrow="ALWAYS">
-                           <children>
-                              <Label styleClass="labels" text="Action Type" />
-                              <ComboBox fx:id="actionSelect" prefHeight="25.0" prefWidth="316.0" promptText="&lt;select one&gt;" styleClass="dropdowns" />
-                           </children>
-                        </VBox>
-                        <VBox alignment="CENTER_LEFT" prefHeight="200.0" prefWidth="100.0" spacing="5.0" HBox.hgrow="ALWAYS">
-                           <children>
-                              <Label styleClass="labels" text="Module" />
-                              <ComboBox fx:id="moduleSelect" prefHeight="25.0" prefWidth="405.0" promptText="&lt;select one&gt;" styleClass="dropdowns" />
-                           </children>
-                        </VBox>
-                        <VBox alignment="CENTER_LEFT" prefHeight="200.0" prefWidth="100.0" spacing="5.0" HBox.hgrow="ALWAYS">
-                           <children>
-                              <Label styleClass="labels" text="Date From" />
-                              <DatePicker fx:id="dateFromPicker" prefHeight="25.0" prefWidth="270.0" styleClass="datePickers" />
-                           </children>
-                        </VBox>
-                        <VBox alignment="CENTER_LEFT" prefHeight="200.0" prefWidth="100.0" spacing="5.0" HBox.hgrow="ALWAYS">
-                           <children>
-                              <Label styleClass="labels" text="Date To" />
-                              <DatePicker fx:id="dateToPicker" prefHeight="25.0" prefWidth="424.0" styleClass="datePickers" />
-                           </children>
-                        </VBox>
-                     </children>
-                     <padding>
-                        <Insets left="20.0" right="20.0" />
-                     </padding>
-                  </HBox>
-                  <HBox alignment="CENTER_RIGHT" prefHeight="100.0" prefWidth="200.0" spacing="5.0">
-                     <children>
-                        <Button fx:id="clearFilterBtn" maxHeight="29.0" maxWidth="101.0" minHeight="29.0" minWidth="101.0" mnemonicParsing="false" onAction="#clearFilters" prefHeight="29.0" prefWidth="101.0" styleClass="clear-filter" text="Clear" />
-                        <Button fx:id="applyFilterBtn" maxHeight="29.0" maxWidth="148.0" minHeight="29.0" minWidth="148.0" mnemonicParsing="false" onAction="#applyFilters" prefHeight="29.0" prefWidth="148.0" styleClass="apply-filter" text="Apply Filters" />
-                     </children>
-                     <padding>
-                        <Insets right="20.0" />
-                     </padding>
-                  </HBox>
-               </children>
-               <padding>
-                  <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
-               </padding>
-               <VBox.margin>
-                  <Insets />
-               </VBox.margin>
-            </VBox>
-            <VBox prefHeight="200.0" prefWidth="100.0" styleClass="table-container" VBox.vgrow="ALWAYS">
-               <padding>
-                  <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
-               </padding>
-               <children>
-                  <TableView fx:id="auditTable" prefHeight="326.0" prefWidth="1000.0" VBox.vgrow="ALWAYS">
-                     <columns>
-                        <TableColumn fx:id="logIdCol" maxWidth="50.0" prefWidth="75.0" sortable="false" text="Log ID" />
-                        <TableColumn fx:id="timestampCol" maxWidth="150.0" prefWidth="75.0" sortable="false" text="Timestamp" />
-                        <TableColumn fx:id="userCol" maxWidth="150.0" prefWidth="75.0" sortable="false" text="User" />
-                        <TableColumn fx:id="actionCol" maxWidth="100.0" prefWidth="75.0" sortable="false" text="Action" />
-                        <TableColumn fx:id="moduleCol" maxWidth="180.0" prefWidth="75.0" sortable="false" text="Module" />
-                        <TableColumn fx:id="descriptionCol" maxWidth="1.7976931348623157E308" prefWidth="75.0" sortable="false" text="Description" />
-                     </columns>
-                     <columnResizePolicy>
-                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
-                     </columnResizePolicy>
-                  </TableView>
-                  <Pagination fx:id="pagination" prefHeight="27.0" prefWidth="1000.0" VBox.vgrow="ALWAYS" />
-               </children>
-               <VBox.margin>
-                  <Insets bottom="10.0" />
-               </VBox.margin>
-            </VBox>
          </children>
          <padding>
-            <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+            <Insets bottom="24.0" left="32.0" right="32.0" top="24.0" />
          </padding>
       </VBox>
    </children>

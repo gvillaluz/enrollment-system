@@ -13,6 +13,8 @@ import javafx.collections.ObservableList;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
@@ -26,7 +28,10 @@ public class AuditTrailViewModel {
     private final BooleanProperty isLoading = new SimpleBooleanProperty(true);
     private final BooleanProperty loadFailed = new SimpleBooleanProperty(false);
 
+    private final StringProperty summary = new SimpleStringProperty("");
+
     private final int PAGE_LIMIT = 15;
+    private static final DateTimeFormatter SUMMARY_DATE = DateTimeFormatter.ofPattern("MMM d, yyyy");
 
     private final ObservableList<AuditViewModel> auditList = FXCollections.observableArrayList();
     private final AuditService _service = AppContext.getAuditService();
@@ -41,6 +46,7 @@ public class AuditTrailViewModel {
     public IntegerProperty totalPagesProperty() { return totalPages; }
     public BooleanProperty loadingProperty() { return isLoading; }
     public BooleanProperty loadFailedProperty() { return loadFailed; }
+    public StringProperty summaryProperty() { return summary; }
 
     public void loadAuditList(int pageIndex) {
         isLoading.set(true);
@@ -58,6 +64,13 @@ public class AuditTrailViewModel {
                 pageIndex * PAGE_LIMIT
         );
 
+        // The line above the table names the filters this load used, even if they are changed while it runs
+        String username = usernameFilter.get();
+        AuditAction action = actionFilter.get();
+        AuditModule module = moduleFilter.get();
+        LocalDate from = dateFromFilter.get();
+        LocalDate to = dateToFilter.get();
+
         CompletableFuture<Integer> countTask = _service.getTotalCount(auditFilter);
         CompletableFuture<List<AuditDTO>> listTask = _service.getAllLogs(auditFilter);
 
@@ -68,6 +81,7 @@ public class AuditTrailViewModel {
             Platform.runLater(() -> {
                 int pages = (int) Math.ceil((double) totalRows / PAGE_LIMIT);
                 totalPages.set(Math.max(pages, 1));
+                summary.set(summaryFor(totalRows, username, action, module, from, to));
 
                 auditList.setAll(auditDTOS.stream()
                         .map(AuditViewModel::new)
@@ -83,11 +97,38 @@ public class AuditTrailViewModel {
             Platform.runLater(() -> {
                 // The table only shows its message when it has no rows
                 auditList.clear();
+                summary.set("");
                 loadFailed.set(true);
                 isLoading.set(false);
             });
             return null;
         });
+    }
+
+    public static String summaryFor(int totalRows, String username, AuditAction action, AuditModule module,
+                                    LocalDate from, LocalDate to) {
+        List<String> parts = new ArrayList<>();
+        if (totalRows == 1) {
+            parts.add("1 entry");
+        } else {
+            parts.add(totalRows + " entries");
+        }
+        if (username != null && !username.isBlank()) {
+            parts.add("user \"" + username + "\"");
+        }
+        if (action != null) {
+            parts.add(action.getValue());
+        }
+        if (module != null) {
+            parts.add(module.getDisplayName());
+        }
+        if (from != null) {
+            parts.add("from " + from.format(SUMMARY_DATE));
+        }
+        if (to != null) {
+            parts.add("to " + to.format(SUMMARY_DATE));
+        }
+        return String.join(" · ", parts);
     }
 
     public void clearFilters() {
