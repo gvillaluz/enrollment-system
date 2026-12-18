@@ -39,13 +39,14 @@ public class BatchSectioningController {
 
         if (!viewModel.checkClassSize()) {
             sizeField.getStyleClass().add("field-error");
+            NotificationHelper.showToast(content.getScene().getWindow(), viewModel.errorMessageProperty().get(), "error");
             return;
         }
 
         // Kept here, so a change to the field during the check cannot change the run
         int classSize = viewModel.maxCapProperty().get();
 
-        viewModel.findSectionsToReplace()
+        viewModel.findSchoolYearWithSections()
                 .thenAccept(schoolYearWithSections -> {
                     Platform.runLater(() -> {
                         if (schoolYearWithSections == null) {

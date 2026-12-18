@@ -8,7 +8,7 @@ Ticket: #93. Plan approved. **Implemented; automated checks passed. The in-app c
 - If that check fails, nothing runs and the screen says "Could not check this year's sections. Nothing was changed. Try again."
 - If the open school year has no sections, the run starts without the warning, as before.
 - The button is locked while the check runs, so a double-click can't open two warnings.
-- Approved during the work: the class size is checked first. An empty size or one outside 25 to 40 is refused straight away, before the warning. Before, a wrong size was only refused after the warning had been confirmed.
+- Approved during the work: the class size is checked first. An empty size or one outside 25 to 40 is refused straight away, before the warning. Before, a wrong size was only refused after the warning had been confirmed. The red line, red border and pop-up message are the same as before.
 - The last-run line works as before.
 
 ## Checks
@@ -37,7 +37,7 @@ Ticket: #93. Plan approved. **Implemented; automated checks passed. The in-app c
 
 No tables or columns changed. Nothing new is stored.
 
-- `BatchSectioningService.getSchoolYearWithSections()`: new. No input. Returns "S.Y. start-end" if the open school year has sections, null if it has none or there is no open school year. Fails with "Failed to check sections." on a database error, or "Unauthorized access." for a non-Admin.
+- `BatchSectioningService.getSchoolYearWithSections()`: new. No input. Returns "S.Y. start-end" if the open school year has sections, null if it has none or there is no open school year. Fails on a database error ("Failed to check sections." once connected; a different error when there is no connection at all), or with "Unauthorized access." for a non-Admin.
 - Reads `school_year` (open year) and `sections` (count for that year), through the existing `SchoolYearRepository.getActiveSchoolYearId`, `getSchoolYearById` and `SectionRepository.checkSectionsExists`.
 - Screens affected: Run Batch Sectioning.
 - Errors: a failed check shows "Could not check this year's sections. Nothing was changed. Try again." and nothing runs.

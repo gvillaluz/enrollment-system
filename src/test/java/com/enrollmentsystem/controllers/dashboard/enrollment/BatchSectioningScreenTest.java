@@ -41,7 +41,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-// Opens the real Run Batch Sectioning screen. No database connection exists here,
+// Opens the real Run Batch Sectioning screen with no database connection. Two tests turn on the
+// local enrollment_db only to read it, and turn it off before the warning is answered,
 // so nothing in these tests can make or delete sections.
 @ExtendWith(ApplicationExtension.class)
 class BatchSectioningScreenTest {
@@ -241,7 +242,10 @@ class BatchSectioningScreenTest {
              ResultSet rs = statement.executeQuery()) {
             assertTrue(rs.next(), "The local database needs an open school year");
             assertTrue(rs.getInt("sections") > 0, "The local open school year needs sections");
-            return "S.Y. " + rs.getInt("start_year") + "-" + rs.getInt("end_year");
+            String openYear = "S.Y. " + rs.getInt("start_year") + "-" + rs.getInt("end_year");
+            // With two open years, the app could pick one without sections and really run
+            assertFalse(rs.next(), "The local database needs exactly one open school year");
+            return openYear;
         }
     }
 

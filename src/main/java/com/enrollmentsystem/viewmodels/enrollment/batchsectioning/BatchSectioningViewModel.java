@@ -61,7 +61,7 @@ public class BatchSectioningViewModel {
 
     // Ends with the open school year's name if it has sections, or null if it has none.
     // If the check fails, the screen says so and the returned check fails too, so nothing runs.
-    public CompletableFuture<String> findSectionsToReplace() {
+    public CompletableFuture<String> findSchoolYearWithSections() {
         isChecking.set(true);
 
         return _service.getSchoolYearWithSections()
