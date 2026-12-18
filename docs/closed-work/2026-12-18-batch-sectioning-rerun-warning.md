@@ -1,6 +1,6 @@
 # Run Batch Sectioning: the "run again" warning can no longer be skipped (2026-12-18)
 
-Ticket: #93. Plan approved. **Implemented; automated checks passed. The in-app check is still to do (steps below).**
+Ticket: #93. Plan approved. **Done: automated checks passed, and the user reported the in-app check done.**
 
 ## What was done
 
@@ -26,7 +26,7 @@ Ticket: #93. Plan approved. **Implemented; automated checks passed. The in-app c
 - The button lock during the check has no automated test. The check is usually too fast to catch.
 - The database tests need the local open school year to have sections. If it has none, they stop with "The local open school year needs sections".
 
-## In-app check (to do)
+## In-app check (done by the user, 2026-12-18)
 
 1. Run the app, sign in as an Admin, open Run Batch Sectioning.
 2. Leave the class size empty and press Run: "Enter a class size." shows straight away, with no warning.
