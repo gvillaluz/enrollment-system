@@ -29,7 +29,7 @@ public class LoginController {
     @FXML private HBox messageBox;
     @FXML private TextField usernameField, passwordTextField;
     @FXML private PasswordField passwordField;
-    @FXML private Button loginBtn, eyeBtn;
+    @FXML private Button loginBtn;
     @FXML private FontIcon eyeIcon, loginIcon;
     @FXML private Label errorLabel;
 
@@ -137,12 +137,10 @@ public class LoginController {
         passwordTextField.setVisible(show);
 
         if (show) {
-            eyeBtn.setText("Hide");
             eyeIcon.setIconLiteral("fas-eye-slash");
             passwordTextField.requestFocus();
             passwordTextField.selectEnd();
         } else {
-            eyeBtn.setText("Show");
             eyeIcon.setIconLiteral("fas-eye");
             passwordField.requestFocus();
             passwordField.selectEnd();

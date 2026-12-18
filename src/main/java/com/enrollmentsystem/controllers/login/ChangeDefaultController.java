@@ -28,7 +28,7 @@ public class ChangeDefaultController {
     @FXML private Text usernameText;
     @FXML private TextField newTextField, confirmTextField;
     @FXML private PasswordField newPasswordField, confirmNewPassword;
-    @FXML private Button saveBtn, newEyeBtn, reEnterEyeBtn;
+    @FXML private Button saveBtn;
     @FXML private FontIcon newEyeIcon, reEnterEyeIcon, saveIcon;
     @FXML private Label errorLabel, newPasswordError, confirmPasswordError;
 
@@ -60,12 +60,12 @@ public class ChangeDefaultController {
 
     @FXML
     public void onShowNewPassword() {
-        showOrHide(newPasswordField, newTextField, newEyeBtn, newEyeIcon);
+        showOrHide(newPasswordField, newTextField, newEyeIcon);
     }
 
     @FXML
     public void onShowConfirmPassword() {
-        showOrHide(confirmNewPassword, confirmTextField, reEnterEyeBtn, reEnterEyeIcon);
+        showOrHide(confirmNewPassword, confirmTextField, reEnterEyeIcon);
     }
 
     private void goToDashboard() {
@@ -121,18 +121,16 @@ public class ChangeDefaultController {
     }
 
     // Swaps the dots for the plain password, and back. Both fields hold the same text.
-    private void showOrHide(PasswordField maskedField, TextField plainField, Button button, FontIcon icon) {
+    private void showOrHide(PasswordField maskedField, TextField plainField, FontIcon icon) {
         boolean show = maskedField.isVisible();
         maskedField.setVisible(!show);
         plainField.setVisible(show);
 
         if (show) {
-            button.setText("Hide");
             icon.setIconLiteral("fas-eye-slash");
             plainField.requestFocus();
             plainField.selectEnd();
         } else {
-            button.setText("Show");
             icon.setIconLiteral("fas-eye");
             maskedField.requestFocus();
             maskedField.selectEnd();

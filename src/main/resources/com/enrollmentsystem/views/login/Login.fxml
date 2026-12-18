@@ -51,7 +51,7 @@
                            <children>
                               <PasswordField fx:id="passwordField" />
                               <TextField fx:id="passwordTextField" visible="false" />
-                              <Button fx:id="eyeBtn" mnemonicParsing="false" onAction="#onShowPassword" styleClass="quiet-btn, small-btn" text="Show">
+                              <Button fx:id="eyeBtn" mnemonicParsing="false" onAction="#onShowPassword" accessibleText="Show or hide password" styleClass="quiet-btn, small-btn">
                                  <graphic>
                                     <FontIcon fx:id="eyeIcon" iconLiteral="fas-eye" />
                                  </graphic>

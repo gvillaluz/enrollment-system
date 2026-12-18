@@ -14,6 +14,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.testfx.api.FxRobot;
 import org.testfx.framework.junit5.ApplicationExtension;
 import org.testfx.framework.junit5.Start;
+import org.kordamp.ikonli.javafx.FontIcon;
 
 import java.util.Optional;
 
@@ -62,19 +63,22 @@ class LoginScreenTest {
         PasswordField hidden = robot.lookup("#passwordField").queryAs(PasswordField.class);
         TextField shown = robot.lookup("#passwordTextField").queryAs(TextField.class);
         Button showButton = robot.lookup("#eyeBtn").queryAs(Button.class);
-        assertEquals("Show", showButton.getText());
+        FontIcon eye = robot.lookup("#eyeIcon").queryAs(FontIcon.class);
+        assertEquals("", showButton.getText(), "The button should show only the eye, no word");
+        assertEquals("fas-eye", eye.getIconLiteral());
 
         robot.clickOn("#eyeBtn");
 
         assertTrue(shown.isVisible(), "After one click the password should be readable");
         assertFalse(hidden.isVisible(), "After one click the dots should be hidden");
         assertEquals("Secret123", shown.getText());
-        assertEquals("Hide", showButton.getText());
+        assertEquals("fas-eye-slash", eye.getIconLiteral());
 
         robot.clickOn("#eyeBtn");
 
         assertTrue(hidden.isVisible(), "After a second click the dots should be back");
         assertFalse(shown.isVisible(), "After a second click the readable password should be hidden");
-        assertEquals("Show", showButton.getText());
+        assertEquals("fas-eye", eye.getIconLiteral());
+        assertEquals("", showButton.getText(), "The button should still show only the eye");
     }
 }
