@@ -25,18 +25,19 @@ Ticket: #72 (part of #44). Plan approved. **Implemented and checked by automated
 - The look was checked in pictures at 1366×690 (a laptop's maximized window), drawn by a throwaway screen test that was then deleted. Both cards fit with room to spare.
 - impeccable's AI-slop check passed on both screens: no glow, gradient or side stripe, one card with no card inside it, one orange button, icons from the app's one icon set, colours only from DESIGN.md. The red text in the box reads at about 6 to 1.
 
-## Still to check in the running app
+## Checked in the running app
 
-To do by the user, with a made-up account:
+Checked by the user on 2026-12-18 with `mvnw javafx:run`:
 
-1. Login with empty fields: the pale red box above the fields says "Enter your username and password.".
-2. Wrong password: "Invalid username or password." in the box.
-3. Show and Hide on Login, and on both fields of Change Default Password.
-4. A made-up account on the school's starting password: Change Default Password says "Logged in as <that username>".
-5. The three password rules after Save: each message under its field, with the alert icon and a red border.
-6. Save with MySQL stopped: "Couldn't save your new password…" in the pale red box above the fields.
-7. A good new password goes to the Dashboard.
-8. The splash picture shows while the app opens.
+1. Login with empty fields: the pale red box above the fields. Passed.
+2. Wrong password: the same box with the usual message. Passed.
+3. Show on Login, and on both fields of Change Default Password. Passed (with the first "Show"/"Hide" version; the user then asked for the eye alone, which is covered by the screen test but not yet seen in the app).
+4. Change Default Password says "Logged in as <that username>", with the help line under New password. Passed.
+5. A short password after Save: the message under its field with a red border. Passed.
+6. A good new password goes to the Dashboard. Passed.
+7. The splash picture did not show. Expected: it is not set up in the project (see Limits); this was already the case before this work.
+
+Not checked: Save with MySQL stopped ("Couldn't save your new password…" in the pale red box). It has no automated test either.
 
 ## Limits
 
