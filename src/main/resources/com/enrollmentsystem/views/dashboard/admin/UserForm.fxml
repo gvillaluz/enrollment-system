@@ -55,7 +55,7 @@
             <StackPane alignment="CENTER_RIGHT" styleClass="password-box">
                <PasswordField fx:id="passwordField" />
                <TextField fx:id="passwordTextField" visible="false" />
-               <Button fx:id="showPasswordBtn" mnemonicParsing="false" onAction="#onShowPassword" styleClass="quiet-btn, small-btn" text="Show">
+               <Button fx:id="showPasswordBtn" mnemonicParsing="false" onAction="#onShowPassword" accessibleText="Show or hide password" styleClass="quiet-btn, small-btn">
                   <graphic>
                      <FontIcon fx:id="showPasswordIcon" iconLiteral="fas-eye" />
                   </graphic>
