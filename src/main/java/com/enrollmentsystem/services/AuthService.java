@@ -30,7 +30,7 @@ public class AuthService extends BaseService {
     public CompletableFuture<UserDTO> loginUser(LoginDTO loginUser) {
         if (ValidationHelper.isNullOrEmpty(loginUser.getUsername()) || ValidationHelper.isNullOrEmpty(loginUser.getPassword())) {
             return CompletableFuture.failedFuture(
-                    new IllegalArgumentException("All fields are required.")
+                    new IllegalArgumentException("Enter your username and password.")
             );
         }
 
@@ -42,12 +42,13 @@ public class AuthService extends BaseService {
                     throw new IllegalArgumentException("Invalid username or password.");
                 }
 
-                if (user.getStatus() == UserStatus.INACTIVE) {
-                    throw new IllegalArgumentException("Account Inactive: Your account has been deactivated.");
-                }
-
+                // The password is checked first, so a wrong password never reveals that an account exists
                 if (!PasswordHasher.compare(loginUser.getPassword(), user.getPassword())) {
                     throw new IllegalArgumentException("Invalid username or password.");
+                }
+
+                if (user.getStatus() == UserStatus.INACTIVE) {
+                    throw new IllegalArgumentException("This account is inactive. Ask an Admin to activate it.");
                 }
 
                 logActivity(
@@ -62,7 +63,7 @@ public class AuthService extends BaseService {
                 return UserMapper.toDTO(user);
             } catch (SQLException e) {
                 System.out.println(e.getMessage());
-                throw new RuntimeException("Failed to log user.");
+                throw new RuntimeException("Couldn't log in. Try again. If it keeps failing, ask an Admin.");
             }
         });
     }

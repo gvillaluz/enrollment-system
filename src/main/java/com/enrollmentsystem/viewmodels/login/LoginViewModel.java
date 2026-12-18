@@ -32,11 +32,11 @@ public class LoginViewModel {
         isLoading.set(true);
 
         if (ValidationHelper.isNullOrEmpty(username.get()) || ValidationHelper.isNullOrEmpty(password.get())) {
-            errorMessage.set("All fields are required.");
+            errorMessage.set("Enter your username and password.");
             isLoading.set(false);
 
             return CompletableFuture.failedFuture(
-                    new IllegalArgumentException("All fields are required.")
+                    new IllegalArgumentException("Enter your username and password.")
             );
         } else {
             errorMessage.set("");

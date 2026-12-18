@@ -60,9 +60,9 @@
     -fx-border-width: 2px !important;
 }
 
-.field-success {
-    -fx-border-color: #27ae60 !important;
-    -fx-border-width: 2px !important;
+.field-error-text {
+    -fx-text-fill: #B42318;
+    -fx-font-size: 12px;
 }
 
 .button:disabled {
