@@ -187,16 +187,17 @@ class EnrollmentScreenTest {
     void aFilterWithNoMatchingRowsSaysNoStudentsMatchTheseFilters(FxRobot robot) throws Exception {
         waitForTheDatabaseWork();
         robot.clickOn("#filtersBtn");
-        ComboBox<Semester> semesterDropdown = robot.lookup("#semesterDropdown").query();
+        ComboBox<TrackDTO> trackDropdown = robot.lookup("#trackDropdown").query();
 
         DatabaseConnection.validate();
         try {
-            robot.interact(() -> semesterDropdown.setValue(Semester.SECOND));
+            // No track has this id, so the database itself must return no rows for it
+            robot.interact(() -> trackDropdown.setValue(new TrackDTO(999999999, "NONE", "No such track", false)));
             waitForTheDatabaseWork();
 
-            // The database can't be told what to return, so any rows it found are taken away
             TableView<EnrollmentSummaryViewModel> table = robot.lookup("#enrollmentTable").queryTableView();
-            robot.interact(() -> table.getItems().clear());
+            assertTrue(table.getItems().isEmpty(), "A track with no students should leave the list empty");
+            assertEquals("", controller.viewModel.pageRangeProperty().get(), "Nothing matches, so there is no \"Showing … of N\" line");
 
             Node placeholder = table.getPlaceholder();
             assertEquals("No students match these filters", robot.from(placeholder).lookup(".state-title").queryAs(Label.class).getText());

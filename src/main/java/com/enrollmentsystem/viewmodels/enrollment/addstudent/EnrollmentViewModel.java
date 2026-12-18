@@ -8,6 +8,7 @@ import com.enrollmentsystem.services.EnrollmentService;
 import com.enrollmentsystem.services.SectionService;
 import com.enrollmentsystem.services.StrandService;
 import com.enrollmentsystem.services.TrackService;
+import com.enrollmentsystem.utils.filters.StudentFilter;
 import javafx.application.Platform;
 import javafx.beans.property.*;
 import javafx.collections.FXCollections;
@@ -133,8 +134,24 @@ public class EnrollmentViewModel {
         String search = searchValue.get();
         boolean filtersOn = activeFilterCount.get() > 0;
 
-        CompletableFuture<Integer> countTask = _service.countRows(new com.enrollmentsystem.utils.filters.StudentFilter(null, null, null, null, gradeLevel, null, 0, 0, 0, offset), search);
-        CompletableFuture<List<EnrollmentDTO>> enrollmentTask = _service.loadLatest20Enrollments(new com.enrollmentsystem.utils.filters.StudentFilter(null, null, null, null, gradeLevel, null, 0, 0, 0, offset), search);
+        // 0 means "Any" for track, strand and section
+        int trackId = 0;
+        if (track.get() != null) {
+            trackId = track.get().getTrackId();
+        }
+        int strandId = 0;
+        if (strand.get() != null) {
+            strandId = strand.get().getStrandId();
+        }
+        int sectionId = 0;
+        if (section.get() != null) {
+            sectionId = section.get().getSectionId();
+        }
+        // The name, LRN and gender parts are not used here: the search box covers names and LRNs
+        StudentFilter filter = new StudentFilter(null, null, null, null, gradeLevel, semester.get(), trackId, strandId, sectionId, offset);
+
+        CompletableFuture<Integer> countTask = _service.countRows(filter, search);
+        CompletableFuture<List<EnrollmentDTO>> enrollmentTask = _service.loadLatest20Enrollments(filter, search);
 
         loadTotals();
 
