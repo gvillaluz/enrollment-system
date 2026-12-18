@@ -9,6 +9,7 @@ import com.enrollmentsystem.mappers.*;
 import com.enrollmentsystem.models.*;
 import com.enrollmentsystem.repositories.*;
 import com.enrollmentsystem.utils.DatabaseConnection;
+import com.enrollmentsystem.utils.filters.StudentFilter;
 
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -29,7 +30,7 @@ public class EnrollmentService extends BaseService {
         _requirementRepo = requirementRepo;
     }
 
-    public CompletableFuture<Integer> countRows(int gradeLevel, String searchValue) {
+    public CompletableFuture<Integer> countRows(StudentFilter filter, String searchValue) {
         validateSession();
 
         return CompletableFuture.supplyAsync(() -> {
@@ -41,7 +42,7 @@ public class EnrollmentService extends BaseService {
                     throw new IllegalArgumentException("Failed to get enrollment list.");
                 }
 
-                return _enrollmentRepo.getRowsCount(conn, gradeLevel, schoolYearId, searchValue);
+                return _enrollmentRepo.getRowsCount(conn, filter, schoolYearId, searchValue);
             } catch (SQLException e) {
                 System.out.println(e.getMessage());
                 throw new RuntimeException("Failed to get row count.");
@@ -49,7 +50,7 @@ public class EnrollmentService extends BaseService {
         });
     }
 
-    public CompletableFuture<List<EnrollmentDTO>> loadLatest20Enrollments(int gradeLevel, String searchValue, int offset) {
+    public CompletableFuture<List<EnrollmentDTO>> loadLatest20Enrollments(StudentFilter filter, String searchValue) {
         validateSession();
 
         return CompletableFuture.supplyAsync(() -> {
@@ -61,7 +62,7 @@ public class EnrollmentService extends BaseService {
                     throw new IllegalArgumentException("Failed to get enrollment list.");
                 }
 
-                return _enrollmentRepo.getLatest20(conn, gradeLevel, schoolYearId, searchValue, offset);
+                return _enrollmentRepo.getLatest20(conn, filter, schoolYearId, searchValue);
             } catch (SQLException e) {
                 System.out.println(e.getMessage());
                 throw new RuntimeException("Failed to get latest enrollment records.");
