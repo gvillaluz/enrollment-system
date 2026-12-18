@@ -26,6 +26,7 @@ public class ArchiveRecordsViewModel {
     private final IntegerProperty archivedCount = new SimpleIntegerProperty();
 
     private final int PAGE_LIMIT = 15;
+    private int latestLoad;
 
     public ArchiveRecordsViewModel() {
         loadSchoolYears();
@@ -64,6 +65,7 @@ public class ArchiveRecordsViewModel {
     }
 
     public void loadArchives(int pageIndex) {
+        int load = ++latestLoad;
         isLoading.set(true);
         loadFailed.set(false);
 
@@ -83,6 +85,9 @@ public class ArchiveRecordsViewModel {
                     List<ArchiveDTO> archiveDTOS = archiveTask.join();
 
                     Platform.runLater(() -> {
+                        if (load != latestLoad) {
+                            return;
+                        }
                         droppedCount.set(dropped);
                         archivedCount.set(archived);
 
@@ -97,13 +102,14 @@ public class ArchiveRecordsViewModel {
                                 .map(ArchiveViewModel::new)
                                 .toList());
 
-                        // An older load may have failed while this one was running
-                        loadFailed.set(false);
                         isLoading.set(false);
                     });
                 })
                 .exceptionally(ex -> {
                     Platform.runLater(() -> {
+                        if (load != latestLoad) {
+                            return;
+                        }
                         // The table only shows its message when it has no rows
                         archiveRecords.clear();
                         loadFailed.set(true);
