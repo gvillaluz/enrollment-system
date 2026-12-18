@@ -133,8 +133,8 @@ public class EnrollmentViewModel {
         String search = searchValue.get();
         boolean filtersOn = activeFilterCount.get() > 0;
 
-        CompletableFuture<Integer> countTask = _service.countRows(gradeLevel, search);
-        CompletableFuture<List<EnrollmentDTO>> enrollmentTask = _service.loadLatest20Enrollments(gradeLevel, search, offset);
+        CompletableFuture<Integer> countTask = _service.countRows(new com.enrollmentsystem.utils.filters.StudentFilter(null, null, null, null, gradeLevel, null, 0, 0, 0, offset), search);
+        CompletableFuture<List<EnrollmentDTO>> enrollmentTask = _service.loadLatest20Enrollments(new com.enrollmentsystem.utils.filters.StudentFilter(null, null, null, null, gradeLevel, null, 0, 0, 0, offset), search);
 
         loadTotals();
 
