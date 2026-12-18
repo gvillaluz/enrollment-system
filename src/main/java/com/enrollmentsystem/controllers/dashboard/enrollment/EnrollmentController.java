@@ -1,7 +1,6 @@
     package com.enrollmentsystem.controllers.dashboard.enrollment;
 
     import com.enrollmentsystem.App;
-    import com.enrollmentsystem.controllers.shared.PageButtons;
     import com.enrollmentsystem.controllers.base.BaseController;
     import com.enrollmentsystem.dtos.EnrollmentFormDTO;
     import com.enrollmentsystem.enums.EnrollmentStatus;
@@ -20,6 +19,8 @@
     import javafx.event.ActionEvent;
     import javafx.fxml.FXML;
     import javafx.fxml.FXMLLoader;
+    import javafx.geometry.Bounds;
+    import javafx.geometry.Pos;
     import javafx.scene.Cursor;
     import javafx.scene.Node;
     import javafx.scene.Parent;
@@ -28,11 +29,12 @@
     import javafx.scene.image.Image;
     import javafx.scene.image.ImageView;
     import javafx.scene.layout.HBox;
+    import javafx.scene.layout.Region;
     import javafx.scene.layout.StackPane;
     import javafx.scene.layout.VBox;
+    import javafx.stage.PopupWindow;
     import javafx.stage.Stage;
     import javafx.stage.Window;
-    import javafx.util.Callback;
     import javafx.util.Duration;
     import org.controlsfx.control.textfield.CustomTextField;
     import org.kordamp.ikonli.javafx.FontIcon;
@@ -52,9 +54,10 @@
 
         @FXML private Button refreshBtn, addStudentBtn;
 
-        @FXML private Pagination pagination;
+        @FXML private Label pageRangeLabel;
+        @FXML private HBox pageBar, pageButtons;
 
-        private final EnrollmentViewModel viewModel = new EnrollmentViewModel();
+        final EnrollmentViewModel viewModel = new EnrollmentViewModel();
         private int gradeLevel;
         private final PauseTransition searchDebounce = new PauseTransition(Duration.millis(300));
 
@@ -69,21 +72,17 @@
             setSearchBar();
             setTableColumns();
             setupActionColumn();
-            setupPagination();
+            setupPageBar();
             setupLoadingState();
             setupRefreshButton();
 
             viewModel.setGradeLevel(gradeLevel);
-
+            viewModel.loadData(0);
         }
 
         @FXML
         public void onRefresh(ActionEvent event) {
-            if (pagination.getCurrentPageIndex() == 0) {
-                viewModel.loadData(0);
-            } else {
-                pagination.setCurrentPageIndex(0);
-            }
+            viewModel.loadData(0);
         }
 
         private void setSearchBar() {
@@ -105,11 +104,7 @@
             searchField.textProperty().bindBidirectional(viewModel.searchValueProperty());
 
             searchDebounce.setOnFinished(event -> {
-                if (pagination.getCurrentPageIndex() == 0) {
-                    viewModel.loadData(0);
-                } else {
-                    pagination.setCurrentPageIndex(0);
-                }
+                viewModel.loadData(0);
 
                 Platform.runLater(searchField::requestFocus);
             });
@@ -185,78 +180,51 @@
             enrollmentTable.setFocusModel(null);
         }
 
+        // Each row: a small Edit button, then "…" with the rarer actions in a menu
         private void setupActionColumn() {
-            Callback<TableColumn<EnrollmentSummaryViewModel, Void>, TableCell<EnrollmentSummaryViewModel, Void>> cellFactory =
-                    new Callback<>() {
-                        @Override
-                        public TableCell<EnrollmentSummaryViewModel, Void> call(final TableColumn<EnrollmentSummaryViewModel, Void> param) {
-                            return new TableCell<>() {
-                                private final FontIcon editIcon = new FontIcon("fas-edit");
-                                private final FontIcon archiveIcon = new FontIcon("fas-inbox");
-                                private final FontIcon dropIcon = new FontIcon("fas-user-minus");
-                                private final FontIcon secondSemIcon = new FontIcon("fas-calendar-plus");
+            actionCol.setCellFactory(column -> new TableCell<>() {
+                private final Button editBtn = new Button("Edit", new FontIcon("fas-pen"));
+                private final Button moreBtn = new Button("", new FontIcon("fas-ellipsis-h"));
+                private final MenuItem archiveItem = new MenuItem("Archive", new FontIcon("fas-inbox"));
+                private final MenuItem dropItem = new MenuItem("Mark as dropped", new FontIcon("fas-user-minus"));
+                private final MenuItem secondSemItem = new MenuItem("Enroll for 2nd semester", new FontIcon("fas-calendar-plus"));
+                private final ContextMenu moreMenu = new ContextMenu(archiveItem, dropItem, secondSemItem);
+                private final HBox buttons = new HBox(6, editBtn, moreBtn);
 
-                                private final HBox editBox = new HBox(editIcon);
-                                private final HBox archiveBox = new HBox(archiveIcon);
-                                private final HBox dropBox = new HBox(dropIcon);
-                                private final HBox secondSemBox = new HBox(secondSemIcon);
-                                private final HBox pane = new HBox(4, editBox, archiveBox, dropBox, secondSemBox);
+                {
+                    editBtn.getStyleClass().addAll("second-btn", "small-btn");
+                    moreBtn.getStyleClass().addAll("second-btn", "small-btn");
+                    moreBtn.setTooltip(new Tooltip("More actions"));
+                    moreBtn.setAccessibleText("More actions");
+                    moreMenu.getStyleClass().add("more-menu");
+                    dropItem.getStyleClass().add("serious-item");
+                    buttons.setAlignment(Pos.CENTER_RIGHT);
 
-                                private final Tooltip editTooltip = new Tooltip("Edit");
-                                private final Tooltip archiveTooltip = new Tooltip("Archive");
-                                private final Tooltip dropTooltip = new Tooltip("Mark as dropped");
-                                private final Tooltip secondSemTooltip = new Tooltip("Enroll for 2nd semester");
+                    editBtn.setOnAction(event -> openFromRow(getTableRow().getItem(), false));
+                    // The menu's right edge lines up with the button's, so it never hangs off the window's right side
+                    moreMenu.setAnchorLocation(PopupWindow.AnchorLocation.CONTENT_TOP_RIGHT);
+                    moreBtn.setOnAction(event -> {
+                        // Only a 1st semester enrollment can be enrolled for the 2nd semester
+                        secondSemItem.setVisible(getTableRow().getItem().termProperty().get() == Semester.FIRST);
 
-                                {
-                                    editBox.getStyleClass().add("action-button");
-                                    archiveBox.getStyleClass().add("action-button");
-                                    dropBox.getStyleClass().addAll("action-button", "drop");
-                                    secondSemBox.getStyleClass().add("action-button");
-                                    pane.setAlignment(javafx.geometry.Pos.CENTER_RIGHT);
+                        Bounds buttonBounds = moreBtn.localToScreen(moreBtn.getBoundsInLocal());
+                        moreMenu.show(moreBtn, buttonBounds.getMaxX(), buttonBounds.getMaxY() + 4);
+                    });
+                    archiveItem.setOnAction(event -> handleArchive(getTableRow().getItem()));
+                    dropItem.setOnAction(event -> handleMarkAsDropped(getTableRow().getItem()));
+                    secondSemItem.setOnAction(event -> openFromRow(getTableRow().getItem(), true));
+                }
 
-                                    Tooltip.install(editBox, editTooltip);
-                                    Tooltip.install(archiveBox, archiveTooltip);
-                                    Tooltip.install(dropBox, dropTooltip);
-                                    Tooltip.install(secondSemBox, secondSemTooltip);
-
-                                    editBox.setOnMouseClicked(event -> {
-                                        EnrollmentSummaryViewModel student = getTableView().getItems().get(getIndex());
-                                        openFromRow(student, false);
-                                    });
-
-                                    archiveBox.setOnMouseClicked(event -> {
-                                        EnrollmentSummaryViewModel student = getTableView().getItems().get(getIndex());
-                                        handleArchive(student);
-                                    });
-
-                                    dropBox.setOnMouseClicked(event -> {
-                                        EnrollmentSummaryViewModel student = getTableView().getItems().get(getIndex());
-                                        handleMarkAsDropped(student);
-                                    });
-
-                                    secondSemBox.setOnMouseClicked(event -> {
-                                        EnrollmentSummaryViewModel student = getTableView().getItems().get(getIndex());
-                                        openFromRow(student, true);
-                                    });
-                                }
-
-                                @Override
-                                protected void updateItem(Void item, boolean empty) {
-                                    super.updateItem(item, empty);
-                                    if (empty) {
-                                        setGraphic(null);
-                                    } else {
-                                        // Hidden but still taking its space, so the other icons stay lined up
-                                        EnrollmentSummaryViewModel student = getTableView().getItems().get(getIndex());
-                                        secondSemBox.setVisible(student.termProperty().get() == Semester.FIRST);
-                                        setGraphic(pane);
-                                    }
-                                }
-                            };
-                        }
-                    };
-
-            actionCol.setCellFactory(cellFactory);
+                @Override
+                protected void updateItem(Void item, boolean empty) {
+                    super.updateItem(item, empty);
+                    if (empty) {
+                        setGraphic(null);
+                    } else {
+                        setGraphic(buttons);
+                    }
+                }
+            });
         }
 
         @FXML
@@ -302,7 +270,7 @@
             currentStage.getScene().setCursor(Cursor.WAIT);
 
             Runnable onConfirmDelete = () -> {
-                viewModel.archiveEnrollment(enrollment, pagination.getCurrentPageIndex())
+                viewModel.archiveEnrollment(enrollment, viewModel.currentPageProperty().get())
                         .thenAccept(success -> {
                             Platform.runLater(() -> {
                                 if (success) {
@@ -355,7 +323,7 @@
             Window currentStage = enrollmentTable.getScene().getWindow();
 
             Runnable onConfirmDrop = () -> {
-                viewModel.markAsDropped(enrollment, pagination.getCurrentPageIndex())
+                viewModel.markAsDropped(enrollment, viewModel.currentPageProperty().get())
                         .thenAccept(success -> {
                             Platform.runLater(() -> {
                                 if (success) {
@@ -447,21 +415,66 @@
             }
         }
 
-        private void setupPagination() {
-            pagination.pageCountProperty().bind(viewModel.totalPagesProperty());
-            PageButtons.hideOnOnePage(pagination);
+        // The page bar: "Showing 1–17 of 904" on the left, page buttons on the right
+        private void setupPageBar() {
+            pageRangeLabel.textProperty().bind(viewModel.pageRangeProperty());
+            // Nothing to count while loading, after a failed load or on an empty list, so the bar takes no space
+            pageBar.visibleProperty().bind(viewModel.pageRangeProperty().isNotEmpty());
+            pageBar.managedProperty().bind(pageBar.visibleProperty());
+            pageButtons.disableProperty().bind(viewModel.loadingProperty());
 
-            pagination.setPageFactory(pageIndex -> {
-                viewModel.loadData(pageIndex);
-                return enrollmentTable;
-            });
+            viewModel.currentPageProperty().addListener((obs, oldPage, newPage) -> showPageButtons());
+            viewModel.totalPagesProperty().addListener((obs, oldCount, newCount) -> showPageButtons());
+        }
+
+        private void showPageButtons() {
+            pageButtons.getChildren().clear();
+
+            int currentPage = viewModel.currentPageProperty().get();
+            int totalPages = viewModel.totalPagesProperty().get();
+            // One page needs no page buttons
+            if (totalPages <= 1) {
+                return;
+            }
+
+            Button previousBtn = pageButton("", currentPage - 1);
+            previousBtn.setGraphic(new FontIcon("fas-chevron-left"));
+            previousBtn.setTooltip(new Tooltip("Previous page"));
+            previousBtn.setAccessibleText("Previous page");
+            previousBtn.setDisable(currentPage == 0);
+            pageButtons.getChildren().add(previousBtn);
+
+            for (String slot : EnrollmentViewModel.pageSlots(currentPage, totalPages)) {
+                if (slot.equals("…")) {
+                    Label gap = new Label("…");
+                    gap.getStyleClass().add("page-gap");
+                    pageButtons.getChildren().add(gap);
+                } else {
+                    int pageIndex = Integer.parseInt(slot) - 1;
+                    Button numberBtn = pageButton(slot, pageIndex);
+                    if (pageIndex == currentPage) {
+                        numberBtn.getStyleClass().add("current");
+                    }
+                    pageButtons.getChildren().add(numberBtn);
+                }
+            }
+
+            Button nextBtn = pageButton("", currentPage + 1);
+            nextBtn.setGraphic(new FontIcon("fas-chevron-right"));
+            nextBtn.setTooltip(new Tooltip("Next page"));
+            nextBtn.setAccessibleText("Next page");
+            nextBtn.setDisable(currentPage == totalPages - 1);
+            pageButtons.getChildren().add(nextBtn);
+        }
+
+        private Button pageButton(String words, int pageIndex) {
+            Button button = new Button(words);
+            button.getStyleClass().add("page-btn");
+            button.setOnAction(event -> viewModel.loadData(pageIndex));
+            return button;
         }
 
         private void setupLoadingState() {
-            ProgressIndicator progressIndicator = new ProgressIndicator();
-            progressIndicator.setMaxSize(50, 50);
-            progressIndicator.getStyleClass().add("progress-indicator");
-
             String failedTitle = "Couldn't load the list.";
             String failedHelp = "Press Refresh to try again.";
             String failedMessage = failedTitle + " " + failedHelp;
@@ -489,13 +502,37 @@
 
             enrollmentTable.placeholderProperty().bind(
                     Bindings.when(viewModel.loadingProperty())
-                            .then((Node) progressIndicator)
+                            .then((Node) loadingRows())
                             .otherwise(Bindings.when(viewModel.loadFailedProperty())
                                     .then((Node) failedBox)
                                     .otherwise((Node) emptyBox))
             );
+        }
 
-            pagination.disableProperty().bind(viewModel.loadingProperty());
+        // Gray bars shaped like table rows, shown while the list loads
+        private VBox loadingRows() {
+            double[] barWidths = {96, 120, 120, 96, 72, 48, 64};
+            VBox rows = new VBox();
+            rows.getStyleClass().add("loading-rows");
+            rows.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
+
+            for (int rowNumber = 0; rowNumber < 8; rowNumber++) {
+                HBox row = new HBox(32);
+                row.getStyleClass().add("loading-row");
+                for (double width : barWidths) {
+                    Region bar = new Region();
+                    bar.getStyleClass().add("loading-bar");
+                    // Every other row a little shorter, so the rows don't look stamped out
+                    if (rowNumber % 2 == 1) {
+                        bar.setPrefWidth(width - 16);
+                    } else {
+                        bar.setPrefWidth(width);
+                    }
+                    row.getChildren().add(bar);
+                }
+                rows.getChildren().add(row);
+            }
+            return rows;
         }
 
         // The empty-list and failed-load messages: an icon, a bold line, then what to do
