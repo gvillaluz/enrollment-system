@@ -2,34 +2,23 @@ package com.enrollmentsystem.controllers.dashboard.core;
 
 import com.enrollmentsystem.controllers.base.BaseController;
 import com.enrollmentsystem.dtos.UserDTO;
-import com.enrollmentsystem.models.User;
 import com.enrollmentsystem.models.UserSession;
 import com.enrollmentsystem.utils.ViewNavigator;
 import com.enrollmentsystem.viewmodels.core.MainViewModel;
-import javafx.animation.Interpolator;
-import javafx.animation.RotateTransition;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.control.ScrollPane;
-import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
-import javafx.util.Duration;
 
 public class MainController extends BaseController {
     @FXML private BorderPane root;
-    @FXML private HBox addStudentBtn;
-    @FXML private ImageView arrowIcon;
     @FXML private Label welcomeLabel, usernameLabel, roleLabel;
     @FXML private Button dashboardButton;
 
-    @FXML private ScrollPane scrollPane;
-
-    @FXML private VBox adminTabs, userInfoContainer, subMenuBtns;
+    @FXML private VBox adminTabs;
 
     private Button activeButton;
 
@@ -92,23 +81,6 @@ public class MainController extends BaseController {
         dashboardButton.getStyleClass().add("active");
         ViewNavigator.switchContent(getFolderFor(dashboardButton.getId()), dashboardButton.getId(), root);
         activeButton = dashboardButton;
-
-        subMenuBtns.setVisible(false);
-        subMenuBtns.setManaged(false);
-
-        RotateTransition arrowTurn = new RotateTransition(Duration.millis(200), arrowIcon);
-        arrowTurn.setInterpolator(Interpolator.EASE_OUT);
-
-        addStudentBtn.setOnMouseClicked(event -> {
-            boolean isVisible = subMenuBtns.isVisible();
-            subMenuBtns.setVisible(!isVisible);
-            subMenuBtns.setManaged(!isVisible);
-
-            // Start from wherever the arrow is now, so a fast click turns it back from halfway
-            arrowTurn.stop();
-            arrowTurn.setToAngle(!isVisible ? 90 : 0);
-            arrowTurn.play();
-        });
     }
 
     private String getFolderFor(String id) {

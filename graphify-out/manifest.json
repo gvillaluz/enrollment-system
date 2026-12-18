@@ -1751,34 +1751,10 @@
     "ast_hash": "348f61913bf1d9bd644200025dfe5d76",
     "semantic_hash": ""
   },
-  "src/main/resources/com/enrollmentsystem/assets/icons/add-student-icon.png": {
-    "mtime": 1797129566.5888112,
-    "seen": 1797129591.3438668,
-    "ast_hash": "49e86dde4e42ba38d4840c7e833bfcc7",
-    "semantic_hash": ""
-  },
-  "src/main/resources/com/enrollmentsystem/assets/icons/archive-icon.png": {
-    "mtime": 1797129566.5888112,
-    "seen": 1797129591.3438668,
-    "ast_hash": "5d1d01170bdf36c492001bd109a494fa",
-    "semantic_hash": ""
-  },
-  "src/main/resources/com/enrollmentsystem/assets/icons/audit-icon.png": {
-    "mtime": 1797129566.5888112,
-    "seen": 1797129591.3438668,
-    "ast_hash": "bba0b1ee1e79fbab1c2fa8ae93821851",
-    "semantic_hash": ""
-  },
   "src/main/resources/com/enrollmentsystem/assets/icons/blue-user-icon.png": {
     "mtime": 1797129566.5888112,
     "seen": 1797129591.3438668,
     "ast_hash": "755aa633de681ab8eacc45f8ac35a995",
-    "semantic_hash": ""
-  },
-  "src/main/resources/com/enrollmentsystem/assets/icons/classlist-generator-icon.png": {
-    "mtime": 1797129566.5944564,
-    "seen": 1797129591.3438668,
-    "ast_hash": "6c3dc545bb9ec2fd70d96dbc184fe608",
     "semantic_hash": ""
   },
   "src/main/resources/com/enrollmentsystem/assets/icons/close-window.png": {
@@ -1787,22 +1763,10 @@
     "ast_hash": "5e9afc2818f36d036e5f2b5e212de74e",
     "semantic_hash": ""
   },
-  "src/main/resources/com/enrollmentsystem/assets/icons/dashboard-icon.png": {
-    "mtime": 1797129566.5944564,
-    "seen": 1797129591.3438668,
-    "ast_hash": "1f4889063fab45e1432b6a3b75ee5c48",
-    "semantic_hash": ""
-  },
   "src/main/resources/com/enrollmentsystem/assets/icons/delivered-icon.png": {
     "mtime": 1797129566.5944564,
     "seen": 1797129591.3438668,
     "ast_hash": "1b2bef24fc6ef84744c49070c594e583",
-    "semantic_hash": ""
-  },
-  "src/main/resources/com/enrollmentsystem/assets/icons/down-icon.png": {
-    "mtime": 1797129566.5944564,
-    "seen": 1797129591.3438668,
-    "ast_hash": "08ff60c96b082ed0bcbdb3a8e7ad591d",
     "semantic_hash": ""
   },
   "src/main/resources/com/enrollmentsystem/assets/icons/exit-btn-icon.png": {
@@ -1817,30 +1781,6 @@
     "ast_hash": "3eab887179819b8de2bb1baad2a12cba",
     "semantic_hash": ""
   },
-  "src/main/resources/com/enrollmentsystem/assets/icons/logout-icon.png": {
-    "mtime": 1797129566.5976152,
-    "seen": 1797129591.3438668,
-    "ast_hash": "38729c884831191ee57d9816fd5b653e",
-    "semantic_hash": ""
-  },
-  "src/main/resources/com/enrollmentsystem/assets/icons/manage-icon.png": {
-    "mtime": 1797129566.5976152,
-    "seen": 1797129591.3438668,
-    "ast_hash": "35a354cbd3975b99adeefefa191e2dcb",
-    "semantic_hash": ""
-  },
-  "src/main/resources/com/enrollmentsystem/assets/icons/requirements-checklist-icon.png": {
-    "mtime": 1797129566.5976152,
-    "seen": 1797129591.3438668,
-    "ast_hash": "35522a865d7310c7636ea03147d2bbca",
-    "semantic_hash": ""
-  },
-  "src/main/resources/com/enrollmentsystem/assets/icons/run-batch-icon.png": {
-    "mtime": 1797129566.5976152,
-    "seen": 1797129591.3438668,
-    "ast_hash": "3b55f273050e7f8eec4bbdcd0e6a2220",
-    "semantic_hash": ""
-  },
   "src/main/resources/com/enrollmentsystem/assets/icons/run-icon.png": {
     "mtime": 1797129566.5976152,
     "seen": 1797129591.3438668,
@@ -1853,34 +1793,10 @@
     "ast_hash": "85b518d885fc78dec7901dd0468ada2c",
     "semantic_hash": ""
   },
-  "src/main/resources/com/enrollmentsystem/assets/icons/side-icon.png": {
-    "mtime": 1797129566.5976152,
-    "seen": 1797129591.3438668,
-    "ast_hash": "ba6d18e89ce9e01a4ad3a62906189473",
-    "semantic_hash": ""
-  },
-  "src/main/resources/com/enrollmentsystem/assets/icons/student-records-icon.png": {
-    "mtime": 1797129566.600786,
-    "seen": 1797129591.3438668,
-    "ast_hash": "2d67618f34584710b841c17d5554ec95",
-    "semantic_hash": ""
-  },
   "src/main/resources/com/enrollmentsystem/assets/icons/success-icon.png": {
     "mtime": 1797129566.600786,
     "seen": 1797129591.3438668,
     "ast_hash": "15fbf904cbd6eedf953f9b25cb9f3b09",
-    "semantic_hash": ""
-  },
-  "src/main/resources/com/enrollmentsystem/assets/icons/sy-icon.png": {
-    "mtime": 1797129566.600786,
-    "seen": 1797129591.3438668,
-    "ast_hash": "0c55a183b05cc523fe9202c825c88c13",
-    "semantic_hash": ""
-  },
-  "src/main/resources/com/enrollmentsystem/assets/icons/user-icon.png": {
-    "mtime": 1797129566.600786,
-    "seen": 1797129591.3438668,
-    "ast_hash": "56beb4d58c87ffffe842a47eed843857",
     "semantic_hash": ""
   },
   "src/main/resources/com/enrollmentsystem/assets/logos/school-logo.png": {
