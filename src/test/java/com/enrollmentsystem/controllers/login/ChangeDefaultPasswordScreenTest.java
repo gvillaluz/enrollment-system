@@ -19,6 +19,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.testfx.api.FxRobot;
 import org.testfx.framework.junit5.ApplicationExtension;
 import org.testfx.framework.junit5.Start;
+import org.testfx.util.WaitForAsyncUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 // Opens the real Change Default Password screen and presses Save like a user would.
-// Every password here is refused before saving, so no database is needed.
+// No database is connected: most passwords here are refused before saving, and the one good password shows the failed-save message.
 // A made-up user "areyes" is logged in, as the Login screen would do before opening this one.
 @ExtendWith(ApplicationExtension.class)
 class ChangeDefaultPasswordScreenTest {
@@ -108,6 +109,27 @@ class ChangeDefaultPasswordScreenTest {
         assertEquals("", text(robot, "#newPasswordError"));
         assertEquals("The two passwords don't match.", text(robot, "#confirmPasswordError"));
         assertTrue(hasRedBorder(robot, "#confirmNewPassword"), "Confirm password should turn red");
+    }
+
+    // A good password reaches the save step. Tests run with no database connected
+    // (tests that connect close it again), so the save fails as if MySQL were stopped.
+    @Test
+    void failedSaveShowsInTheRedBoxAboveTheFields(FxRobot robot) throws InterruptedException {
+        save(robot, "Password1", "Password1");
+
+        Node messageBox = robot.lookup("#messageBox").query();
+        // The save runs in the background, so wait up to 5 seconds for the message
+        for (int tries = 0; tries < 50 && !messageBox.isVisible(); tries++) {
+            Thread.sleep(100);
+            WaitForAsyncUtils.waitForFxEvents();
+        }
+
+        assertTrue(messageBox.isVisible(), "After a failed save, the red box should show");
+        assertEquals("Couldn't save your new password. Try again. If it keeps failing, ask an Admin.", text(robot, "#errorLabel"));
+        Node newPassword = robot.lookup("#newPasswordField").query();
+        double boxBottom = messageBox.localToScene(messageBox.getBoundsInLocal()).getMaxY();
+        double fieldTop = newPassword.localToScene(newPassword.getBoundsInLocal()).getMinY();
+        assertTrue(boxBottom <= fieldTop, "The red box should sit above the fields");
     }
 
     private void save(FxRobot robot, String newPassword, String confirmPassword) {

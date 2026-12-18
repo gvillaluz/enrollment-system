@@ -15,7 +15,7 @@ Ticket: #72 (part of #44). Plan approved. **Implemented and checked by automated
 
 ## Checks
 
-- Full suite from clean: 279 tests, 0 failures (was 257 after #71; other tickets added tests since).
+- Full suite from clean: 280 tests, 0 failures (279 before the failed-save test was added) (was 257 after #71; other tickets added tests since).
 - 6 new tests. All of them failed on their own checks against the old screens before the change:
   - Login: a message shows in the box, and the box sits above the Username field. The box is hidden while there is no message.
   - Login: the button says "Log in".
@@ -31,17 +31,17 @@ Checked by the user on 2026-12-18 with `mvnw javafx:run`:
 
 1. Login with empty fields: the pale red box above the fields. Passed.
 2. Wrong password: the same box with the usual message. Passed.
-3. Show on Login, and on both fields of Change Default Password. Passed (with the first "Show"/"Hide" version; the user then asked for the eye alone, which is covered by the screen test but not yet seen in the app).
+3. Show on Login, and on both fields of Change Default Password. Passed (with the first "Show"/"Hide" version; the user then asked for the eye alone). The eye-only version was checked by the Login screen test and by pictures of both screens at 1366×690: the eye sits inside the field with no word, crosses out while the password is readable, and on Change Default Password each eye shows only its own field. The pictures were deleted after the check.
 4. Change Default Password says "Logged in as <that username>", with the help line under New password. Passed.
 5. A short password after Save: the message under its field with a red border. Passed.
 6. A good new password goes to the Dashboard. Passed.
 7. The splash picture did not show. Expected: it is not set up in the project (see Limits); this was already the case before this work.
 
-Not checked: Save with MySQL stopped ("Couldn't save your new password…" in the pale red box). It has no automated test either.
+Save with the database unreachable: checked by a new screen test instead of stopping MySQL. The test saves a good password with no database connected and checks that "Couldn't save your new password…" shows in the pale red box above the fields. Removing the box's show rule made it fail on its own check. It covers no database at all rather than a stopped one; both end in the same message.
 
 ## Limits
 
-- The Show buttons on Change Default Password and the failed-save message have no automated test.
+- The eye buttons on Change Default Password have no automated test (checked by the user in the app and by picture).
 - The splash picture isn't set up in the project's files; the app only closes it once Login is ready. It shows only when the app is launched the way that sets it up, which may not include `mvnw javafx:run`.
 - Found, not fixed: Change Default Password's Save button never shows its spinner while saving, because its "loading" switch is never turned on. This was already like this.
 
