@@ -191,6 +191,8 @@
                                 <!-- ControlsFX needs this to draw the warning marks on form fields -->
                                 <option>--add-opens</option>
                                 <option>javafx.graphics/javafx.scene=org.controlsfx.controls</option>
+                                <!-- Start-up picture; the Login screen closes it once it opens -->
+                                <option>-splash:${project.basedir}/src/main/resources/com/enrollmentsystem/assets/ACSHS-splash-screen.png</option>
                             </options>
                         </configuration>
                     </execution>
