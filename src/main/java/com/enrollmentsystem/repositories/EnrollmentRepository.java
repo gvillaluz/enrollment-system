@@ -8,31 +8,38 @@ import com.enrollmentsystem.enums.Gender;
 import com.enrollmentsystem.enums.Semester;
 import com.enrollmentsystem.models.Enrollment;
 import com.enrollmentsystem.utils.DatabaseConnection;
+import com.enrollmentsystem.utils.filters.StudentFilter;
 
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
 public class EnrollmentRepository {
-    public Integer getRowsCount(Connection conn, int gradeLevel, int schoolYearId, String searchValue) throws SQLException {
-        String query = "SELECT COUNT(e.enrollment_id) FROM enrollments e " +
+    public Integer getRowsCount(Connection conn, StudentFilter filter, int schoolYearId, String searchValue) throws SQLException {
+        List<Object> params = new ArrayList<>();
+
+        StringBuilder query = new StringBuilder(
+                "SELECT COUNT(e.enrollment_id) FROM enrollments e " +
                         "LEFT JOIN student s ON e.student_lrn = s.student_lrn " +
-                        "WHERE e.enrollment_status = 'Enrolled' AND e.grade_level = ? AND e.school_year_id = ? ";
+                        "WHERE e.enrollment_status = 'Enrolled' AND e.grade_level = ? AND e.school_year_id = ? "
+        );
+        params.add(filter.getGradeLevel());
+        params.add(schoolYearId);
 
         if (searchValue != null) {
-            query += "AND (s.student_lrn LIKE ? OR LOWER(s.last_name) LIKE LOWER(?) OR LOWER(s.first_name) LIKE (?))";
-            searchValue = "%" + searchValue + "%";
+            query.append("AND (s.student_lrn LIKE ? OR LOWER(s.last_name) LIKE LOWER(?) OR LOWER(s.first_name) LIKE (?)) ");
+            String pattern = "%" + searchValue + "%";
+            params.add(pattern);
+            params.add(pattern);
+            params.add(pattern);
         }
 
-        try (PreparedStatement statement = conn.prepareStatement(query)) {
+        appendFilterConditions(query, params, filter);
 
-            statement.setInt(1, gradeLevel);
-            statement.setInt(2, schoolYearId);
+        try (PreparedStatement statement = conn.prepareStatement(query.toString())) {
 
-            if (searchValue != null) {
-                statement.setString(3, searchValue);
-                statement.setString(4, searchValue);
-                statement.setString(5, searchValue);
+            for (int i = 0; i < params.size(); i++) {
+                statement.setObject(i + 1, params.get(i));
             }
 
             try (ResultSet rs = statement.executeQuery()) {
@@ -41,9 +48,12 @@ public class EnrollmentRepository {
         }
     }
 
-    public List<EnrollmentDTO> getLatest20(Connection conn, int gradeLevel, int schoolYearId, String searchValue, int offset) throws SQLException {
+    public List<EnrollmentDTO> getLatest20(Connection conn, StudentFilter filter, int schoolYearId, String searchValue) throws SQLException {
         List<EnrollmentDTO> enrollmentList = new ArrayList<>();
-        String query = "SELECT " +
+        List<Object> params = new ArrayList<>();
+
+        StringBuilder query = new StringBuilder(
+                "SELECT " +
                         "e.enrollment_id, e.student_lrn, e.section_id, e.school_year_id, e.sem_term, e.shs_track_id, e.shs_strand_id, e.grade_level, e.enrollment_status, e.date_enrolled, e.user_id, " +
                         "s.last_name, s.first_name, s.middle_name, " +
                         "CONCAT(sy.start_year, '-', sy.end_year) AS school_year, " +
@@ -56,24 +66,29 @@ public class EnrollmentRepository {
                         "LEFT JOIN shs_track t ON e.shs_track_id = t.shs_track_id " +
                         "LEFT JOIN shs_strand st ON e.shs_strand_id = st.shs_strand_id " +
                         "LEFT JOIN sections sec ON e.section_id = sec.section_id " +
-                        "WHERE e.enrollment_status = 'Enrolled' AND e.grade_level = ? AND e.school_year_id = ? " +
-                        (searchValue != null ? "AND (s.student_lrn LIKE ? OR LOWER(s.last_name) LIKE (?) OR LOWER(s.first_name) LIKE LOWER(?)) " : "") +
-                        "ORDER BY e.date_enrolled DESC LIMIT 17 OFFSET ?";
+                        "WHERE e.enrollment_status = 'Enrolled' AND e.grade_level = ? AND e.school_year_id = ? "
+        );
+        params.add(filter.getGradeLevel());
+        params.add(schoolYearId);
 
-        try (PreparedStatement statement = conn.prepareStatement(query)) {
-                int paramIndex = 1;
-                statement.setInt(paramIndex++, gradeLevel);
-                statement.setInt(paramIndex++, schoolYearId);
+        if (searchValue != null) {
+            query.append("AND (s.student_lrn LIKE ? OR LOWER(s.last_name) LIKE (?) OR LOWER(s.first_name) LIKE LOWER(?)) ");
+            String pattern = "%" + searchValue + "%";
+            params.add(pattern);
+            params.add(pattern);
+            params.add(pattern);
+        }
 
-                if (searchValue != null) {
-                    searchValue = "%" + searchValue + "%";
+        appendFilterConditions(query, params, filter);
 
-                    statement.setString(paramIndex++, searchValue);
-                    statement.setString(paramIndex++, searchValue);
-                    statement.setString(paramIndex++, searchValue);
-                }
+        query.append("ORDER BY e.date_enrolled DESC LIMIT 17 OFFSET ?");
+        params.add(filter.getOffset());
 
-                statement.setInt(paramIndex++, offset);
+        try (PreparedStatement statement = conn.prepareStatement(query.toString())) {
+
+            for (int i = 0; i < params.size(); i++) {
+                statement.setObject(i + 1, params.get(i));
+            }
 
             try (ResultSet rs = statement.executeQuery()) {
                 while (rs.next()) {
@@ -100,6 +115,29 @@ public class EnrollmentRepository {
             }
         }
         return enrollmentList;
+    }
+
+    // Adds a condition only for each filter that is set, so no filter gives the full list.
+    private void appendFilterConditions(StringBuilder query, List<Object> params, StudentFilter filter) {
+        if (filter.getSemester() != null) {
+            query.append("AND e.sem_term = ? ");
+            params.add(filter.getSemester().getSem());
+        }
+
+        if (filter.getTrackId() > 0) {
+            query.append("AND e.shs_track_id = ? ");
+            params.add(filter.getTrackId());
+        }
+
+        if (filter.getStrandId() > 0) {
+            query.append("AND e.shs_strand_id = ? ");
+            params.add(filter.getStrandId());
+        }
+
+        if (filter.getSectionId() > 0) {
+            query.append("AND e.section_id = ? ");
+            params.add(filter.getSectionId());
+        }
     }
 
     public EnrollmentFormDTO getEnrollmentDataByLRN(Connection conn, String lrn) throws SQLException {

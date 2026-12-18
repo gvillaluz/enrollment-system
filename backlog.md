@@ -5,6 +5,15 @@ Parked or deferred work. Each item needs its own plan and approval before it sta
 ## Enrolled students list
 
 - **Table vanishes on an empty search from a later page (found in #50).** On page 2 or later, a search that matches nobody leaves a blank card with no message, until the search is changed. Older than #50. No ticket yet. Since #77 the list no longer sits inside the built-in page control, which may have been the cause; not checked.
+- **Narrower filter lists (left out of #110).** Choosing a track does not shorten the Strand list, and choosing a strand does not shorten the Section list.
+- **"Unassigned" in the Section filter (left out of #110).** There is no way to list only the students who have no section yet.
+- **Grade 12 sections in the Grade 11 filter (left out of #110).** Sections have no grade, so each grade's Section filter lists both grades' sections, and picking the other grade's section shows an empty list. Fixing it needs the database change under Dashboard, "Give sections a grade".
+- **Gender or Grade filter (left out of #110).** The table doesn't show gender, and the screen already sets the grade.
+- **Remember filters (left out of #110).** Filters start empty each time the screen opens.
+- **Export the filtered list (left out of #110).**
+- **Rows that share a date can jump between pages (found in #110 review).** The list is sorted by date enrolled only, so students enrolled on the same day have no fixed order and can show on two pages or none while paging. Student Records also sorts by enrollment number. Older than #110.
+- **`%` and `_` in the search act as wildcards (found in #110 review).** Typing `_` or `%` matches more students than expected. Older than #110.
+- **Silent empty filter lists (found in #110 review).** If loading the tracks, strands or sections fails, the dropdown just stays empty with no message. Student Records does the same. Copied in #110.
 
 ## Add Student
 

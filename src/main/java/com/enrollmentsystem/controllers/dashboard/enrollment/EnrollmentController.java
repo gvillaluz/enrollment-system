@@ -3,6 +3,9 @@
     import com.enrollmentsystem.App;
     import com.enrollmentsystem.controllers.base.BaseController;
     import com.enrollmentsystem.dtos.EnrollmentFormDTO;
+    import com.enrollmentsystem.dtos.SectionDTO;
+    import com.enrollmentsystem.dtos.StrandDTO;
+    import com.enrollmentsystem.dtos.TrackDTO;
     import com.enrollmentsystem.enums.EnrollmentStatus;
     import com.enrollmentsystem.enums.Semester;
     import com.enrollmentsystem.utils.filters.ModalConfig;
@@ -16,6 +19,7 @@
     import javafx.animation.RotateTransition;
     import javafx.application.Platform;
     import javafx.beans.binding.Bindings;
+    import javafx.collections.FXCollections;
     import javafx.event.ActionEvent;
     import javafx.fxml.FXML;
     import javafx.fxml.FXMLLoader;
@@ -28,6 +32,7 @@
     import javafx.scene.control.*;
     import javafx.scene.image.Image;
     import javafx.scene.image.ImageView;
+    import javafx.scene.layout.GridPane;
     import javafx.scene.layout.HBox;
     import javafx.scene.layout.Region;
     import javafx.scene.layout.StackPane;
@@ -41,6 +46,7 @@
 
     import java.io.IOException;
     import java.util.Objects;
+    import java.util.function.Function;
 
     public class EnrollmentController {
         @FXML private Label headingLabel, subtitleLabel;
@@ -52,7 +58,14 @@
         @FXML private TableColumn<EnrollmentSummaryViewModel, EnrollmentStatus> statusCol;
         @FXML private TableColumn<EnrollmentSummaryViewModel, Void> actionCol;
 
-        @FXML private Button refreshBtn, addStudentBtn;
+        @FXML private Button filtersBtn, refreshBtn, addStudentBtn;
+
+        @FXML private GridPane filterPanel;
+        @FXML private ComboBox<Semester> semesterDropdown;
+        @FXML private ComboBox<TrackDTO> trackDropdown;
+        @FXML private ComboBox<StrandDTO> strandDropdown;
+        @FXML private ComboBox<SectionDTO> sectionDropdown;
+        private FontIcon filtersChevron;
 
         @FXML private Label pageRangeLabel;
         @FXML private HBox pageBar, pageButtons;
@@ -70,6 +83,7 @@
             subtitleLabel.textProperty().bind(viewModel.subtitleProperty());
 
             setSearchBar();
+            setupFilters();
             setTableColumns();
             setupActionColumn();
             setupPageBar();
@@ -77,7 +91,30 @@
             setupRefreshButton();
 
             viewModel.setGradeLevel(gradeLevel);
+            viewModel.initializeDropDowns();
             viewModel.loadData(0);
+        }
+
+        // Opens or closes the row of filter dropdowns, the same as on Student Records
+        @FXML
+        public void toggleFilters(ActionEvent event) {
+            boolean open = !filterPanel.isVisible();
+            filterPanel.setVisible(open);
+            filterPanel.setManaged(open);
+            filtersChevron.setIconLiteral(open ? "fas-chevron-up" : "fas-chevron-down");
+
+            if (open) {
+                if (!filtersBtn.getStyleClass().contains("filters-open")) {
+                    filtersBtn.getStyleClass().add("filters-open");
+                }
+            } else {
+                filtersBtn.getStyleClass().remove("filters-open");
+            }
+        }
+
+        @FXML
+        public void clearFilters(ActionEvent event) {
+            viewModel.clearFilters();
         }
 
         @FXML
@@ -115,6 +152,82 @@
 
             addStudentBtn.setGraphic(new FontIcon("fas-plus"));
             toolbar.getChildren().add(0, searchField);
+        }
+
+        // The Filters button (icon, "Filters", "N on" badge, chevron) and its four dropdowns, copied from Student Records
+        private void setupFilters() {
+            FontIcon filterIcon = new FontIcon("fas-filter");
+            filterIcon.setIconSize(12);
+
+            Label filtersText = new Label("Filters");
+            filtersText.getStyleClass().add("filters-btn-text");
+
+            Label filterCountBadge = new Label();
+            filterCountBadge.getStyleClass().add("on-count");
+            filterCountBadge.textProperty().bind(
+                    Bindings.concat(viewModel.activeFilterCountProperty(), " on")
+            );
+            filterCountBadge.visibleProperty().bind(viewModel.activeFilterCountProperty().greaterThan(0));
+            filterCountBadge.managedProperty().bind(viewModel.activeFilterCountProperty().greaterThan(0));
+
+            filtersChevron = new FontIcon("fas-chevron-down");
+            filtersChevron.setIconSize(11);
+
+            HBox filtersContent = new HBox(8, filterIcon, filtersText, filterCountBadge, filtersChevron);
+            filtersContent.setAlignment(Pos.CENTER);
+            filtersBtn.setGraphic(filtersContent);
+
+            semesterDropdown.setItems(FXCollections.observableArrayList(Semester.values()));
+            semesterDropdown.setCellFactory(lv -> dropdownListCell(Semester::getSem));
+            semesterDropdown.setButtonCell(dropdownButtonCell(Semester::getSem));
+            semesterDropdown.valueProperty().bindBidirectional(viewModel.semesterProperty());
+
+            trackDropdown.setItems(viewModel.getTrackList());
+            trackDropdown.setCellFactory(lv -> dropdownListCell(TrackDTO::getTrackCode));
+            trackDropdown.setButtonCell(dropdownButtonCell(TrackDTO::getTrackCode));
+            trackDropdown.valueProperty().bindBidirectional(viewModel.trackProperty());
+
+            strandDropdown.setItems(viewModel.getStrandList());
+            strandDropdown.setCellFactory(lv -> dropdownListCell(StrandDTO::getStrandCode));
+            strandDropdown.setButtonCell(dropdownButtonCell(StrandDTO::getStrandCode));
+            strandDropdown.valueProperty().bindBidirectional(viewModel.strandProperty());
+
+            sectionDropdown.setItems(viewModel.getSectionList());
+            sectionDropdown.disableProperty().bind(Bindings.isEmpty(viewModel.getSectionList()));
+            sectionDropdown.setCellFactory(lv -> dropdownListCell(SectionDTO::getSectionName));
+            sectionDropdown.setButtonCell(dropdownButtonCell(SectionDTO::getSectionName));
+            sectionDropdown.valueProperty().bindBidirectional(viewModel.sectionProperty());
+        }
+
+        private <T> ListCell<T> dropdownListCell(Function<T, String> labelFor) {
+            return new ListCell<>() {
+                @Override
+                protected void updateItem(T item, boolean empty) {
+                    super.updateItem(item, empty);
+                    if (empty || item == null) {
+                        setText(null);
+                    } else {
+                        setText(labelFor.apply(item));
+                    }
+                }
+            };
+        }
+
+        // The closed dropdown shows "Any" when nothing is chosen
+        private <T> ListCell<T> dropdownButtonCell(Function<T, String> labelFor) {
+            return new ListCell<>() {
+                @Override
+                protected void updateItem(T item, boolean empty) {
+                    super.updateItem(item, empty);
+                    getStyleClass().remove("empty-choice");
+                    if (empty || item == null) {
+                        setText("Any");
+                        getStyleClass().add("empty-choice");
+                    } else {
+                        setText(labelFor.apply(item));
+                    }
+                }
+            };
         }
 
         private void setTableColumns() {
