@@ -1,6 +1,6 @@
 # Enrolled students list: row menu, page bar and loading rows
 
-[Ticket #77](https://github.com/gvillaluz/enrollment-system/issues/77) is part of #44. Plan approved. **Implemented. Automated tests and the look check passed. The check in the running app is waiting for the user.**
+[Ticket #77](https://github.com/gvillaluz/enrollment-system/issues/77) is part of #44. Plan approved. **Done. Automated tests, the look check and the user's check in the running app passed.**
 
 ## Changes
 
@@ -24,7 +24,7 @@
 
 ## Check in the running app
 
-Waiting for the user, for Grade 11 and Grade 12:
+Done by the user on December 18, 2026, for Grade 11 and Grade 12. All passed:
 
 - Edit opens the student popup.
 - In "…": Archive and Mark as dropped ask first, and Enroll for 2nd semester opens the popup. It is missing on 2nd semester rows.
@@ -47,4 +47,5 @@ Waiting for the user, for Grade 11 and Grade 12:
 
 ## Found, not fixed
 
-- The backlog item "Table vanishes on an empty search from a later page" may be gone. The table is no longer inside the built-in page control. Not checked.
+- The backlog item "Table vanishes on an empty search from a later page" may be gone. The table is no longer inside the built-in page control. The user's in-app check included this search.
+- Code review: a slow older load can still finish after a newer one (Refresh or a new search) and put back older rows. This was true before #77. Archived Records and Student Records already guard against it; this list does not.
