@@ -107,7 +107,6 @@ public class ChangeDefaultController {
         bindFieldError(newPasswordError, viewModel.newPasswordErrorProperty(), newPasswordField, newTextField);
         bindFieldError(confirmPasswordError, viewModel.confirmPasswordErrorProperty(), confirmNewPassword, confirmTextField);
 
-        // While saving, the button shows only the spinner
         viewModel.loadingProperty().addListener((obs, oldVal, isLoading) -> {
             if (isLoading){
                 saveBtn.setDisable(true);

@@ -20,6 +20,9 @@ import org.testfx.api.FxRobot;
 import org.testfx.framework.junit5.ApplicationExtension;
 import org.testfx.framework.junit5.Start;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -71,10 +74,12 @@ class ChangeDefaultPasswordScreenTest {
 
     @Test
     void newWordingIsInPlace(FxRobot robot) {
-        assertTrue(robot.lookup(".field > .label").queryAll().stream()
-                .anyMatch(label -> ((Label) label).getText().equals("New password")), "A field should be labelled 'New password'");
-        assertTrue(robot.lookup(".field > .label").queryAll().stream()
-                .anyMatch(label -> ((Label) label).getText().equals("Type it again")), "A field should be labelled 'Type it again'");
+        List<String> fieldNames = new ArrayList<>();
+        for (Node label : robot.lookup(".field > .label").queryAll()) {
+            fieldNames.add(((Label) label).getText());
+        }
+        assertTrue(fieldNames.contains("New password"), "A field should be labelled 'New password'. Was: " + fieldNames);
+        assertTrue(fieldNames.contains("Type it again"), "A field should be labelled 'Type it again'. Was: " + fieldNames);
         assertEquals("Save new password", robot.lookup("#saveBtn").queryAs(Button.class).getText());
     }
 
