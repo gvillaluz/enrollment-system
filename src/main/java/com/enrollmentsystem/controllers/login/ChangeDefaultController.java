@@ -5,6 +5,7 @@ import com.enrollmentsystem.viewmodels.login.ChangeDefaultViewModel;
 import javafx.animation.FadeTransition;
 import javafx.animation.Interpolator;
 import javafx.application.Platform;
+import javafx.beans.property.StringProperty;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -24,7 +25,7 @@ public class ChangeDefaultController {
     @FXML private TextField newTextField, confirmTextField;
     @FXML private PasswordField newPasswordField, confirmNewPassword;
     @FXML private Button saveBtn, newEyeBtn, reEnterEyeBtn;
-    @FXML private Label errorLabel;
+    @FXML private Label errorLabel, newPasswordError, confirmPasswordError;
 
     private final ChangeDefaultViewModel viewModel = new ChangeDefaultViewModel();
     private final FontIcon eyeIcon = new FontIcon("fas-eye");
@@ -92,19 +93,8 @@ public class ChangeDefaultController {
         confirmTextField.textProperty().bindBidirectional(confirmNewPassword.textProperty());
         errorLabel.textProperty().bind(viewModel.errorLabelProperty());
 
-        newPasswordField.textProperty().addListener((obs, oldVal, newVal) -> {
-            boolean isValid = newVal.length() >= 8 && newVal.matches(".*[A-Z].*") && newVal.matches(".*[0-9].*");
-
-            updateFieldStyle(newPasswordField, isValid);
-            updateFieldStyle(newTextField, isValid);
-        });
-
-        confirmNewPassword.textProperty().addListener((obs, oldVal, newVal) -> {
-            boolean isMatch = !newVal.isEmpty() && newVal.equals(newPasswordField.getText());
-
-            updateFieldStyle(confirmNewPassword, isMatch);
-            updateFieldStyle(confirmTextField, isMatch);
-        });
+        bindFieldError(newPasswordError, viewModel.newPasswordErrorProperty(), newPasswordField, newTextField);
+        bindFieldError(confirmPasswordError, viewModel.confirmPasswordErrorProperty(), confirmNewPassword, confirmTextField);
 
         viewModel.loadingProperty().addListener((obs, oldVal, isLoading) -> {
             if (isLoading){
@@ -168,17 +158,20 @@ public class ChangeDefaultController {
         }
     }
 
-    private void updateFieldStyle(Control field, boolean isValid) {
-        if (isValid) {
-            field.getStyleClass().remove("field-error");
-            if (!field.getStyleClass().contains("field-success")) {
-                field.getStyleClass().add("field-success");
+    // Shows the message under its field and turns both versions of the field red while there is one
+    private void bindFieldError(Label message, StringProperty error, TextField hiddenField, TextField shownField) {
+        message.textProperty().bind(error);
+        message.visibleProperty().bind(error.isNotEmpty());
+        message.managedProperty().bind(error.isNotEmpty());
+
+        error.addListener((obs, oldVal, newVal) -> {
+            hiddenField.getStyleClass().remove("field-error");
+            shownField.getStyleClass().remove("field-error");
+
+            if (!newVal.isEmpty()) {
+                hiddenField.getStyleClass().add("field-error");
+                shownField.getStyleClass().add("field-error");
             }
-        } else {
-            field.getStyleClass().remove("field-success");
-            if (!field.getStyleClass().contains("field-error")) {
-                field.getStyleClass().add("field-error");
-            }
-        }
+        });
     }
 }
