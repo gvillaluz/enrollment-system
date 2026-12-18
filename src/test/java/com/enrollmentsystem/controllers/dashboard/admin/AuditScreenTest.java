@@ -117,6 +117,8 @@ class AuditScreenTest {
 
             assertEquals(List.of("No entries match these filters", "Change a filter, or press Clear filters."),
                     placeholderWords(robot));
+            assertEquals("0 entries · user \"no-such-user-67\"",
+                    robot.lookup("#summaryLabel").queryAs(Label.class).getText());
         } finally {
             // Other tests expect no database connection, so this one is closed and removed again
             Field pool = DatabaseConnection.class.getDeclaredField("pool");
@@ -180,6 +182,7 @@ class AuditScreenTest {
         assertEquals(1, orangeButtons.size(), "Only one orange button");
         assertEquals("Apply filters", ((Button) orangeButtons.iterator().next()).getText());
         assertTrue(robot.lookup("#refreshBtn").queryButton().getStyleClass().contains("quiet-btn"));
+        assertTrue(robot.lookup("#clearFilterBtn").queryButton().getStyleClass().contains("second-btn"));
     }
 
     @Test

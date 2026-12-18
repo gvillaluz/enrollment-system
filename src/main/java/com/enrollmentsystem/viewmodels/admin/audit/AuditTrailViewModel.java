@@ -16,6 +16,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 
 public class AuditTrailViewModel {
@@ -31,7 +32,7 @@ public class AuditTrailViewModel {
     private final StringProperty summary = new SimpleStringProperty("");
 
     private final int PAGE_LIMIT = 15;
-    private static final DateTimeFormatter SUMMARY_DATE = DateTimeFormatter.ofPattern("MMM d, yyyy");
+    private static final DateTimeFormatter SUMMARY_DATE = DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.ENGLISH);
 
     private final ObservableList<AuditViewModel> auditList = FXCollections.observableArrayList();
     private final AuditService _service = AppContext.getAuditService();
@@ -52,24 +53,24 @@ public class AuditTrailViewModel {
         isLoading.set(true);
         loadFailed.set(false);
 
-        LocalDateTime start = (dateFromFilter.get() != null) ? dateFromFilter.get().atStartOfDay() : null;
-        LocalDateTime end = (dateToFilter.get() != null) ? dateToFilter.get().atTime(23, 59, 59) : null;
-
-        var auditFilter = new AuditFilter(
-                usernameFilter.get(),
-                actionFilter.get(),
-                moduleFilter.get(),
-                start,
-                end,
-                pageIndex * PAGE_LIMIT
-        );
-
-        // The line above the table names the filters this load used, even if they are changed while it runs
+        // Read the filters once, so the line above the table names exactly what this load searched for
         String username = usernameFilter.get();
         AuditAction action = actionFilter.get();
         AuditModule module = moduleFilter.get();
         LocalDate from = dateFromFilter.get();
         LocalDate to = dateToFilter.get();
+
+        LocalDateTime start = (from != null) ? from.atStartOfDay() : null;
+        LocalDateTime end = (to != null) ? to.atTime(23, 59, 59) : null;
+
+        var auditFilter = new AuditFilter(
+                username,
+                action,
+                module,
+                start,
+                end,
+                pageIndex * PAGE_LIMIT
+        );
 
         CompletableFuture<Integer> countTask = _service.getTotalCount(auditFilter);
         CompletableFuture<List<AuditDTO>> listTask = _service.getAllLogs(auditFilter);
