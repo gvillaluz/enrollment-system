@@ -2,7 +2,6 @@ package com.enrollmentsystem.controllers.dashboard.core;
 
 import com.enrollmentsystem.controllers.base.BaseController;
 import com.enrollmentsystem.dtos.UserDTO;
-import com.enrollmentsystem.models.User;
 import com.enrollmentsystem.models.UserSession;
 import com.enrollmentsystem.utils.ViewNavigator;
 import com.enrollmentsystem.viewmodels.core.MainViewModel;
@@ -11,7 +10,6 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 
@@ -20,9 +18,7 @@ public class MainController extends BaseController {
     @FXML private Label welcomeLabel, usernameLabel, roleLabel;
     @FXML private Button dashboardButton;
 
-    @FXML private ScrollPane scrollPane;
-
-    @FXML private VBox adminTabs, userInfoContainer;
+    @FXML private VBox adminTabs;
 
     private Button activeButton;
 

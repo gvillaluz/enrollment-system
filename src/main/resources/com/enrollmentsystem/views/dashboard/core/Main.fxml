@@ -49,7 +49,7 @@
       <VBox maxHeight="1.7976931348623157E308" maxWidth="250.0" minWidth="250.0" prefWidth="250.0" styleClass="sidebar-container" BorderPane.alignment="CENTER">
          <children>
             <!-- Only the menu scrolls; the user box below it always stays in sight -->
-            <ScrollPane fx:id="scrollPane" fitToWidth="true" hbarPolicy="NEVER" styleClass="sidebar-scroll" VBox.vgrow="ALWAYS">
+            <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="sidebar-scroll" VBox.vgrow="ALWAYS">
                <content>
                   <VBox spacing="2.0" styleClass="sidebar-menu">
                      <children>
@@ -131,7 +131,7 @@
                   </VBox>
                </content>
             </ScrollPane>
-            <VBox fx:id="userInfoContainer" minHeight="-Infinity" styleClass="user-box">
+            <VBox minHeight="-Infinity" styleClass="user-box">
                <children>
                   <Label fx:id="usernameLabel" styleClass="username-label" />
                   <Label fx:id="roleLabel" styleClass="role-label">
