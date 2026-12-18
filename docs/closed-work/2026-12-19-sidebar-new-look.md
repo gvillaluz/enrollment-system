@@ -40,4 +40,8 @@ Not yet. Steps for the user (local XAMPP `enrollment_db` only), with `mvnw javaf
 ## Limits
 
 - The test output shows `java.nio.BufferOverflowException` lines from the test's off-screen renderer. They appeared with the old sidebar too and fail no test.
-- The made-up test user shows as "Santos Maria" in the pictures. That comes from the order of the made-up user's fields in the test, not from the sidebar.
+- Logout's keyboard outline is 1 px thicker than its normal border, so the button can shift by 1 px when it gets keyboard focus. The app's Second button behaves the same way, and Logout copies it.
+
+## Review fixes
+
+- The made-up test user had first and last name swapped (shown as "Santos Maria" in the pictures). Fixed in the test.

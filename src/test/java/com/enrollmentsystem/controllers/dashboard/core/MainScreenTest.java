@@ -139,7 +139,7 @@ class MainScreenTest {
     }
 
     private void open(FxRobot robot, Role role) {
-        UserSession.login(new UserDTO(0, "Maria", "Santos", null, "test-user", null, role, UserStatus.ACTIVE));
+        UserSession.login(new UserDTO(0, "Santos", "Maria", null, "test-user", null, role, UserStatus.ACTIVE));
         robot.interact(() -> {
             try {
                 FXMLLoader loader = new FXMLLoader(App.class.getResource("views/dashboard/core/Main.fxml"));
