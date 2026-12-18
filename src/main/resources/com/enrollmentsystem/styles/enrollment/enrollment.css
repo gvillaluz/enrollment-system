@@ -13,28 +13,3 @@
 .card .table-view .table-cell {
     -fx-padding: 0 8 0 8;
 }
-
-.action-button {
-    -fx-alignment: CENTER;
-    -fx-min-width: 30;
-    -fx-min-height: 30;
-    -fx-max-height: 30;
-    -fx-background-radius: 6;
-    -fx-cursor: hand;
-}
-
-.action-button .ikonli-font-icon {
-    -fx-icon-color: #475467;
-}
-
-.action-button:hover {
-    -fx-background-color: #F2F4F7;
-}
-
-.action-button.drop:hover {
-    -fx-background-color: #FEF3F2;
-}
-
-.action-button.drop:hover .ikonli-font-icon {
-    -fx-icon-color: #B42318;
-}

@@ -4,8 +4,7 @@ Parked or deferred work. Each item needs its own plan and approval before it sta
 
 ## Enrolled students list
 
-- **The rest of the shared design (#77).** Edit button and "…" menu instead of the four row icons, "Showing 1–17 of 904" on the page bar, and gray placeholder rows while loading. Left out of #50.
-- **Table vanishes on an empty search from a later page (found in #50).** On page 2 or later, a search that matches nobody leaves a blank card with no message, until the search is changed. Older than #50. No ticket yet.
+- **Table vanishes on an empty search from a later page (found in #50).** On page 2 or later, a search that matches nobody leaves a blank card with no message, until the search is changed. Older than #50. No ticket yet. Since #77 the list no longer sits inside the built-in page control, which may have been the cause; not checked.
 
 ## Add Student
 

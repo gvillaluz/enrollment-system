@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 // Opens each real list that loads page by page and sets its number of pages by hand. Nothing is saved.
-// Manage Users has its own page tests.
+// Manage Users and the Enrolled students list have their own page tests.
 @ExtendWith(ApplicationExtension.class)
 class PageButtonsTest {
     private Stage stage;
@@ -46,13 +46,6 @@ class PageButtonsTest {
     @AfterEach
     void signOut() {
         UserSession.logout();
-    }
-
-    @Test
-    void enrolledStudents(FxRobot robot) {
-        open(robot, "enrollment/Enrollment", "enrollment/enrollment");
-        checkButtonsHideOnOnePage(robot);
-        assertEquals(0, bar.getHeight(), 0.01, "The hidden buttons should leave no gap");
     }
 
     @Test

@@ -9,11 +9,14 @@ import javafx.beans.property.*;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 public class EnrollmentViewModel {
     private final IntegerProperty totalPages = new SimpleIntegerProperty(1);
+    private final IntegerProperty currentPage = new SimpleIntegerProperty(0);
+    private final StringProperty pageRange = new SimpleStringProperty("");
     private final StringProperty searchValue = new SimpleStringProperty("");
     private final BooleanProperty isLoading = new SimpleBooleanProperty(true);
     private final BooleanProperty loadFailed = new SimpleBooleanProperty(false);
@@ -23,7 +26,7 @@ public class EnrollmentViewModel {
     private final StringProperty emptyText = new SimpleStringProperty("");
 
     private int gradeLevel;
-    private final int PAGE_LIMIT = 17;
+    private static final int PAGE_LIMIT = 17;
 
     private final EnrollmentService _service = AppContext.getEnrollmentService();
     private final DashboardService _dashboardService = AppContext.getDashboardService();
@@ -35,6 +38,8 @@ public class EnrollmentViewModel {
     }
 
     public IntegerProperty totalPagesProperty() { return totalPages; }
+    public IntegerProperty currentPageProperty() { return currentPage; }
+    public StringProperty pageRangeProperty() { return pageRange; }
     public StringProperty searchValueProperty() { return searchValue; }
     public BooleanProperty loadingProperty() { return isLoading; }
     public BooleanProperty loadFailedProperty() { return loadFailed; }
@@ -64,6 +69,13 @@ public class EnrollmentViewModel {
             List<EnrollmentDTO> enrollmentDTOS = enrollmentTask.join();
 
             Platform.runLater(() -> {
+                int pages = (int) Math.ceil((double) totalRows / PAGE_LIMIT);
+                // The page emptied since it was picked, such as after archiving its only row: show the new last page
+                if (enrollmentDTOS.isEmpty() && pageIndex > 0 && totalRows > 0) {
+                    loadData(pages - 1);
+                    return;
+                }
+
                 // Set before the rows, and from the words this load searched for
                 showEmptyMessage(search);
                 enrollmentList.setAll(enrollmentDTOS.stream()
@@ -74,15 +86,16 @@ public class EnrollmentViewModel {
                 loadFailed.set(false);
                 isLoading.set(false);
 
-                // Last, because losing the current page starts a new load at once
-                int pages = (int) Math.ceil((double) totalRows / PAGE_LIMIT);
                 totalPages.set(Math.max(pages, 1));
+                pageRange.set(rangeText(pageIndex, enrollmentDTOS.size(), totalRows));
+                currentPage.set(pageIndex);
             });
         })
         .exceptionally(ex -> {
             Platform.runLater(() -> {
                 // The table only shows its message when it has no rows
                 enrollmentList.clear();
+                pageRange.set("");
                 loadFailed.set(true);
                 isLoading.set(false);
             });
@@ -119,6 +132,55 @@ public class EnrollmentViewModel {
             emptyTitle.set("No students match \"" + search + "\"");
             emptyText.set("Check the spelling, or clear the search.");
         }
+    }
+
+    // Such as "Showing 1–17 of 904". Blank when there is nothing to show.
+    static String rangeText(int pageIndex, int rowsOnPage, int totalRows) {
+        if (rowsOnPage == 0) {
+            return "";
+        }
+        int first = pageIndex * PAGE_LIMIT + 1;
+        int last = first + rowsOnPage - 1;
+        return "Showing " + first + "–" + last + " of " + totalRows;
+    }
+
+    // The page buttons to show, such as 1 … 9 10 11 … 54. Always seven or fewer.
+    public static List<String> pageSlots(int pageIndex, int totalPages) {
+        List<String> slots = new ArrayList<>();
+        int page = pageIndex + 1;
+
+        if (totalPages <= 7) {
+            for (int number = 1; number <= totalPages; number++) {
+                slots.add(String.valueOf(number));
+            }
+            return slots;
+        }
+
+        if (page <= 4) {
+            // Near the start: 1 2 3 4 5 … last
+            for (int number = 1; number <= 5; number++) {
+                slots.add(String.valueOf(number));
+            }
+            slots.add("…");
+            slots.add(String.valueOf(totalPages));
+        } else if (page >= totalPages - 3) {
+            // Near the end: 1 … and the last five
+            slots.add("1");
+            slots.add("…");
+            for (int number = totalPages - 4; number <= totalPages; number++) {
+                slots.add(String.valueOf(number));
+            }
+        } else {
+            // In the middle: 1 … the page and its neighbours … last
+            slots.add("1");
+            slots.add("…");
+            slots.add(String.valueOf(page - 1));
+            slots.add(String.valueOf(page));
+            slots.add(String.valueOf(page + 1));
+            slots.add("…");
+            slots.add(String.valueOf(totalPages));
+        }
+        return slots;
     }
 
     public CompletableFuture<EnrollmentFormDTO> getEditData(int enrollmentId) {

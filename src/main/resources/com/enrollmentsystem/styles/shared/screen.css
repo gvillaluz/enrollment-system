@@ -316,6 +316,65 @@
     -fx-font-weight: bold;
 }
 
+/* Page bar: "Showing 1–17 of 904" on the left, page buttons on the right.
+   For lists that build their own page buttons, with "…" and the last page. */
+.page-bar {
+    -fx-padding: 10 16 10 16;
+}
+
+.page-btn {
+    -fx-min-width: 30;
+    -fx-min-height: 30;
+    -fx-pref-height: 30;
+    -fx-padding: 0 6 0 6;
+    -fx-background-color: transparent;
+    -fx-background-radius: 6;
+    -fx-border-color: transparent;
+    -fx-border-radius: 6;
+    -fx-text-fill: #101828;
+    -fx-font-size: 13px;
+    -fx-cursor: hand;
+}
+
+.page-btn:hover {
+    -fx-background-color: #F2F4F7;
+}
+
+.page-btn.current {
+    -fx-background-color: #FFF6ED;
+    -fx-border-color: #EF7707;
+    -fx-text-fill: #B54708;
+    -fx-font-weight: bold;
+}
+
+.page-btn .ikonli-font-icon {
+    -fx-icon-color: #475467;
+    -fx-icon-size: 12;
+}
+
+.page-gap {
+    -fx-min-width: 20;
+    -fx-alignment: CENTER;
+    -fx-text-fill: #667085;
+}
+
+/* Loading: gray bars shaped like table rows, instead of a spinner */
+.loading-row {
+    -fx-min-height: 42;
+    -fx-pref-height: 42;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 0 12 0 12;
+    -fx-border-color: transparent transparent #E4E7EC transparent;
+}
+
+.loading-bar {
+    -fx-min-height: 10;
+    -fx-pref-height: 10;
+    -fx-max-height: 10;
+    -fx-background-color: #F2F4F7;
+    -fx-background-radius: 4;
+}
+
 /* Status: a small square and the word, only for lists that mix statuses.
    Gray unless the label also has "good" or "bad". The square is a Region with "status-square". */
 .status-badge {
