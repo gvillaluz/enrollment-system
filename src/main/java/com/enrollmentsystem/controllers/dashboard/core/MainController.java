@@ -74,7 +74,7 @@ public class MainController extends BaseController {
         UserDTO user = BaseController.session.getUser();
         welcomeLabel.setText("Welcome, " + user.getFirstName() + "!");
         usernameLabel.setText(user.getFirstName() + " " + user.getLastName());
-        roleLabel.setText(user.getRole().getValue());
+        roleLabel.setText(user.getRole().getLabel());
     }
 
     private void setupTabs() {

@@ -85,7 +85,7 @@ class LoginInactiveAccountScreenTest {
     void rightPasswordOnAnInactiveAccountSaysItIsInactive(FxRobot robot) {
         logIn(robot, PASSWORD);
 
-        assertEquals("This account is inactive. Ask an Admin to activate it.", errorText(robot));
+        assertEquals("This account is inactive. Ask an Administrator to activate it.", errorText(robot));
     }
 
     @Test

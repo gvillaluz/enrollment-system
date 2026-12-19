@@ -96,12 +96,12 @@ class UserManagementScreenTest {
         showUsers(robot, fiveUsers());
 
         // 2 Admins (Jose, Liza) and 3 Enrollment Staff (Ana, Carla, Paolo); only Paolo is inactive
-        assertEquals(List.of("All users, 5", "Admins, 2", "Enrollment Staff, 3"), pickerRows(robot));
+        assertEquals(List.of("All users, 5", "Administrators, 2", "Enrollment Staff, 3"), pickerRows(robot));
         assertEquals("All users · 5 users · 1 inactive", summary(robot));
 
-        robot.clickOn(pickerRow(robot, "Admins"));
+        robot.clickOn(pickerRow(robot, "Administrators"));
         assertEquals(List.of("jvillanueva", "lmendoza"), shownUsernames(robot));
-        assertEquals("Admins · 2 users", summary(robot));
+        assertEquals("Administrators · 2 users", summary(robot));
 
         robot.clickOn(pickerRow(robot, "Enrollment Staff"));
         assertEquals(List.of("areyes", "caquino", "pgarcia"), shownUsernames(robot));
@@ -118,7 +118,7 @@ class UserManagementScreenTest {
         assertEquals("Villanueva, Jose Ramos · you", cell(robot, 0, 0).getText());
         assertEquals("Reyes, Ana Cruz", cell(robot, 2, 0).getText());
         assertEquals("Garcia, Paolo", cell(robot, 4, 0).getText());
-        assertEquals("Admin", cell(robot, 0, 2).getText());
+        assertEquals("Administrator", cell(robot, 0, 2).getText());
     }
 
     @Test
@@ -246,7 +246,7 @@ class UserManagementScreenTest {
         assertEquals(15, shownUsernames(robot).size());
         assertEquals("staff1", shownUsernames(robot).get(0));
 
-        robot.clickOn(pickerRow(robot, "Admins"));
+        robot.clickOn(pickerRow(robot, "Administrators"));
         assertEquals(List.of("lmendoza"), shownUsernames(robot));
         assertFalse(robot.lookup(".pagination-control").query().isVisible(), "One Admin needs no page buttons");
     }

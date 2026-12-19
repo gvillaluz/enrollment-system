@@ -170,7 +170,7 @@ class ClasslistScreenTest {
 
         Node placeholder = table(robot).getPlaceholder();
         assertEquals("No sections yet for this school year.", stateTitle(placeholder));
-        assertEquals("Grade level unlocks once an Admin makes sections in Manage Sections or Run Batch Sectioning.",
+        assertEquals("Grade level unlocks once an Administrator makes sections in Manage Sections or Run Batch Sectioning.",
                 stateText(placeholder));
     }
 

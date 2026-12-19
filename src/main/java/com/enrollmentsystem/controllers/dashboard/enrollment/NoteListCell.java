@@ -119,7 +119,7 @@ public class NoteListCell extends ListCell<NoteViewModel> {
 
         metaLabel.textProperty().bind(Bindings.createStringBinding(() -> {
             String role = note.userRoleProperty().get() != null
-                    ? note.userRoleProperty().get().getValue()
+                    ? note.userRoleProperty().get().getLabel()
                     : "No Role";
             String date = note.updatedAtProperty().get() != null
                     ? note.updatedAtProperty().get().format(DATE_FORMATTER)

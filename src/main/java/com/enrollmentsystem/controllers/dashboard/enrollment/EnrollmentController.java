@@ -395,7 +395,7 @@
                                 } else {
                                     NotificationHelper.showToast(
                                             currentStage,
-                                            "Couldn't archive the enrollment. Try again. If it keeps failing, ask an Admin.",
+                                            "Couldn't archive the enrollment. Try again. If it keeps failing, ask an Administrator.",
                                             "error"
                                     );
                                 }
@@ -448,7 +448,7 @@
                                 } else {
                                     NotificationHelper.showToast(
                                             currentStage,
-                                            "Couldn't mark the student as dropped. Try again. If it keeps failing, ask an Admin.",
+                                            "Couldn't mark the student as dropped. Try again. If it keeps failing, ask an Administrator.",
                                             "error"
                                     );
                                 }

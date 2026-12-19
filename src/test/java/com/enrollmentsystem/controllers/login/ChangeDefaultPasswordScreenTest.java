@@ -127,7 +127,7 @@ class ChangeDefaultPasswordScreenTest {
         }
 
         assertTrue(messageBox.isVisible(), "After a failed save, the red box should show");
-        assertEquals("Couldn't save your new password. Try again. If it keeps failing, ask an Admin.", text(robot, "#errorLabel"));
+        assertEquals("Couldn't save your new password. Try again. If it keeps failing, ask an Administrator.", text(robot, "#errorLabel"));
         Node newPassword = robot.lookup("#newPasswordField").query();
         double boxBottom = messageBox.localToScene(messageBox.getBoundsInLocal()).getMaxY();
         double fieldTop = newPassword.localToScene(newPassword.getBoundsInLocal()).getMinY();
