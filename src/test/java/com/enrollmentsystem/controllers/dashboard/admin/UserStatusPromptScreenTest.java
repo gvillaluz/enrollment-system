@@ -50,7 +50,7 @@ class UserStatusPromptScreenTest {
         showPrompt(robot, UserStatus.ACTIVE);
 
         assertEquals("Deactivate Ana Reyes?", words(robot, "#titleLabel"));
-        assertEquals("Ana Reyes (anareyes) can't log in until an Admin activates the account again. "
+        assertEquals("Ana Reyes (anareyes) can't log in until an Administrator activates the account again. "
                 + "Nothing Ana Reyes entered is changed.", words(robot, "#messageLabel"));
         assertEquals("Deactivate", confirmButton(robot).getText());
         assertTrue(confirmButton(robot).getStyleClass().contains("serious-btn"), "Deactivate should be red");

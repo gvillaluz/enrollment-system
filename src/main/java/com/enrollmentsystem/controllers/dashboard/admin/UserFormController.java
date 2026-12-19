@@ -127,7 +127,7 @@ public class UserFormController {
         roleField.setConverter(new StringConverter<Role>() {
             @Override
             public String toString(Role role) {
-                return (role == null) ? "" : role.getValue();
+                return (role == null) ? "" : role.getLabel();
             }
 
             @Override

@@ -48,7 +48,7 @@ public class AuthService extends BaseService {
                 }
 
                 if (user.getStatus() == UserStatus.INACTIVE) {
-                    throw new IllegalArgumentException("This account is inactive. Ask an Admin to activate it.");
+                    throw new IllegalArgumentException("This account is inactive. Ask an Administrator to activate it.");
                 }
 
                 logActivity(
@@ -63,7 +63,7 @@ public class AuthService extends BaseService {
                 return UserMapper.toDTO(user);
             } catch (SQLException e) {
                 System.out.println(e.getMessage());
-                throw new RuntimeException("Couldn't log in. Try again. If it keeps failing, ask an Admin.");
+                throw new RuntimeException("Couldn't log in. Try again. If it keeps failing, ask an Administrator.");
             }
         });
     }

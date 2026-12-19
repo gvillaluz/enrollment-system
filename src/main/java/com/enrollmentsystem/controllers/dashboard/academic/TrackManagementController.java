@@ -155,7 +155,7 @@ public class TrackManagementController {
                                 NotificationHelper.showToast(currentStage, code + " track archived.", "success");
                             } else {
                                 NotificationHelper.showToast(currentStage,
-                                        "Couldn't archive the track. Try again. If it keeps failing, ask an Admin.",
+                                        "Couldn't archive the track. Try again. If it keeps failing, ask an Administrator.",
                                         "error");
                             }
                         });

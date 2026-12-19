@@ -47,3 +47,7 @@ Parked or deferred work. Each item needs its own plan and approval before it sta
 ## Manage Users
 
 - **Database rule for unique usernames (from #44).** The app will refuse a username that is already taken, but the database itself still allows two. A database rule would block it fully. It is a structure change, so the user makes it in the local database separately and then refreshes `docs/schema.sql`.
+
+## Wording
+
+- **PRODUCT.md and DESIGN.md still say "Admin" (left out of the Administrator rename).** The screens now say "Administrator"; the two design files still use "Admin" for the role and in the example error message.

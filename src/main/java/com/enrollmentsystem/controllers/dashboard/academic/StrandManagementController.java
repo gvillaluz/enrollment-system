@@ -155,7 +155,7 @@ public class StrandManagementController {
                                 NotificationHelper.showToast(currentStage, code + " strand archived.", "success");
                             } else {
                                 NotificationHelper.showToast(currentStage,
-                                        "Couldn't archive the strand. Try again. If it keeps failing, ask an Admin.",
+                                        "Couldn't archive the strand. Try again. If it keeps failing, ask an Administrator.",
                                         "error");
                             }
                         });

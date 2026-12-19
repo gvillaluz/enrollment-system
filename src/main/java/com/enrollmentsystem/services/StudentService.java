@@ -87,12 +87,12 @@ public class StudentService {
                             .build());
                 } catch (SQLException e) {
                     throw new IllegalStateException(
-                            "The Excel file was saved. The Audit Trail entry failed. Ask an Admin.", e
+                            "The Excel file was saved. The Audit Trail entry failed. Ask an Administrator.", e
                     );
                 }
             } catch (IOException | SQLException e) {
                 throw new IllegalStateException(
-                        "Couldn't export student records. Try again. If it keeps failing, ask an Admin.", e
+                        "Couldn't export student records. Try again. If it keeps failing, ask an Administrator.", e
                 );
             }
         });

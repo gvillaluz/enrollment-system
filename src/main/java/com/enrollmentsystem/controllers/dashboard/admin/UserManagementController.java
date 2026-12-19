@@ -97,7 +97,7 @@ public class UserManagementController {
     private void setupTable() {
         nameCol.setCellValueFactory(cell -> new SimpleStringProperty(nameInList(cell.getValue())));
         usernameCol.setCellValueFactory(cell -> cell.getValue().usernameProperty());
-        roleCol.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().roleProperty().get().getValue()));
+        roleCol.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().roleProperty().get().getLabel()));
         statusCol.setCellValueFactory(cell -> cell.getValue().statusProperty());
 
         userTable.setFocusModel(null);
@@ -226,7 +226,7 @@ public class UserManagementController {
 
     private String roleGroup(UserViewModel user) {
         if (user.roleProperty().get() == Role.ADMIN) {
-            return "Admins";
+            return "Administrators";
         }
         return "Enrollment Staff";
     }
@@ -352,7 +352,7 @@ public class UserManagementController {
 
         return new ModalConfig(
                 "Deactivate " + name + "?",
-                nameAndUsername + " can't log in until an Admin activates the account again. "
+                nameAndUsername + " can't log in until an Administrator activates the account again. "
                         + "Nothing " + name + " entered is changed.",
                 "Deactivate",
                 true,

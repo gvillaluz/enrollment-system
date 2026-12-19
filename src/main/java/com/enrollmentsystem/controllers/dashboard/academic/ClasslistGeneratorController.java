@@ -124,7 +124,7 @@ public class ClasslistGeneratorController {
                             scene.setCursor(Cursor.DEFAULT);
                             NotificationHelper.showToast(
                                     currentStage,
-                                    "Couldn't export the classlist. Try again. If it keeps failing, ask an Admin.",
+                                    "Couldn't export the classlist. Try again. If it keeps failing, ask an Administrator.",
                                     "error"
                             );
                         });
@@ -274,7 +274,7 @@ public class ClasslistGeneratorController {
 
         VBox noSectionsBox = stateBox("fas-exclamation-circle",
                 new Label("No sections yet for this school year."),
-                new Label("Grade level unlocks once an Admin makes sections in Manage Sections or Run Batch Sectioning."));
+                new Label("Grade level unlocks once an Administrator makes sections in Manage Sections or Run Batch Sectioning."));
 
         Button tryAgainBtn = new Button("Refresh", new FontIcon("fas-redo"));
         tryAgainBtn.getStyleClass().add("second-btn");

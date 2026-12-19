@@ -53,7 +53,7 @@ public class ChangeDefaultViewModel {
                     Platform.runLater(() -> isLoading.set(false));
                     if (ex != null || !saved) {
                         Platform.runLater(() -> errorLabel.set(
-                                "Couldn't save your new password. Try again. If it keeps failing, ask an Admin."));
+                                "Couldn't save your new password. Try again. If it keeps failing, ask an Administrator."));
                     }
                 });
     }
